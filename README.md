@@ -44,3 +44,16 @@ TypeScript, React, Vite, Three.js, React Three Fiber seletivo, GSAP, Zustand, Zo
 6. Um repositório modular inicialmente, sem microserviços prematuros.
 
 Projeto independente, não oficial, sem afiliação presumida com São Paulo FC ou operadores de ingresso. Nome, marca, licenças de código e direitos de assets serão revisados antes da publicação. Não há licença de redistribuição concedida por este README.
+
+
+## Documentação complementar (M0)
+- [Diagramas Mermaid](docs/architecture/diagrams.md): contexto, componentes, jornada, sequência, domínio, pipeline, visibilidade, sandbox, qualidade e entrega.
+- [Catálogo de funcionalidades e UX](docs/specifications/ux-and-feature-catalog.md): subrequisitos e critérios de aceite.
+- [TDD geométrico e contratos](docs/architecture/geometry-and-contracts.md): convenções, estrutura, fórmulas e fixtures.
+- [Matriz comparativa e alternativas](docs/research/comparison-matrix.md): concorrentes e escolhas técnicas.
+- [Protocolo de benchmark](docs/quality/benchmark-protocol.md): cenários B01–B14, metas candidatas e evidências.
+- [Rastreabilidade](docs/quality/traceability.md): RF/RN/RNF, casos e marcos.
+- [Referências verificadas](docs/research/verified-technical-references.md): consulta documental de 2026-12-02.
+- [Handoff M0](docs/implementation/m0-handoff.md): instruções para agente, entregáveis e gates.
+
+Todos os benchmarks, testes e funcionalidades permanecem planejados/NOT RUN. Os documentos não substituem plantas atuais, licenças e medições de campo.
