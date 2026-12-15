@@ -20,3 +20,7 @@ Before material changes inspect actual code, requirements, tests, decisions and 
 ## Research leads (recheck at adoption)
 - https://www.w3.org/WAI/test-evaluate/
 - https://sigsim.acm.org/conf/pads/2026/blog/artifact-evaluation/
+
+## Worked geometry and navigation qualification (NOT_RUN)
+
+Use only authorized scene/venue references and documented coordinate, projection and viewpoint assumptions. Define an independently known synthetic scene with landmark positions, camera pose and one occluded region; compare rendered viewpoint/geometry and navigation against that reference, reporting errors/tolerance, not claiming an official seat view. Distinguish missing geometry or uncertain viewpoint from confirmed visual access. Compare baseline and candidate at same scene/resolution/device budget; record latency, memory and navigation accessibility separately from geometric fidelity. A visually plausible render is not proof of metric accuracy or actual stadium sightline. Alternative renderer may pass if the intended task and contracts hold. Record reference provenance, permission, fixture and measurement limits; no deployment or actual venue certification. [W3C WAI](https://www.w3.org/WAI/test-evaluate/).
