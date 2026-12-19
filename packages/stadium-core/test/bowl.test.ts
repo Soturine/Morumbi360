@@ -90,3 +90,24 @@ describe('Morumbi: semântica cardinal', () => {
     expect(virtualPositionId('superior', 3, 0.25)).toBe('v.superior.f3.t25000');
   });
 });
+
+import { levelPlanPolygon, representativePosition, sectorPlanPolygon, pointInPolygon } from '../src/index.ts';
+
+describe('polígonos em planta e posição representativa', () => {
+  it.each([['morumbi', morumbi], ['synthetic-oval', synthetic]])('%s: representativa pertence ao setor e cai dentro do polígono do setor', (_, model) => {
+    for (const s of model.sectors) {
+      const poly = sectorPlanPolygon(model, s);
+      const rep = representativePosition(model, s);
+      if (!s.angularRangeDeg) {
+        expect(poly).toBeNull();
+        expect(rep).toBeNull();
+        continue;
+      }
+      expect(rep!.sectorId).toBe(s.id);
+      expect(pointInPolygon([rep!.floor[0], rep!.floor[2]], poly!)).toBe(true);
+    }
+  });
+  it('anel do nível fica dentro da envoltória', () => {
+    for (const l of morumbi.levels) for (const p of levelPlanPolygon(morumbi, l.id, 90)) expect(morumbi.insideOuter(p)).toBe(true);
+  });
+});

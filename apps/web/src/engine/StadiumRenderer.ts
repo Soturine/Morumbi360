@@ -1,0 +1,353 @@
+import * as THREE from 'three';
+import {
+  type CameraPose, type Vec3, enuUpToField, solarPosition, sunDirectionEnu, sectorTRange, zonedToUtc,
+} from '@m360/stadium-core';
+import type { LoadedVenue } from '../data/venues.ts';
+import { CameraController } from './controls.ts';
+import { pickRay, type PickResult } from './picking.ts';
+import { buildPitch, buildTrack } from './build/pitch.ts';
+import { buildFacade, buildGround, buildTiers, sectorOutline } from './build/structure.ts';
+import { CrowdLayer, SeatLayer } from './build/seats.ts';
+import { FlagLayer, MatchSim } from './build/match.ts';
+
+export type QualityLevel = 'baixa' | 'media' | 'alta';
+
+export interface RenderStats {
+  readonly drawCalls: number;
+  readonly triangles: number;
+  readonly frameMs: number;
+}
+
+const QUALITY: Record<QualityLevel, { dpr: number; shadows: number; seatStride: number; crowdMax: number }> = {
+  baixa: { dpr: 1, shadows: 0, seatStride: 2, crowdMax: 12000 },
+  media: { dpr: 1.5, shadows: 2048, seatStride: 1, crowdMax: 30000 },
+  alta: { dpr: 2, shadows: 4096, seatStride: 1, crowdMax: 60000 },
+};
+
+/**
+ * Adaptador de renderização. Não guarda estado de negócio: recebe comandos da UI
+ * (seleção, pose, cenário) e emite eventos (pick, hover, falhas).
+ */
+export class StadiumRenderer {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly scene = new THREE.Scene();
+  readonly camera = new THREE.PerspectiveCamera(50, 1, 0.1, 3000);
+  readonly controls: CameraController;
+  private readonly sun = new THREE.DirectionalLight(0xffffff, 2.2);
+  private readonly hemi = new THREE.HemisphereLight(0xcfe3ff, 0x3a3a30, 0.9);
+  private readonly nightLight = new THREE.DirectionalLight(0xf4f7ff, 0);
+  private seats: SeatLayer | null = null;
+  private crowd: CrowdLayer | null = null;
+  private match: MatchSim | null = null;
+  private flags: FlagLayer | null = null;
+  private outline: THREE.Line | null = null;
+  private marker: THREE.Mesh;
+  private needsRender = true;
+  private raf = 0;
+  private last = performance.now();
+  private simTime = 0;
+  private quality: QualityLevel = 'media';
+  private animateSim = false;
+  private frameTimes: number[] = [];
+  private disposed = false;
+  onPick: (p: PickResult | null) => void = () => {};
+  onHover: (p: PickResult | null) => void = () => {};
+  onContextLost: () => void = () => {};
+  onContextRestored: () => void = () => {};
+  onFrame: (stats: RenderStats) => void = () => {};
+
+  constructor(readonly canvas: HTMLCanvasElement, private readonly venue: LoadedVenue, quality: QualityLevel) {
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.0;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.scene.background = new THREE.Color('#9cc3e6');
+    this.scene.fog = new THREE.Fog('#9cc3e6', 700, 2200);
+    this.controls = new CameraController(this.camera, canvas);
+    this.controls.onChange = () => this.invalidate();
+    this.scene.add(this.hemi, this.sun, this.sun.target, this.nightLight, this.nightLight.target);
+    this.marker = new THREE.Mesh(new THREE.ConeGeometry(1.2, 3, 16), new THREE.MeshBasicMaterial({ color: '#ffd23f', depthTest: false }));
+    this.marker.rotation.x = Math.PI;
+    this.marker.renderOrder = 20;
+    this.marker.visible = false;
+    this.scene.add(this.marker);
+    this.buildStatic();
+    this.setQuality(quality);
+    canvas.addEventListener('webglcontextlost', this.onLost, false);
+    canvas.addEventListener('webglcontextrestored', this.onRestored, false);
+    canvas.addEventListener('pointerup', this.onPointerUp);
+    canvas.addEventListener('pointermove', this.onPointerMove);
+    this.loop();
+  }
+
+  private buildStatic() {
+    const { pack, model, tierMesh } = this.venue;
+    this.scene.add(buildGround(model));
+    if (pack.bowl.track) this.scene.add(buildTrack({ coeffs: pack.bowl.track.inner.coeffs }, { coeffs: pack.bowl.track.outer.coeffs }));
+    this.scene.add(buildPitch(pack.field.lengthM, pack.field.widthM, this.renderer.capabilities.getMaxAnisotropy()));
+    this.scene.add(buildTiers(tierMesh));
+    this.scene.add(buildFacade(model, pack.bowl.facadeHeightM.value));
+    this.match = new MatchSim(pack.field.lengthM, pack.field.widthM);
+    this.scene.add(this.match.group);
+    // bandeiras ilustrativas no nível superior atrás dos gols
+    const spots: { x: number; y: number; z: number; yaw: number; color: string }[] = [];
+    const sup = [...model.levels].sort((a, b) => b.order - a.order)[0];
+    if (sup) {
+      const colors = ['#c8102e', '#ffffff', '#111111'];
+      [0, 0.5].forEach((t0, side) => {
+        for (let k = -2; k <= 2; k++) {
+          const t = (t0 + k * 0.012 + 1) % 1;
+          const row = Math.min(sup.profile.rows, 8);
+          const p = model.rowPoint(sup.id, row, t);
+          spots.push({ x: p[0], y: sup.profile.startHeightM + 8 * sup.profile.riserM + 2.5, z: p[1], yaw: side ? Math.PI : 0, color: colors[(k + 5) % 3]! });
+        }
+      });
+    }
+    this.flags = new FlagLayer(spots);
+    this.scene.add(this.flags.group);
+  }
+
+  setQuality(q: QualityLevel) {
+    this.quality = q;
+    const cfg = QUALITY[q];
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cfg.dpr));
+    this.renderer.shadowMap.enabled = cfg.shadows > 0;
+    this.sun.castShadow = cfg.shadows > 0;
+    if (cfg.shadows > 0) {
+      this.sun.shadow.mapSize.set(cfg.shadows, cfg.shadows);
+      const s = this.sun.shadow.camera;
+      s.left = -170; s.right = 170; s.top = 170; s.bottom = -170; s.near = 10; s.far = 900;
+      s.updateProjectionMatrix();
+      this.sun.shadow.bias = -0.0004;
+      this.sun.shadow.normalBias = 0.6;
+      this.sun.shadow.map?.dispose();
+      (this.sun.shadow as { map: THREE.WebGLRenderTarget | null }).map = null;
+    }
+    // reconstruir assentos (stride depende da qualidade)
+    if (this.seats) {
+      this.scene.remove(this.seats.group);
+      this.seats.dispose();
+    }
+    this.seats = new SeatLayer(this.venue.seats, this.venue.model.levels.length, cfg.seatStride);
+    this.scene.add(this.seats.group);
+    this.scene.traverse((o) => { if (o instanceof THREE.Mesh) (o.material as THREE.Material).needsUpdate = true; });
+    this.invalidate();
+  }
+
+  resize(w: number, h: number) {
+    if (w <= 0 || h <= 0) return;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.invalidate();
+  }
+
+  invalidate() { this.needsRender = true; }
+
+  /** Ilumina por posição solar calculada (data/hora local do venue). */
+  setEnvironment(whenLocal: string) {
+    const { pack } = this.venue;
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(whenLocal);
+    if (!m) return;
+    const utc = zonedToUtc(+m[1]!, +m[2]!, +m[3]!, +m[4]!, +m[5]!, pack.geo.timezone);
+    const sp = solarPosition(utc, pack.geo.lat, pack.geo.lon);
+    const d = enuUpToField(pack.geo, sunDirectionEnu(sp));
+    const el = sp.elevationDeg;
+    const day = THREE.MathUtils.smoothstep(el, -4, 8);
+    this.sun.position.set(d[0] * 500, d[1] * 500, d[2] * 500);
+    this.sun.target.position.set(0, 0, 0);
+    this.sun.intensity = 2.6 * day;
+    const warm = THREE.MathUtils.smoothstep(el, 0, 20);
+    this.sun.color.setRGB(1, 0.72 + 0.28 * warm, 0.5 + 0.5 * warm);
+    const sky = new THREE.Color('#0b1426').lerp(new THREE.Color(warm < 0.6 ? '#f0a46a' : '#9cc3e6'), day).lerp(new THREE.Color('#9cc3e6'), warm * day);
+    this.scene.background = sky;
+    (this.scene.fog as THREE.Fog).color.copy(sky);
+    this.hemi.intensity = 0.25 + 0.75 * day;
+    // iluminação de jogo noturna ilustrativa (disposição real dos refletores não modelada)
+    this.nightLight.intensity = 1.6 * (1 - day);
+    this.nightLight.position.set(0, 300, 60);
+    this.renderer.toneMappingExposure = 0.9 + 0.25 * (1 - day);
+    this.invalidate();
+    return sp;
+  }
+
+  setScenario(opts: { crowdDensity: number; standing: boolean; match: boolean; flags: boolean; hiddenLevels: Set<number>; excludeNear?: Vec3 | null }) {
+    if (!this.crowd) {
+      this.crowd = new CrowdLayer(this.venue.seats);
+      this.scene.add(this.crowd.group);
+    }
+    this.crowd.update(opts.crowdDensity, opts.standing, QUALITY[this.quality].crowdMax, opts.hiddenLevels, opts.excludeNear ? { x: opts.excludeNear[0], y: opts.excludeNear[1], z: opts.excludeNear[2], r: 0.75 } : null);
+    if (this.match) this.match.group.visible = opts.match;
+    if (this.flags) this.flags.group.visible = opts.flags;
+    this.animateSim = opts.match || opts.flags;
+    this.invalidate();
+  }
+
+  setSimulationRunning(run: boolean) {
+    this.animateSim = run;
+    this.invalidate();
+  }
+
+  setLevelVisibility(levelIndex: number, visible: boolean) {
+    this.seats?.setLevelVisible(levelIndex, visible);
+    this.invalidate();
+  }
+
+  paintSeats(selectedSector: number | null, hoverSector: number | null, heat: ((gi: number) => number) | null) {
+    this.seats?.paint({ selectedSector, hoverSector, heat, dimOthers: !heat });
+    this.invalidate();
+  }
+
+  highlightSector(sectorId: string | null) {
+    if (this.outline) {
+      this.scene.remove(this.outline);
+      this.outline.geometry.dispose();
+      (this.outline.material as THREE.Material).dispose();
+      this.outline = null;
+    }
+    const s = sectorId ? this.venue.model.sectorById(sectorId) : undefined;
+    if (s) {
+      const r = sectorTRange(this.venue.model, s);
+      if (r) {
+        this.outline = sectorOutline(this.venue.model, s.levelId, r, 0xffd23f);
+        this.scene.add(this.outline);
+      }
+    }
+    this.invalidate();
+  }
+
+  setMarker(p: Vec3 | null) {
+    this.marker.visible = !!p && this.controls.mode === 'orbit';
+    if (p) this.marker.position.set(p[0], p[1] + 4, p[2]);
+    this.invalidate();
+  }
+
+  enterSeat(pose: CameraPose) {
+    this.marker.visible = false;
+    this.controls.enterSeat(pose, performance.now());
+  }
+  updateSeat(pose: CameraPose) { this.controls.updateSeat(pose, performance.now()); }
+  exitSeat() { this.controls.exitSeat(); }
+
+  private rayFromEvent(e: PointerEvent): { o: Vec3; d: Vec3 } {
+    const r = this.canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(ndc, this.camera);
+    return { o: [ray.ray.origin.x, ray.ray.origin.y, ray.ray.origin.z], d: [ray.ray.direction.x, ray.ray.direction.y, ray.ray.direction.z] };
+  }
+
+  private onPointerUp = (e: PointerEvent) => {
+    if (this.controls.lastDragDistance > 6 || this.controls.mode === 'seat') return;
+    const { o, d } = this.rayFromEvent(e);
+    this.onPick(pickRay(this.venue.model, this.venue.bvh, o, d, true));
+  };
+
+  private hoverPending = false;
+  private onPointerMove = (e: PointerEvent) => {
+    if (e.buttons || this.controls.mode === 'seat' || this.hoverPending || e.pointerType === 'touch') return;
+    this.hoverPending = true;
+    requestAnimationFrame(() => {
+      this.hoverPending = false;
+      const { o, d } = this.rayFromEvent(e);
+      this.onHover(pickRay(this.venue.model, this.venue.bvh, o, d, false));
+    });
+  };
+
+  /** Renderiza uma pose arbitrária para imagem (miniaturas do comparador), sem alterar a câmera principal. */
+  renderPoseToDataUrl(pose: CameraPose, width = 480, height = 300): string {
+    const cam = new THREE.PerspectiveCamera(pose.vFovDeg, width / height, 0.1, 3000);
+    cam.position.set(pose.eye[0], pose.eye[1], pose.eye[2]);
+    const f = [Math.sin(pose.yaw) * Math.cos(pose.pitch), Math.sin(pose.pitch), Math.cos(pose.yaw) * Math.cos(pose.pitch)];
+    cam.lookAt(pose.eye[0] + f[0]!, pose.eye[1] + f[1]!, pose.eye[2] + f[2]!);
+    const marker = this.marker.visible;
+    this.marker.visible = false;
+    const size = new THREE.Vector2();
+    this.renderer.getSize(size);
+    const dpr = this.renderer.getPixelRatio();
+    this.renderer.setPixelRatio(1);
+    this.renderer.setSize(width, height, false);
+    this.renderer.render(this.scene, cam);
+    const url = this.canvas.toDataURL('image/jpeg', 0.85);
+    this.renderer.setPixelRatio(dpr);
+    this.renderer.setSize(size.x, size.y, false);
+    this.marker.visible = marker;
+    this.invalidate();
+    return url;
+  }
+
+  /** Captura de tela (para exportar comparação) — força um render síncrono antes. */
+  snapshot(): string {
+    this.renderer.render(this.scene, this.camera);
+    return this.canvas.toDataURL('image/png');
+  }
+
+  private onLost = (e: Event) => {
+    e.preventDefault();
+    cancelAnimationFrame(this.raf);
+    this.onContextLost();
+  };
+  private onRestored = () => {
+    this.invalidate();
+    this.onContextRestored();
+    this.loop();
+  };
+
+  private loop = () => {
+    if (this.disposed) return;
+    this.raf = requestAnimationFrame(this.loop);
+    const now = performance.now();
+    const dt = Math.min(0.1, (now - this.last) / 1000);
+    this.last = now;
+    const moving = this.controls.update(now, dt);
+    if (this.animateSim && !this.controls.reducedMotion) {
+      this.simTime += dt;
+      this.match?.step(dt);
+      this.flags?.step(this.simTime);
+    }
+    if (!(moving || this.needsRender || (this.animateSim && !this.controls.reducedMotion))) return;
+    this.needsRender = false;
+    const t0 = performance.now();
+    this.renderer.render(this.scene, this.camera);
+    const frameMs = performance.now() - t0;
+    this.frameTimes.push(dt * 1000);
+    if (this.frameTimes.length > 120) this.frameTimes.shift();
+    this.onFrame({ drawCalls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, frameMs });
+  };
+
+  /** Intervalos recentes entre frames renderizados (ms) — base para benchmark B02. */
+  recentFrameIntervals(): number[] { return [...this.frameTimes]; }
+
+  dispose() {
+    this.disposed = true;
+    cancelAnimationFrame(this.raf);
+    this.canvas.removeEventListener('webglcontextlost', this.onLost);
+    this.canvas.removeEventListener('webglcontextrestored', this.onRestored);
+    this.canvas.removeEventListener('pointerup', this.onPointerUp);
+    this.canvas.removeEventListener('pointermove', this.onPointerMove);
+    this.controls.dispose();
+    this.seats?.dispose();
+    this.crowd?.dispose();
+    this.match?.dispose();
+    this.flags?.dispose();
+    this.scene.traverse((o) => {
+      if (o instanceof THREE.Mesh || o instanceof THREE.Line) {
+        o.geometry.dispose();
+        const m = o.material as THREE.Material & { map?: THREE.Texture };
+        m.map?.dispose();
+        m.dispose();
+      }
+    });
+    this.renderer.dispose();
+  }
+}
+
+export function detectWebGL(): boolean {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}

@@ -1,0 +1,154 @@
+import { expect, test, type Page } from '@playwright/test';
+
+async function open(page: Page, url = './') {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(url);
+  await expect(page.getByText('Morumbi360').first()).toBeVisible();
+  return errors;
+}
+const isMobile = (p: Page) => (p.viewportSize()?.width ?? 1000) < 880;
+async function tab(page: Page, name: string) {
+  const handle = page.getByRole('button', { name: 'Expandir painel' });
+  if (await handle.isVisible().catch(() => false)) await handle.click();
+  await page.getByRole('tab', { name }).click();
+}
+
+test('carrega sem erros, com aviso de projeto não oficial e canvas 3D', async ({ page }) => {
+  const errors = await open(page);
+  await expect(page.locator('canvas.gl')).toBeVisible();
+  if (!isMobile(page)) await expect(page.getByText('Projeto independente · não oficial')).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(errors).toEqual([]);
+});
+
+test('lista e planta 2D compartilham a seleção (mesmo ID)', async ({ page }) => {
+  test.skip(isMobile(page), 'minimapa oculto no celular; coberto pelo teste sem WebGL');
+  await open(page);
+  await page.locator('ul.list').getByRole('button', { name: /^Arquibancada Sul/ }).click();
+  const planSector = page.locator('.minimap path[role="button"][aria-label^="Arquibancada Sul"]');
+  await expect(planSector).toHaveAttribute('aria-pressed', 'true');
+  // o centro do bbox de um arco fica fora do arco; aciona pelo teclado (mesmo handler) em vez de clicar no centro
+  await page.locator('.minimap path[role="button"][aria-label^="Arquibancada Norte"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('ul.list').getByRole('button', { name: /^Arquibancada Norte/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(planSector).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('ver de um setor: modo assento, métricas e saída com Esc', async ({ page }) => {
+  await open(page);
+  await tab(page, 'Explorar');
+  await page.locator('ul.list').getByRole('button', { name: /^Arquibancada Leste/ }).click();
+  await page.getByRole('button', { name: 'Ver deste setor' }).click();
+  const bar = page.getByRole('region', { name: 'Controles da visão da posição' });
+  await expect(bar).toContainText('Arquibancada Leste');
+  await expect(bar).toContainText('posição virtual');
+  await tab(page, 'Lugar');
+  await expect(page.getByText('Campo fisicamente visível')).toBeVisible();
+  await expect(page.locator('.metric .v').first()).toHaveText(/%$/, { timeout: 30000 });
+  await page.keyboard.press('Escape');
+  await expect(bar).toBeHidden();
+});
+
+test('link compartilhável abre a mesma posição; link inválido informa erro', async ({ page }) => {
+  await open(page, './#v=1&venue=morumbi&pack=0.2.0&layout=futebol-2024&pos=v.superior.f10.t25000&post=standing&fov=50&t=2026-12-20T16:00');
+  await tab(page, 'Lugar');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(/Arquibancada (Leste|Oeste)/);
+  await expect(page.getByRole('button', { name: /Em pé/ }).first()).toHaveAttribute('aria-pressed', 'true');
+  await page.goto('./#v=1&venue=maracana&pack=1.0.0&layout=x');
+  await page.reload();
+  await expect(page.getByRole('status').filter({ hasText: 'outro estádio' })).toBeVisible();
+});
+
+test('favorito persiste após recarregar (armazenamento local)', async ({ page }) => {
+  await open(page, './#v=1&venue=morumbi&pack=0.2.0&layout=futebol-2024&pos=v.intermediario.f5.t75000');
+  await tab(page, 'Lugar');
+  await page.getByRole('button', { name: /Favoritar/ }).click();
+  await page.reload();
+  await tab(page, 'Planejar');
+  await expect(page.getByText(/fileira 5/)).toBeVisible();
+});
+
+test('sem WebGL: planta 2D funcional, seleção por teclado e métricas', async ({ page }) => {
+  await page.addInitScript(() => {
+    const orig = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+      if (/webgl/.test(type)) return null;
+      return (orig as (...a: unknown[]) => unknown).call(this, type, ...args);
+    } as typeof orig;
+  });
+  const errors = await open(page);
+  await expect(page.getByText('WebGL indisponível')).toBeVisible();
+  await expect(page.locator('canvas.gl')).toHaveCount(0);
+  const sector = page.locator('.plan2d-full path[role="button"]').first();
+  await sector.focus();
+  await page.keyboard.press('Enter');
+  await expect(sector).toHaveAttribute('aria-pressed', 'true');
+  await tab(page, 'Explorar');
+  await page.getByRole('button', { name: 'Ver deste setor' }).click();
+  await tab(page, 'Lugar');
+  await expect(page.locator('.metric .v').first()).toHaveText(/%$/, { timeout: 30000 });
+  expect(errors).toEqual([]);
+});
+
+test('recomendação: ranking, orçamento inválido e preço informado pelo usuário', async ({ page }) => {
+  await open(page);
+  await tab(page, 'Recomendar');
+  await expect(page.getByRole('list', { name: 'Setores recomendados' }).locator('li').first()).toBeVisible({ timeout: 40000 });
+  await page.getByLabel('Orçamento por pessoa (R$)').fill('abc');
+  await expect(page.getByText('Valor inválido')).toBeVisible();
+  await page.getByLabel('Orçamento por pessoa (R$)').fill('100');
+  await page.getByLabel('Preço visto para Arquibancada Norte').fill('80,00');
+  await page.getByLabel('Preço visto para Arquibancada Norte').blur();
+  await page.getByLabel('Excluir setores sem preço informado').check();
+  const items = page.getByRole('list', { name: 'Setores recomendados' }).locator('li');
+  await expect(items).toHaveCount(1);
+  await expect(items.first()).toContainText('Arquibancada Norte');
+});
+
+test('canal oficial abre em nova aba com rel seguro e sem checkout interno', async ({ page }) => {
+  await open(page);
+  await tab(page, 'Planejar');
+  const link = page.getByRole('link', { name: 'Abrir ↗' }).first();
+  await expect(link).toHaveAttribute('href', 'https://www.spfcticket.net/');
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', /noopener/);
+  await expect(page.getByText('Nenhuma fonte oficial de calendário')).toBeVisible();
+});
+
+test('venue sintético: rotulado e demonstração de grupos com inventário fictício', async ({ page }) => {
+  await open(page, './?venue=synthetic-oval');
+  await expect(page.getByText('Venue sintético de teste').first()).toBeVisible();
+  await tab(page, 'Explorar');
+  await page.locator('ul.list').getByRole('button', { name: /^Setor A/ }).click();
+  await tab(page, 'Recomendar');
+  await expect(page.getByText(/DEMONSTRAÇÃO com inventário fictício/)).toBeVisible();
+});
+
+test('Morumbi: grupos em setor sem inventário retornam só região', async ({ page }) => {
+  await open(page);
+  await tab(page, 'Explorar');
+  await page.locator('ul.list').getByRole('button', { name: /^Arquibancada Oeste/ }).click();
+  await tab(page, 'Recomendar');
+  await expect(page.getByText(/só é possível sugerir a região/)).toBeVisible();
+});
+
+test('clique no 3D escolhe uma posição na arquibancada (picking pela BVH do core)', async ({ page }) => {
+  test.skip(isMobile(page), 'no celular o painel inferior cobre o ponto projetado; picking por toque é o mesmo código');
+  await open(page);
+  await page.waitForTimeout(2500);
+  // projeta um ponto conhecido da arquibancada leste (frame do campo) para a tela
+  const pt = await page.evaluate(() => {
+    const w = window as unknown as { __m360: { renderer: { camera: { position: { clone(): { set(x: number, y: number, z: number): { project(c: unknown): { x: number; y: number } } } } }; canvas: HTMLCanvasElement }; venue: { model: { rowPoint(l: string, r: number, t: number): [number, number] } } } };
+    const r = w.__m360.renderer;
+    const p = w.__m360.venue.model.rowPoint('superior', 15, 0.75);
+    const v = r.camera.position.clone().set(p[0], 17 + 14 * 0.45 + 0.4, p[1]).project(r.camera);
+    const rect = r.canvas.getBoundingClientRect();
+    return { x: rect.left + ((v.x + 1) / 2) * rect.width, y: rect.top + ((1 - v.y) / 2) * rect.height };
+  });
+  await page.mouse.click(pt.x, pt.y);
+  await tab(page, 'Lugar');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(/Arquibancada/);
+  await expect(page.getByText(/Nível superior/).first()).toBeVisible();
+});

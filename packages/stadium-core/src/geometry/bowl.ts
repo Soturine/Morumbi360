@@ -430,3 +430,57 @@ export function buildTierMesh(model: BowlModel, angularSamples = 256, slabThickn
   }
   return mb.build();
 }
+
+/**
+ * Polígono do setor em planta (frame do campo [x, z]): borda frontal + borda traseira do nível,
+ * amostradas ao longo da faixa angular. Pontos fora da envoltória são projetados para dentro dela.
+ */
+export function sectorPlanPolygon(model: BowlModel, sector: Sector, steps = 48): Vec2[] | null {
+  const level = model.levelById(sector.levelId);
+  const range = sectorTRange(model, sector);
+  if (!level || !range) return null;
+  const pr = level.profile;
+  const rr = sector.rowRange ?? [1, pr.rows];
+  const front = pr.startOffsetM + (rr[0] - 1) * pr.treadM;
+  const back = pr.startOffsetM + rr[1] * pr.treadM;
+  return bandPolygon(model, sector.levelId, range, front, back, steps);
+}
+
+/** Faixa completa de um nível (anel) em planta, para desenho do mapa 2D. */
+export function levelPlanPolygon(model: BowlModel, levelId: string, steps = 180): Vec2[] {
+  const level = model.levelById(levelId)!;
+  const pr = level.profile;
+  return bandPolygon(model, levelId, [0, 1], pr.startOffsetM, pr.startOffsetM + pr.rows * pr.treadM, steps);
+}
+
+function bandPolygon(model: BowlModel, levelId: string, range: [number, number], front: number, back: number, steps: number): Vec2[] {
+  const ref = model.curveFor(levelId).curve;
+  const at = (t: number, off: number): Vec2 => {
+    const p = evalCurve(ref, t);
+    const n = outwardNormal(ref, t);
+    let q: Vec2 = [p[0] + n[0] * off, p[1] + n[1] * off];
+    // limita à envoltória: recua ao longo da normal até ficar dentro
+    for (let k = 0; k < 40 && !model.insideOuter(q); k++) q = [q[0] - n[0] * 0.5, q[1] - n[1] * 0.5];
+    return q;
+  };
+  const pts: Vec2[] = [];
+  for (let i = 0; i <= steps; i++) pts.push(at(range[0] + ((range[1] - range[0]) * i) / steps, front));
+  for (let i = steps; i >= 0; i--) pts.push(at(range[0] + ((range[1] - range[0]) * i) / steps, back));
+  return pts;
+}
+
+/** Posição representativa de um setor: fileira central, meio do arco. */
+export function representativePosition(model: BowlModel, sector: Sector): ObservationPosition | null {
+  const level = model.levelById(sector.levelId);
+  const range = sectorTRange(model, sector);
+  if (!level || !range) return null;
+  const rr = sector.rowRange ?? [1, level.profile.rows];
+  let row = Math.round((rr[0] + rr[1]) / 2);
+  const t = (((range[0] + range[1]) / 2) % 1 + 1) % 1;
+  // se a fileira central cair fora da envoltória, desce até caber
+  for (; row >= rr[0]; row--) {
+    const p = makePosition(model, level.id, row, t);
+    if (model.insideOuter([p.floor[0], p.floor[2]], 0.3) && p.sectorId === sector.id) return p;
+  }
+  return null;
+}
