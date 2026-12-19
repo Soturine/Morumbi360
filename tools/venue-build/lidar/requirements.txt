@@ -1,4 +1,7 @@
-# Ferramenta opcional (só para quem tiver as quadrículas do MDT GeoSampa). Licenças permissivas.
+# Ferramentas opcionais (só para quem tiver as folhas MDT/MDS 2020 do GeoSampa). Licenças permissivas.
 laspy[lazrs]==2.7.0   # BSD-2-Clause; lazrs: MIT OR Apache-2.0
 pyproj==3.8.0         # MIT (PROJ: MIT)
 numpy==2.5.5          # BSD-3-Clause
+scipy==1.18.1         # BSD-3-Clause (mds_extract, infield_paint)
+shapely==2.2.0        # BSD-3-Clause (mds_extract, infield_paint)
+# opcional: pillow (HPND) só para --debug-png do infield_paint

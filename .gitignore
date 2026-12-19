@@ -9,9 +9,8 @@ playwright-report/
 .env
 .env.*
 
-# Dados do MDT GeoSampa: licença não explícita (ADR-022). O dado derivado também não entra no repo
-# até o dono decidir; ver test/data-licensing.test.ts, que barra um context.json derivado dele.
-venues/*/sources/terrain-mdt.json
+# Folhas brutas do GeoSampa (MDT/MDS 2020, CC BY-SA; ~700 MB): ficam fora do Git. Os derivados compactos
+# (terrain-mdt.json, lidar-surface.json, lidar-infield.json) são versionados (ADR-028).
 *.laz
 *.las
 venues/*/sources/geosampa/

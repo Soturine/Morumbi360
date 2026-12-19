@@ -1,7 +1,11 @@
 """
-Converte quadrículas do MDT LiDAR 2017 do GeoSampa (LAZ/LAS, SIRGAS 2000 / UTM 23S, EPSG:31983)
-numa grade lat/lon no mesmo formato de venues/<id>/sources/terrain-dem.json, só que com null nas
-células sem pontos. build-context.ts usa essa grade onde ela tem cobertura e o SRTM no resto.
+Converte quadrículas do MDT 2020 do GeoSampa (LAZ/LAS, SIRGAS 2000 / UTM 23S, EPSG:31983, altitude
+ortométrica) numa grade lat/lon no mesmo formato de venues/<id>/sources/terrain-dem.json.
+build-context.ts usa essa grade onde ela tem cobertura e o SRTM no resto.
+
+O MDT só tem pontos de terreno: debaixo de prédios (e do estádio) não há pontos. Essas lacunas são
+preenchidas por difusão a partir do chão em volta (--fill passes de 2 m); o que sobra fica null.
+Licença dos dados: CC BY-SA, "© Produzido por SMUL-PMSP-PRODAM - CC-BY-SA" (diálogo de download).
 
 O download do GeoSampa passa por um desafio CAPTCHA (Prodam-SP), então ele é MANUAL: o dono baixa
 os arquivos no navegador e os passa a esta ferramenta. Ela nunca acessa a rede.
@@ -57,7 +61,7 @@ def read_points(paths: list[Path]):
     return np.vstack(chunks), info
 
 
-def grid(xyz: np.ndarray, lat0: float, lon0: float, half_m: float, step_m: float):
+def grid(xyz: np.ndarray, lat0: float, lon0: float, half_m: float, step_m: float, fill_passes: int = 2):
     """Média dos pontos por célula numa grade lat/lon centrada em (lat0, lon0)."""
     to_geo = Transformer.from_crs(SRC_EPSG, 4326, always_xy=True)
     lon, lat = to_geo.transform(xyz[:, 0], xyz[:, 1])
@@ -75,32 +79,49 @@ def grid(xyz: np.ndarray, lat0: float, lon0: float, half_m: float, step_m: float
     elev = np.full(n * n, np.nan)
     elev[c > 0] = s[c > 0] / c[c > 0]
     elev = elev.reshape(n, n)
-    # preenche buracos isolados (até 2 passes, vizinhança 3x3) sem extrapolar bordas grandes
-    for _ in range(2):
+    measured = ~np.isnan(elev)
+    elev = fill_holes(elev, fill_passes)
+    return lats, lons, elev, int(ok.sum()), float(np.mean(measured))
+
+
+def fill_holes(elev: np.ndarray, passes: int) -> np.ndarray:
+    """Preenche lacunas (prédios) com a média dos vizinhos 3x3 já conhecidos, de fora para dentro.
+
+    Os 2 primeiros passes exigem 5 vizinhos (buracos isolados); os demais aceitam 1, o que avança
+    uma célula por passe a partir da borda da lacuna. Fora da nuvem (bordas da grade) também avança,
+    então `passes` limita a extrapolação.
+    """
+    elev = elev.copy()
+    n0, n1 = elev.shape
+    for k in range(passes):
         nan = np.isnan(elev)
         if not nan.any():
             break
         pad = np.pad(elev, 1, constant_values=np.nan)
-        stack = np.stack([pad[dy:dy + n, dx:dx + n] for dy in range(3) for dx in range(3)])
+        stack = np.stack([pad[dy:dy + n0, dx:dx + n1] for dy in range(3) for dx in range(3)])
         cnt = np.sum(~np.isnan(stack), axis=0)
         mean = np.where(cnt > 0, np.nansum(stack, axis=0) / np.maximum(cnt, 1), np.nan)
-        fill = nan & (cnt >= 5)
+        fill = nan & (cnt >= (5 if k < 2 else 1))
         elev[fill] = mean[fill]
-    return lats, lons, elev, int(ok.sum())
+    return elev
 
 
-def write(out: Path, lats, lons, elev, info, used: int, step_m: float):
+def write(out: Path, lats, lons, elev, info, used: int, step_m: float, measured: float = float("nan"), fill_passes: int = 2):
     rows = [[None if math.isnan(v) else round(float(v), 2) for v in row] for row in elev]
     cov = float(np.mean(~np.isnan(elev)))
     doc = {
-        "source": "GeoSampa — MDT (Modelo Digital do Terreno) do levantamento LiDAR 2017, PMSP",
+        "source": "GeoSampa — MDT 2020 (Modelo Digital do Terreno), Prefeitura de São Paulo",
         "url": "https://geosampa.prefeitura.sp.gov.br/",
-        "attribution": "Relevo: MDT LiDAR 2017, Prefeitura de São Paulo (GeoSampa)",
-        "note": "Pontos de terreno (sem edificações/vegetação); precisão declarada ~10 cm; grade = média por célula. "
-                "Células sem pontos = null. Download manual (o portal exige CAPTCHA).",
+        "license": "CC BY-SA",
+        "attribution": "Relevo: MDT 2020 GeoSampa © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA",
+        "note": "Pontos de terreno (sem edificações/vegetação), altitude ortométrica; grade = média por célula. "
+                f"Lacunas sob prédios preenchidas por difusão ({fill_passes} passes); o resto = null. "
+                "Download manual (o portal exige CAPTCHA).",
         "crsSource": f"EPSG:{SRC_EPSG}",
         "stepM": step_m,
         "coverage": round(cov, 4),
+        "measuredCoverage": None if math.isnan(measured) else round(measured, 4),
+        "fillPasses": fill_passes,
         "files": info,
         "pointsUsed": used,
         "retrievedAt": date.today().isoformat(),
@@ -109,7 +130,7 @@ def write(out: Path, lats, lons, elev, info, used: int, step_m: float):
         "elevM": rows,
     }
     out.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
-    print(f"{out}: {len(lats)}x{len(lons)} células, cobertura {cov:.1%}, {used} pontos usados")
+    print(f"{out}: {len(lats)}x{len(lons)} células, cobertura {cov:.1%} (medida {measured:.1%}), {used} pontos usados")
 
 
 def selftest() -> None:
@@ -137,7 +158,7 @@ def selftest() -> None:
             zf.write(f, f.name)
         xyz, info = read_points([zp])
         assert info[0]["points"] == m, info
-        lats, lons, elev, used = grid(xyz, lat0, lon0, 150, 4)
+        lats, lons, elev, used, _ = grid(xyz, lat0, lon0, 150, 4)
         assert used == m
         # o centro deve ficar a ~750 m e o gradiente leste deve ser ~+0.05 m/m
         c = len(lats) // 2
@@ -161,6 +182,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path)
     ap.add_argument("--half", type=float, default=650.0, help="meia-largura da grade em metros")
     ap.add_argument("--step", type=float, default=2.0, help="passo da grade em metros")
+    ap.add_argument("--fill", type=int, default=60, help="passes de preenchimento de lacunas (1 célula cada)")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.selftest:
@@ -170,10 +192,10 @@ def main() -> None:
         ap.error("informe --venue, --out e ao menos um arquivo LAZ/LAS/ZIP")
     geo = json.loads(a.venue.read_text(encoding="utf-8"))["geo"]
     xyz, info = read_points(a.inputs)
-    lats, lons, elev, used = grid(xyz, geo["lat"], geo["lon"], a.half, a.step)
+    lats, lons, elev, used, measured = grid(xyz, geo["lat"], geo["lon"], a.half, a.step, a.fill)
     if used == 0:
         raise SystemExit("nenhum ponto caiu na área do estádio: confira as quadrículas baixadas")
-    write(a.out, lats, lons, elev, info, used, a.step)
+    write(a.out, lats, lons, elev, info, used, a.step, measured, a.fill)
 
 
 if __name__ == "__main__":
