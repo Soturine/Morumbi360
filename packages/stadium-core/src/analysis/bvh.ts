@@ -11,7 +11,10 @@ export interface Bvh {
   readonly nodeMax: Float32Array;
   /** Para folhas: início em triOrder; para internos: índice do filho esquerdo. */
   readonly nodeStart: Uint32Array;
-  /** Contagem de triângulos (folha) ou 0 (interno; filho direito = esquerdo + 1). */
+  /**
+   * Contagem de triângulos (folha) ou 0 (interno; filho direito = esquerdo + 1, e o filho sempre tem
+   * índice maior que o pai). A raiz de uma malha vazia é uma folha com 0 triângulos (filho "0" ≤ pai).
+   */
   readonly nodeCount: Uint32Array;
   readonly triOrder: Uint32Array;
   readonly nodes: number;
@@ -109,6 +112,8 @@ export function segmentHit(bvh: Bvh, a: Vec3, b: Vec3, epsM = 0.05): { tri: numb
   const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
   const len = Math.hypot(dx, dy, dz);
   if (!(len > 2 * epsM)) return null;
+  // malha vazia: nada a atingir (antes a raiz vazia era lida como nó interno apontando para si mesma)
+  if (bvh.triOrder.length === 0 || bvh.nodes === 0) return null;
   const uMin = epsM / len;
   const uMax = 1 - epsM / len;
   const inv = [1 / dx, 1 / dy, 1 / dz];
@@ -135,7 +140,9 @@ export function segmentHit(bvh: Bvh, a: Vec3, b: Vec3, epsM = 0.05): { tri: numb
     if (t0 > t1) continue;
     const count = bvh.nodeCount[node]!;
     if (count === 0) {
-      stack.push(bvh.nodeStart[node]!, bvh.nodeStart[node]! + 1);
+      const left = bvh.nodeStart[node]!;
+      // filhos sempre têm índice maior; qualquer outra coisa é folha vazia ou estrutura corrompida
+      if (left > node && left + 1 < bvh.nodes) stack.push(left, left + 1);
       continue;
     }
     const start = bvh.nodeStart[node]!;

@@ -19,7 +19,7 @@ Classe não é porcentagem. "ESTIMATED ±8 m" quer dizer que o desvio de cerca d
 
 | Elemento | Existência | Geometria | Fonte principal | Incerteza / observação |
 |---|---|---|---|---|
-| Gramado: centro, eixo e orientação | DOCUMENTED | RECONSTRUCTED | OSM way 457901486 | ±1,5 m. Medido 106,08 × 67,44 m; oficial 105 × 68 m |
+| Gramado: centro, eixo e orientação | DOCUMENTED | RECONSTRUCTED | OSM way 457901486 | ±1,5 m. Medido 105,55 × 67,47 m; oficial 105 × 68 m. Até 2026-12-19 media 106,08 m por um erro de projeção (GAP-02, corrigido) |
 | Anel interno e envoltória externa | DOCUMENTED | RECONSTRUCTED | OSM relação 9943539 | RMSE 0,19–0,20 m, máximo 0,54 m |
 | Pista (contorno) | DOCUMENTED | RECONSTRUCTED | OSM relação 6768396 | RMSE 0,40 m (interna) e 1,39 m (externa) |
 | Perfis dos 3 níveis (fileiras, degraus, alturas) | DOCUMENTED (3 níveis) | ESTIMATED | Hipótese H-PROF-1 | ±4 m. Teste de coerência: posições visuais / capacidade = 1,03 / 1,18 / 1,06. Não é validação |
@@ -49,7 +49,7 @@ Nenhum destes elementos participa do cálculo de visibilidade (`occludes=false`)
 
 | Elemento | Classe | Fonte | Observação |
 |---|---|---|---|
-| Relevo do entorno (±600 m) | ESTIMATED | Terrain Tiles / SRTM (~30 m) | Varia de −17,7 a +59,1 m em relação ao nível do estádio. O nível 0 é a mediana do terreno a 15–45 m da fachada (753,9 m). O modelo de superfície inclui árvores e prédios, com erro vertical de alguns metros |
+| Relevo do entorno (±600 m) | ESTIMATED | Terrain Tiles / SRTM (~30 m) | Varia de −17,6 a +59,1 m em relação ao nível do estádio. O nível 0 é a mediana do terreno a 15–45 m da fachada (753,8 m). O modelo de superfície inclui árvores e prédios, com erro vertical de alguns metros |
 | Relevo com MDT LiDAR 2017 (GeoSampa) | BLOCKED (aguarda download manual) | GeoSampa, Prefeitura de SP | Pipeline pronto: `tools/venue-build/lidar/mdt_to_grid.py` lê LAZ/ZIP em EPSG:31983 e o build passa a usar o LiDAR onde há cobertura, com SRTM deslocado pela mediana da diferença no resto (evidência vira DOCUMENTED, incerteza 1 m com cobertura >95%). Bloqueios: o portal de download exige CAPTCHA (não contornado) e não há licença explícita dos dados |
 | Nível do gramado em relação às ruas | UNKNOWN | — | Assumido igual ao entorno imediato. O DEM sugere o centro ~5 m abaixo, mas esse valor é contaminado pela estrutura |
 

@@ -31,6 +31,6 @@ Morumbi360 é um explorador 3D/2D independente e **não oficial** do Estádio C�
 
 ## Convenções de código
 - `packages/stadium-core`: TypeScript puro e sem DOM, com imports `.ts` explícitos e Zod para contratos.
-- Frame do campo: origem no centro do gramado, Y para cima, +Z ≈ norte (bearing do eixo 352,84°), +X ≈ leste. Ângulo de campo φ = atan2(x, z).
+- Frame do campo: origem no centro do gramado, Y para cima, +Z ≈ norte (bearing do eixo 352,80°), +X ≈ leste. Ângulo de campo φ = atan2(x, z).
 - `apps/web`: React 19 + three.js direto (sem R3F) + zustand. Workers para análise. UI em pt-BR.
 - Testes ficam junto ao pacote (`packages/*/test`). Prefira propriedades e referências analíticas a snapshots.

@@ -9,7 +9,8 @@ import type { GridCell, PositionMetrics, WorkerRequest, WorkerResponse } from '.
 let model: BowlModel | null = null;
 let bvh: Bvh | null = null;
 let pack: VenuePack | null = null;
-let latestJob = 0;
+// último job por tipo: um pedido novo só cancela loops do mesmo tipo (GAP-07)
+const latest = { position: 0, grid: 0, batch: 0 };
 
 const post = (m: WorkerResponse) => (self as unknown as Worker).postMessage(m);
 
@@ -63,7 +64,7 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
       return;
     }
     if (!model || !bvh || !pack) throw new Error('worker não inicializado');
-    latestJob = Math.max(latestJob, msg.job);
+    latest[msg.type] = Math.max(latest[msg.type], msg.job);
     if (msg.type === 'position') {
       post({ type: 'position', job: msg.job, result: computePosition(msg.positionId, msg.posture, msg.whenLocal, msg.pose, msg.aspect) });
       return;
@@ -73,7 +74,7 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
       for (const id of msg.positionIds) {
         results.push(computePosition(id, 'seated', msg.whenLocal, undefined, undefined, true));
         await new Promise((r) => setTimeout(r, 0));
-        if (latestJob !== msg.job) return;
+        if (latest[msg.type] !== msg.job) return;
       }
       post({ type: 'batch', job: msg.job, results });
       return;
@@ -88,7 +89,7 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
       for (const level of model.levels) {
         for (let row = 1; row <= level.profile.rows; row += 3) {
           for (let k = 0; k < tSteps; k++) {
-            if (latestJob !== msg.job) return; // cancelado por job mais novo
+            if (latest[msg.type] !== msg.job) return; // cancelado por job mais novo
             const t = (k + 0.5) / tSteps;
             const p = makePosition(model, level.id, row, t);
             if (!model.insideOuter([p.floor[0], p.floor[2]], 0.3)) { done++; continue; }
@@ -102,7 +103,7 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
           post({ type: 'progress', job: msg.job, done, total });
           // cede o controle para que mensagens novas (que cancelam este job) sejam processadas
           await new Promise((r) => setTimeout(r, 0));
-          if (latestJob !== msg.job) return;
+          if (latest[msg.type] !== msg.job) return;
         }
       }
       post({ type: 'grid', job: msg.job, metric: msg.metric, cells, ms: performance.now() - t0 });

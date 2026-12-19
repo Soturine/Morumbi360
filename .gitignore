@@ -8,3 +8,10 @@ playwright-report/
 .DS_Store
 .env
 .env.*
+
+# Dados do MDT GeoSampa: licença não explícita (ADR-022). O dado derivado também não entra no repo
+# até o dono decidir; ver test/data-licensing.test.ts, que barra um context.json derivado dele.
+venues/*/sources/terrain-mdt.json
+*.laz
+*.las
+venues/*/sources/geosampa/

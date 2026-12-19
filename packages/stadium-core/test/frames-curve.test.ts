@@ -27,10 +27,10 @@ describe('referenciais', () => {
     expect(fieldDirectionBearingDeg(O, 0, 1)).toBeCloseTo(352.84, 9);
     expect(fieldDirectionBearingDeg(O, 1, 0)).toBeCloseTo((352.84 + 90) % 360, 9);
   });
-  it('1 grau de latitude ≈ 111,3 km (sanidade da projeção)', () => {
+  it('0,01° de latitude no Morumbi = 1107,52 m (geodésica WGS84 de Karney/pyproj); o valor antigo 1113 m era o erro do GAP-02', () => {
     const [, n] = geoToEnu(O, O.lat + 0.01, O.lon);
-    expect(n).toBeGreaterThan(1112);
-    expect(n).toBeLessThan(1114);
+    // ENU (corda no plano tangente) e geodésica diferem < 1 mm a 1,1 km
+    expect(n).toBeCloseTo(1107.524, 2);
   });
 });
 

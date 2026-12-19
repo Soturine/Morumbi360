@@ -5,6 +5,7 @@ import { useApp } from '../state/store.ts';
 import { StadiumRenderer } from './StadiumRenderer.ts';
 import { VENUES, loadContext, type VenueId } from '../data/venues.ts';
 import type { GridCell } from '../workers/protocol.ts';
+import { CANCELLED } from '../workers/client.ts';
 
 /** Grade de heatmap indexada por (nível, fileira-bucket, t-bucket), alinhada ao worker. */
 function gridLookup(cells: readonly GridCell[]) {
@@ -111,7 +112,11 @@ export function Viewer3D() {
         return Number.isFinite(v) ? (hi > lo ? (v - lo) / (hi - lo) : 1) : Number.NaN;
       });
       setHeatProgress(null);
-    }).catch(() => { if (!cancelled) setHeatProgress(null); });
+    }).catch((e: Error) => {
+      if (cancelled) return;
+      setHeatProgress(null);
+      if (e.message !== CANCELLED) useApp.getState().notify(`Mapa de calor indisponível: ${e.message}`);
+    });
     return () => { cancelled = true; };
   }, [s.heat, s.heat === 'shade' ? s.scenario.when : null, venue, batch]);
 

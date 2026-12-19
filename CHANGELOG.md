@@ -4,6 +4,15 @@ Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi
 
 ## [Não lançado] — branch `feat/integral-run`
 
+### Corrigido (auditoria externa de 2026-12-19)
+- BVH: consulta numa malha vazia entrava em laço infinito (GAP-01).
+- Referenciais: projeção esférica esticava 0,51% no eixo N-S; agora ENU exato via ECEF. Dados do Morumbi regenerados: gramado 105,55 × 67,47 m (GAP-02).
+- Recomendação: critério sem variação punia quem tinha o dado; ausentes agora entram como neutros, com intervalo (GAP-03).
+- Preços: "100.50" virava R$ 10.050,00; entradas ambíguas agora são rejeitadas (GAP-04).
+- Links: datas impossíveis eram aceitas (GAP-05).
+- Testes: causa raiz da falha "reading 'config'" (cwd com letra de unidade minúscula no Windows); `npm test` normaliza (GAP-06).
+- Worker: pedidos de tipos diferentes se cancelavam; erros deixavam promessas pendentes; sem recuperação (GAP-07).
+
 ### Adicionado
 - `packages/stadium-core`: contratos Zod versionados (schema 1.1.0) com evidência por dado e as classes VERIFIED/DOCUMENTED/RECONSTRUCTED/ESTIMATED/SYNTHETIC/UNKNOWN. Inclui:
   - geometria por séries de Fourier, modelo de bowl com perfis por nível e malha única de render e oclusão;

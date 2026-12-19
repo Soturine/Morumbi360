@@ -192,5 +192,5 @@ function applyHash(v: LoadedVenue) {
       st.setTab('comparar');
     }
   }
-  if (r.warnings[0]) st.notify(r.warnings[0]);
+  if (r.warnings.length) st.notify(r.warnings.join(' '));
 }

@@ -84,3 +84,14 @@ Cada entrada registra o que foi executado, o resultado real e o que **não** foi
   - Corrigido para `role="group"`, com o mesmo `aria-label`.
   - Reexecução: 0 violações. E2E: 22 aprovados e 2 pulados.
 - Limite: a auditoria automática cobre só parte dos critérios WCAG. Leitor de tela real e navegação só por teclado em todo o fluxo continuam NOT_RUN.
+
+## 2026-12-19 — ciclo 6 (correções da auditoria externa)
+- Detalhes por item em [audit-2026-12-19-response.md](audit-2026-12-19-response.md).
+- GAP-01 a GAP-07: corrigidos, cada um com teste de regressão.
+- GAP-02 mudou os dados. Gramado OSM: 106,08 × 67,44 m → 105,55 × 67,47 m. Eixo: 352,841° → 352,801°. Relevo: referência 753,8 m.
+- GAP-06, causa raiz:
+  - Com cwd `c:\` (letra minúscula) o vitest falha sempre; com `C:\` passa sempre.
+  - As entradas anteriores deste ledger que falavam em memória estavam erradas.
+  - `npm test` agora normaliza o cwd.
+- Guarda de licença dos dados versionados (teste `data-licensing`) e `.gitignore` para o MDT.
+- Testes: 124/124 unitários (eram 92). Typecheck OK.

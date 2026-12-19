@@ -62,10 +62,20 @@ export interface UserPrice {
 export const isUserPriceList = (x: unknown): x is UserPrice[] =>
   Array.isArray(x) && x.length <= 200 && x.every((p) => p && typeof p.sectorId === 'string' && Number.isInteger(p.amountMinor) && p.amountMinor >= 0 && p.amountMinor < 10_000_000 && typeof p.note === 'string' && typeof p.enteredAt === 'string');
 
+/**
+ * Valor em reais no formato brasileiro → centavos. Ponto só é aceito como separador de milhar em
+ * grupos de exatamente 3 dígitos ("1.234,56"); vírgula é o decimal (até 2 casas). Entradas ambíguas
+ * ou inválidas ("100.50", "1.2.3", "10,999") são rejeitadas em vez de reinterpretadas (auditoria GAP-04).
+ * Máximo R$ 999.999,99.
+ */
 export function parseBrlToMinor(input: string): number | null {
-  const s = input.trim().replace(/^R\$\s*/i, '').replace(/\./g, '').replace(',', '.');
-  if (!/^\d{1,6}(\.\d{1,2})?$/.test(s)) return null;
-  return Math.round(Number(s) * 100);
+  const s = input.trim().replace(/^R\$\s*/i, '');
+  const m = /^(\d{1,3}(?:\.\d{3})+|\d{1,6})(?:,(\d{1,2}))?$/.exec(s);
+  if (!m) return null;
+  const intPart = m[1]!.replace(/\./g, '');
+  if (intPart.length > 6) return null;
+  const cents = (m[2] ?? '').padEnd(2, '0');
+  return Number(intPart) * 100 + Number(cents);
 }
 export const formatBrl = (minor: number): string =>
   (minor / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });

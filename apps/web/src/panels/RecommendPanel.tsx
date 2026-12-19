@@ -83,7 +83,7 @@ export function RecommendPanel() {
           <input type="text" inputMode="decimal" placeholder="ex.: 110,00" value={budget} onChange={(e) => setBudget(e.target.value)} aria-invalid={budgetMinor === null} />
         </label>
       </div>
-      {budgetMinor === null && <div className="notice err">Valor inválido. Use, por exemplo, 110 ou 110,50.</div>}
+      {budgetMinor === null && <div className="notice err">Valor inválido. Use o formato brasileiro: 110, 110,50 ou 1.234,56 (vírgula para centavos).</div>}
       <label className="row" style={{ fontSize: 13 }}>
         <input type="checkbox" checked={strict} onChange={(e) => setStrict(e.target.checked)} /> Excluir setores sem preço informado
       </label>
@@ -91,17 +91,23 @@ export function RecommendPanel() {
       <h3>Resultado</h3>
       {!metrics && !err && <p className="lead" role="status">Calculando métricas dos setores…</p>}
       {result.message && <div className="notice">{result.message}</div>}
+      {result.constantCriteria.length > 0 && (
+        <div className="notice" role="note">
+          Não diferenciam as opções agora (valor igual ou conhecido em só uma): {result.constantCriteria.map((k) => UTILITY[k].label).join(', ')}. Ficaram fora da nota.
+        </div>
+      )}
       <ol className="list" aria-label="Setores recomendados">
         {result.ranked.map((r, i) => (
           <li key={r.candidate.id} className="card">
             <div className="spread">
               <strong>{i + 1}. {r.candidate.label}</strong>
-              <span>{r.score === null ? 'sem dados' : `${Math.round(r.score * 100)}/100`}</span>
+              <span>{r.score === null ? 'sem dados comparáveis' : `${Math.round(r.score * 100)}/100`}</span>
             </div>
             {r.score !== null && <div className="bar" aria-hidden="true"><span style={{ width: `${r.score * 100}%` }} /></div>}
             <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 6 }}>
-              {r.contributions.filter((c) => c.weight > 0).map((c) => `${UTILITY[c.criterion].label}: ${c.utility === null ? '?' : Math.round(c.utility * 100)}`).join(' · ')}
+              {r.contributions.filter((c) => c.weight > 0).map((c) => `${UTILITY[c.criterion].label}: ${c.status === 'scored' ? Math.round(c.utility! * 100) : c.status === 'constant' ? 'igual em todos' : '?'}`).join(' · ')}
               {' · '}cobertura dos dados {Math.round(r.coverage * 100)}%
+              {r.scoreRange && r.scoreRange[1] - r.scoreRange[0] > 0.005 && <> · entre {Math.round(r.scoreRange[0] * 100)} e {Math.round(r.scoreRange[1] * 100)} conforme os dados que faltam</>}
             </div>
             {r.flags.length > 0 && <div style={{ fontSize: 12, color: 'var(--warn)' }}>{r.flags.join(' · ')}</div>}
             <div className="row" style={{ marginTop: 6 }}>
@@ -142,7 +148,7 @@ function PriceTable() {
             <tr key={x.id}>
               <td>{x.name}</td>
               <td style={{ width: 130 }}>
-                <input type="text" inputMode="decimal" aria-label={`Preço visto para ${x.name}`} placeholder="R$" value={val}
+                <input type="text" inputMode="decimal" aria-label={`Preço visto para ${x.name}`} aria-invalid={val.trim() !== "" && parsed === null} placeholder="R$" value={val}
                   onChange={(e) => setDraft({ ...draft, [x.id]: e.target.value })}
                   onBlur={() => { if (!val.trim()) s.setUserPrice(x.id, null); else if (parsed !== null) s.setUserPrice(x.id, parsed, 'informado pelo usuário'); }} />
               </td>

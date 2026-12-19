@@ -1,7 +1,15 @@
 /**
  * Recomendação explicável: filtros duros → utilidades normalizadas [0,1] → média ponderada.
- * score = Σ w_i·u_i / Σ w_i sobre critérios com dado conhecido; dados ausentes NÃO viram 0 nem 1:
- * reduzem a cobertura, que é exibida. Empates resolvidos por ID (determinístico).
+ *
+ * Regras (auditoria GAP-03, 2026-12-19):
+ *  - Só critérios que DISCRIMINAM (valores conhecidos com variação no conjunto) entram no score.
+ *    Um critério sem variação, ou que só um candidato conhece, não informa nada sobre a ordem e fica de fora
+ *    para todos (antes, preço único virava utilidade 0 e punia quem tinha o dado).
+ *  - Dado ausente num critério discriminante entra como utilidade neutra 0,5 no score pontual, e o
+ *    intervalo `scoreRange` mostra o pior (0) e o melhor (1) caso. Assim a falta de dado não esconde
+ *    uma fraqueza nem vira vantagem.
+ *  - score = null quando o candidato não tem nenhum dado conhecido num critério discriminante.
+ *  - Empates: score desc → cobertura desc → ID asc (determinístico).
  */
 export type CriterionId = 'visibility' | 'proximity' | 'centrality' | 'price' | 'shade' | 'height';
 
@@ -24,17 +32,24 @@ export interface Preferences {
   readonly strictBudget?: boolean;
   readonly placement?: 'lateral' | 'behind-goal' | 'any';
   readonly requireAccessible?: boolean;
+  /** Cobertura mínima (0–1) do peso por dados conhecidos; abaixo disso o candidato é excluído. */
+  readonly minCoverage?: number;
 }
 
 export interface Contribution {
   readonly criterion: CriterionId;
   readonly weight: number;
+  /** Utilidade em [0,1]; null quando desconhecida ou quando o critério não discrimina. */
   readonly utility: number | null;
+  /** scored = dado conhecido e critério discriminante; unknown = dado ausente; constant = critério sem variação no conjunto. */
+  readonly status: 'scored' | 'unknown' | 'constant';
 }
 
 export interface Ranked {
   readonly candidate: Candidate;
   readonly score: number | null;
+  /** [pior, melhor] caso para os dados ausentes (igual a [score, score] com cobertura total). */
+  readonly scoreRange: readonly [number, number] | null;
   /** Fração do peso total coberta por dados conhecidos. */
   readonly coverage: number;
   readonly contributions: readonly Contribution[];
@@ -45,6 +60,8 @@ export interface RecommendationResult {
   readonly ranked: readonly Ranked[];
   readonly excluded: readonly { readonly candidate: Candidate; readonly reason: string }[];
   readonly message: string | null;
+  /** Critérios com peso que não discriminam neste conjunto (todos iguais ou só um valor conhecido). */
+  readonly constantCriteria: readonly CriterionId[];
 }
 
 /** Utilidades: direção e faixa explícitas (maior é melhor após transformação). */
@@ -83,35 +100,57 @@ export function recommend(candidates: readonly Candidate[], prefs: Preferences):
     pool.push(c);
   }
   const criteria = (Object.keys(UTILITY) as CriterionId[]).filter((k) => (prefs.weights[k] ?? 0) > 0);
+  const rawOf = (c: Candidate, k: CriterionId) => { const v = k === 'price' ? c.priceMinor : c.values[k]; return v !== undefined && Number.isFinite(v) ? v : undefined; };
   const ranges = new Map<CriterionId, [number, number]>();
+  const constantCriteria: CriterionId[] = [];
   for (const k of criteria) {
-    const vals = pool.map((c) => (k === 'price' ? c.priceMinor : c.values[k])).filter((v): v is number => v !== undefined && Number.isFinite(v));
-    if (vals.length) ranges.set(k, [Math.min(...vals), Math.max(...vals)]);
+    const vals = pool.map((c) => rawOf(c, k)).filter((v): v is number => v !== undefined);
+    if (!vals.length) continue;
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+    if (hi - lo > 1e-12 * Math.max(1, Math.abs(hi))) ranges.set(k, [lo, hi]);
+    else constantCriteria.push(k);
   }
   const totalW = criteria.reduce((s, k) => s + (prefs.weights[k] ?? 0), 0);
-  const ranked: Ranked[] = pool.map((c) => {
+  let ranked: Ranked[] = pool.map((c) => {
     const contributions: Contribution[] = [];
-    let num = 0, den = 0;
+    let num = 0, den = 0, unknownW = 0, knownW = 0, scoredW = 0;
     const flags: string[] = [];
     for (const k of criteria) {
       const w = prefs.weights[k] ?? 0;
-      const raw = k === 'price' ? c.priceMinor : c.values[k];
+      const raw = rawOf(c, k);
       const r = ranges.get(k);
-      let u: number | null = null;
-      if (raw !== undefined && Number.isFinite(raw) && r) {
-        const span = r[1] - r[0];
-        const x = span > 0 ? (raw - r[0]) / span : 1; // todos iguais → neutro máximo
-        u = UTILITY[k].better === 'higher' ? x : 1 - x;
-        num += w * u;
-        den += w;
-      } else {
+      if (raw === undefined) {
         flags.push(`${UTILITY[k].label}: desconhecido`);
+        if (r) { num += w * 0.5; den += w; unknownW += w; }
+        contributions.push({ criterion: k, weight: w, utility: null, status: 'unknown' });
+        continue;
       }
-      contributions.push({ criterion: k, weight: w, utility: u });
+      knownW += w;
+      if (!r) { contributions.push({ criterion: k, weight: w, utility: null, status: 'constant' }); continue; }
+      const x = (raw - r[0]) / (r[1] - r[0]);
+      const u = UTILITY[k].better === 'higher' ? x : 1 - x;
+      num += w * u; den += w; scoredW += w;
+      contributions.push({ criterion: k, weight: w, utility: u, status: 'scored' });
     }
     if (c.priceMinor === undefined && prefs.budgetMinor !== undefined) flags.push('preço desconhecido — confira no canal oficial');
-    return { candidate: c, score: den > 0 ? num / den : null, coverage: totalW > 0 ? den / totalW : 0, contributions, flags };
+    const hasScore = den > 0 && scoredW > 0;
+    const score = hasScore ? num / den : null;
+    const half = hasScore ? (0.5 * unknownW) / den : 0;
+    return {
+      candidate: c, score,
+      scoreRange: score === null ? null : [score - half, score + half] as const,
+      coverage: totalW > 0 ? knownW / totalW : 0,
+      contributions, flags,
+    };
   });
+  if (prefs.minCoverage !== undefined && prefs.minCoverage > 0) {
+    const min = prefs.minCoverage;
+    ranked = ranked.filter((r) => {
+      if (r.coverage + 1e-12 >= min) return true;
+      excluded.push({ candidate: r.candidate, reason: `dados insuficientes (cobertura ${Math.round(r.coverage * 100)}% < ${Math.round(min * 100)}%)` });
+      return false;
+    });
+  }
   ranked.sort((a, b) => {
     // Sem score vai para o fim; depois score desc; cobertura desc; ID asc (estável).
     if (a.score === null && b.score !== null) return 1;
@@ -124,7 +163,7 @@ export function recommend(candidates: readonly Candidate[], prefs: Preferences):
   });
   let message: string | null = null;
   if (!candidates.length) message = 'Nenhum setor disponível para avaliar.';
-  else if (!pool.length) message = 'Nenhuma opção atende às restrições. Relaxe orçamento, posição ou acessibilidade.';
+  else if (!pool.length || !ranked.length) message = 'Nenhuma opção atende às restrições. Relaxe orçamento, posição ou acessibilidade.';
   else if (totalW === 0) message = 'Todos os pesos estão em zero: a lista não está ordenada por preferência.';
-  return { ranked, excluded, message };
+  return { ranked, excluded, message, constantCriteria };
 }
