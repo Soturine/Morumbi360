@@ -44,8 +44,13 @@ const env = {
   node: process.version, platform: `${os.platform()} ${os.release()}`, cpu: os.cpus()[0]?.model ?? null, cores: os.cpus().length,
   memGiB: +(os.totalmem() / 2 ** 30).toFixed(1), date: new Date().toISOString(), quick,
 };
-const commit = sh('git rev-parse --short HEAD');
+const commit = sh('git rev-parse HEAD');
 const dirty = (sh('git status --porcelain') ?? '').length > 0;
+// resultados só valem associados a um commit exato: árvore suja exige --allow-dirty e fica marcada no arquivo
+if (dirty && !process.argv.includes('--allow-dirty')) {
+  console.error('Árvore de trabalho suja: faça commit antes de medir (ou use --allow-dirty, que fica registrado).');
+  process.exit(2);
+}
 
 // ---- preparação (também medida: custo de inicialização do worker) ----
 const prep = { mesh: time(() => buildTierMesh(model, 256), reps, 0) };
@@ -152,7 +157,7 @@ for (const id of ['B13']) results.push({ benchmarkId: id, status: 'NOT_APPLICABL
 
 const day = env.date.slice(0, 10);
 const out = { schema: 'm360-bench-1', commit, dirty, venueVersion: pack.packVersion, environment: env, results };
-const file = join(root, 'docs/quality/benchmarks', `core-${day}.json`);
+const file = join(root, 'docs/quality/benchmarks', `core-${day}-${String(commit).slice(0, 7)}${dirty ? '-dirty' : ''}.json`);
 writeFileSync(file, JSON.stringify(out, null, 1) + '\n');
 for (const r of results) console.log(`${String(r.benchmarkId).padEnd(9)} ${String(r.status).padEnd(15)} ${r.title ?? r.reason ?? ''}`);
 console.log(`B05 BVH p50 ${(results[1] as { bvh: { p50: number } }).bvh.p50} µs/seg; força bruta p50 ${(results[1] as { brute: { p50: number } }).brute.p50} µs/seg; divergências ${mismatches}`);
