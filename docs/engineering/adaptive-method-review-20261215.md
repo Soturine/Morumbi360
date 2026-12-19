@@ -30,3 +30,19 @@ Use only authorized scene/venue references and documented coordinate, projection
 Baseline `2dc4f821d109c81a0bf2181f6339ed535dbcb8dc`, 16 blobs, sem runtime identificado. [docs/quality/benchmark-protocol.md](https://github.com/Soturine/Morumbi360/blob/2dc4f821d109c81a0bf2181f6339ed535dbcb8dc/docs/quality/benchmark-protocol.md) já especifica B01–B14, todos NOT RUN, variáveis de ambiente, warmup/repetições, P95/P99, evidência raw, comparação de técnicas isoladas e metas candidatas; geometria usa controle/validação independentes e distingue erro em pixel de dimensão SI. Protocolo prevê UX 2D/3D contrabalançada e proíbe inferir conversão sem estudo. Não duplicar o plano nem transformar metas em gates validados.
 
 **Decisão adaptativa:** antes do primeiro render, fatia pequena de setor sintético com IDs e coordenadas conhecidas; verificar seleção, projeção e transforms com referência analítica, propriedade de consistência 2D/3D e estado após mudança de câmera. Duas estratégias de rendering podem ser equivalentes semanticamente apesar de pixels diferentes; exigir fidelidade geométrica quando medida, não screenshot literal em GPU diferente. Para dados do estádio, preservar proveniência, licença, data, versão e incerteza; não afirmar assento/medida real sem fonte. Comparar instancing, LOD, BVH, compressão e render on demand isoladamente no protocolo já existente; critérios de desempenho e orçamento dependem da baseline medida e qualidade visual, nunca otimizar apenas FPS. Testes de integração/UX para fallback e recuperação; medição em dispositivo real com segurança térmica; nenhum sandbox transacional futuro equivale a compra real. Pesquisar práticas atuais de WebGL/WebGPU, acessibilidade e geometria somente conforme decisão, sem escolher stack fixo. Nenhum benchmark, modelagem, pesquisa de campo ou teste executado; NOT_RUN.
+
+## Adendo de integração (2026-12-19)
+
+Auditoria feita antes da integração à `main`. O documento acima descreve o baseline `2dc4f82`, quando ainda não havia runtime. Esse baseline ficou para trás com a branch `feat/integral-run`. Desde então existem `packages/stadium-core` (contratos Zod, geometria, BVH, métricas e solar), o venue pack do Morumbi derivado do OSM, um venue sintético e `apps/web`.
+
+Como as diretrizes deste documento foram aplicadas, sem mudar seu conteúdo:
+
+| Diretriz | Aplicação concreta | Estado |
+|---|---|---|
+| Fatia sintética com IDs/coordenadas conhecidos antes do render | `venues/synthetic-oval` + testes de geometria analítica (`packages/stadium-core/test/*`) | executado (vitest) |
+| Consistência 2D/3D por propriedade | polígonos da planta e malha 3D derivam da mesma curva/perfil; teste E2E de seleção compartilhada | executado parcialmente |
+| Testes diferenciais | BVH própria × força bruta; solar NOAA × suncalc (oráculo só de teste) | executado |
+| Distinguir medida, inferência e ilustração | classes de confiança no contrato; perfis das arquibancadas são hipótese H-PROF-1 (ESTIMATED) | aplicado |
+| Não otimizar só FPS | benchmarks B01–B14 seguem `docs/quality/benchmark-protocol.md`; medições headless com renderizador por software são rotuladas INCONCLUSIVE | em andamento |
+
+Permanecem válidas as fronteiras de não alegar visão oficial, preço ou disponibilidade e de não usar ativos sem direitos. Os cenários deste documento que não foram executados continuam NOT_RUN. O rastro de evidências fica em `docs/quality/BUILD_LEDGER.md` (branch de implementação).
