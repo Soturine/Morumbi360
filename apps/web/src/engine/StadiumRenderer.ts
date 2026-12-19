@@ -8,6 +8,8 @@ import { pickRay, type PickResult } from './picking.ts';
 import { buildPitch, buildTrack } from './build/pitch.ts';
 import { buildFacade, buildGround, buildTiers, sectorOutline } from './build/structure.ts';
 import { CrowdLayer, SeatLayer } from './build/seats.ts';
+import { buildContext, buildFeatures, type FeatureGroup } from './build/features.ts';
+import type { VenueContext } from '@m360/stadium-core';
 import { FlagLayer, MatchSim } from './build/match.ts';
 
 export type QualityLevel = 'baixa' | 'media' | 'alta';
@@ -41,6 +43,8 @@ export class StadiumRenderer {
   private match: MatchSim | null = null;
   private flags: FlagLayer | null = null;
   private outline: THREE.Line | null = null;
+  private features: FeatureGroup | null = null;
+  private contextGroup: THREE.Group | null = null;
   private marker: THREE.Mesh;
   private needsRender = true;
   private raf = 0;
@@ -88,6 +92,8 @@ export class StadiumRenderer {
     this.scene.add(buildPitch(pack.field.lengthM, pack.field.widthM, this.renderer.capabilities.getMaxAnisotropy()));
     this.scene.add(buildTiers(tierMesh));
     this.scene.add(buildFacade(model, pack.bowl.facadeHeightM.value));
+    this.features = buildFeatures(pack, model);
+    this.scene.add(this.features.group);
     this.match = new MatchSim(pack.field.lengthM, pack.field.widthM);
     this.scene.add(this.match.group);
     // bandeiras ilustrativas no nível superior atrás dos gols
@@ -106,6 +112,20 @@ export class StadiumRenderer {
     }
     this.flags = new FlagLayer(spots);
     this.scene.add(this.flags.group);
+  }
+
+  /** Entorno (OSM) carregado sob demanda; não afeta métricas. */
+  setContext(ctx: VenueContext | null) {
+    if (this.contextGroup) {
+      this.scene.remove(this.contextGroup);
+      this.contextGroup.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.Sprite) { o.geometry.dispose(); const m = o.material as THREE.Material & { map?: THREE.Texture }; m.map?.dispose(); m.dispose(); } });
+      this.contextGroup = null;
+    }
+    if (ctx) {
+      this.contextGroup = buildContext(ctx);
+      this.scene.add(this.contextGroup);
+    }
+    this.invalidate();
   }
 
   setQuality(q: QualityLevel) {
@@ -166,6 +186,7 @@ export class StadiumRenderer {
     this.hemi.intensity = 0.25 + 0.75 * day;
     // iluminação de jogo noturna ilustrativa (disposição real dos refletores não modelada)
     this.nightLight.intensity = 1.6 * (1 - day);
+    this.features?.setNight(day < 0.3);
     this.nightLight.position.set(0, 300, 60);
     this.renderer.toneMappingExposure = 0.9 + 0.25 * (1 - day);
     this.invalidate();

@@ -1,4 +1,5 @@
 import {
+  VenueContext as VenueContextSchema, type VenueContext,
   buildBowlModel, buildBvh, buildTierMesh, generateVisualSeats, validateVenuePack,
   type BowlModel, type Bvh, type TriMesh, type ValidationIssue, type VenuePack, type VisualSeats,
 } from '@m360/stadium-core';
@@ -9,6 +10,22 @@ export const VENUES = {
   'synthetic-oval': () => import('../../../../venues/synthetic-oval/venue.json').then((m) => m.default as unknown),
 } as const;
 export type VenueId = keyof typeof VENUES;
+
+/** Entorno (OSM) por venue — opcional, carregado depois da cena principal. */
+const CONTEXTS: Partial<Record<VenueId, () => Promise<unknown>>> = {
+  morumbi: () => import('../../../../venues/morumbi/context.json').then((m) => m.default as unknown),
+};
+
+export async function loadContext(id: VenueId): Promise<VenueContext | null> {
+  const f = CONTEXTS[id];
+  if (!f) return null;
+  try {
+    const parsed = VenueContextSchema.safeParse(await f());
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
 
 export interface LoadedVenue {
   readonly pack: VenuePack;

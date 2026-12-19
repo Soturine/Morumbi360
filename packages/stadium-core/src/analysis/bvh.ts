@@ -19,6 +19,31 @@ export interface Bvh {
 
 const LEAF = 4;
 
+/**
+ * Reordena `order[lo..hi]` de modo que o elemento em `k` seja o que estaria lá ordenado pelo
+ * centróide no eixo, com menores ou iguais à esquerda e maiores ou iguais à direita (Hoare + mediana de 3).
+ */
+function selectNth(order: Uint32Array, cx: Float32Array, axis: number, lo: number, hi: number, k: number): void {
+  const key = (i: number) => cx[order[i]! * 3 + axis]!;
+  const swap = (i: number, j: number) => { const t = order[i]!; order[i] = order[j]!; order[j] = t; };
+  while (hi > lo) {
+    const mid = (lo + hi) >> 1;
+    if (key(mid) < key(lo)) swap(mid, lo);
+    if (key(hi) < key(lo)) swap(hi, lo);
+    if (key(hi) < key(mid)) swap(hi, mid);
+    const pivot = key(mid);
+    let i = lo, j = hi;
+    while (i <= j) {
+      while (key(i) < pivot) i++;
+      while (key(j) > pivot) j--;
+      if (i <= j) { swap(i, j); i++; j--; }
+    }
+    if (k <= j) hi = j;
+    else if (k >= i) lo = i;
+    else return;
+  }
+}
+
 export function buildBvh(mesh: TriMesh): Bvh {
   const triCount = mesh.indices.length / 3;
   const P = mesh.positions;
@@ -64,10 +89,9 @@ export function buildBvh(mesh: TriMesh): Bvh {
     }
     const ext = [mxx - mnx, mxy - mny, mxz - mnz];
     const axis = ext[0]! >= ext[1]! && ext[0]! >= ext[2]! ? 0 : ext[1]! >= ext[2]! ? 1 : 2;
-    const sub = Array.from(order.subarray(start, start + count));
-    sub.sort((a, b) => cx[a * 3 + axis]! - cx[b * 3 + axis]!);
-    order.set(sub, start);
     const half = count >> 1;
+    // particiona in-place pela mediana (quickselect determinístico): O(n) por nível em vez de ordenar
+    selectNth(order, cx, axis, start, start + count - 1, start + half);
     const left = nodes;
     nodes += 2;
     nodeStart[node] = left;

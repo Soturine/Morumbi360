@@ -3,6 +3,7 @@ import { makePosition, resolvePosition, seatPose, SEATED, STANDING, NO_SECTOR, n
 import { useVenue } from '../app/context.tsx';
 import { useApp } from '../state/store.ts';
 import { StadiumRenderer } from './StadiumRenderer.ts';
+import { VENUES, loadContext, type VenueId } from '../data/venues.ts';
 import type { GridCell } from '../workers/protocol.ts';
 
 /** Grade de heatmap indexada por (nível, fileira-bucket, t-bucket), alinhada ao worker. */
@@ -35,6 +36,8 @@ export function Viewer3D() {
       return;
     }
     rendererRef.current = r;
+    let alive = true;
+    if (venue.pack.id in VENUES) void loadContext(venue.pack.id as VenueId).then((ctx) => { if (alive && ctx) r!.setContext(ctx); });
     r.controls.reducedMotion = useApp.getState().settings.reducedMotion;
     r.onPick = (p) => {
       const st = useApp.getState();
@@ -52,6 +55,7 @@ export function Viewer3D() {
     });
     ro.observe(canvas.parentElement!);
     return () => {
+      alive = false;
       ro.disconnect();
       r.dispose();
       rendererRef.current = null;

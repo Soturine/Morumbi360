@@ -17,49 +17,35 @@ export function buildTiers(mesh: TriMesh): THREE.Mesh {
 }
 
 /**
- * Fachada estilizada: anel externo com pilares (pórticos) e vigas de anel.
- * A envoltória vem do OSM; o número/espaçamento de pilares e a forma são ESTIMADOS (sem planta pública).
+ * Fachada no partido de Vilanova Artigas, lido em fotos (Commons 2018/2022/2023):
+ * parapeito de concreto no topo da envoltória, face inferior inclinada do anel superior em balanço com
+ * vigas radiais aparentes, faixas horizontais do concourse com galeria escura e térreo envidraçado.
+ * Envoltória: OSM. Alturas/recuos: ESTIMADOS (derivados do perfil H-PROF-1, sem planta pública).
  */
-export function buildFacade(model: BowlModel, heightM: number, pillarSpacingM = 9): THREE.Group {
+export function buildFacade(model: BowlModel, heightM: number, beamSpacingM = 9): THREE.Group {
   const g = new THREE.Group();
   g.name = 'facade';
   const outer = model.outer;
-  const arc = buildArcTable(outer);
-  const count = Math.round(arc.length / pillarSpacingM);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xc7c2b8, roughness: 0.9 });
-  const pillarGeo = new THREE.BoxGeometry(1.1, 1, 2.6);
-  pillarGeo.translate(0, 0.5, 0);
-  const pillars = new THREE.InstancedMesh(pillarGeo, mat, count);
-  const m4 = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const s = new THREE.Vector3();
-  const p = new THREE.Vector3();
-  for (let i = 0; i < count; i++) {
-    const t = tAtArc(arc, (i / count) * arc.length);
-    const pt = evalCurve(outer, t);
-    const n = outwardNormal(outer, t);
-    // inclinação leve para dentro no topo (pórtico); valor estimado
-    const yaw = Math.atan2(n[0], n[1]);
-    q.setFromEuler(new THREE.Euler(-0.08, yaw, 0, 'YXZ'));
-    p.set(pt[0] - n[0] * 1.3, 0, pt[1] - n[1] * 1.3);
-    s.set(1, heightM, 1);
-    m4.compose(p, q, s);
-    pillars.setMatrixAt(i, m4);
-  }
-  pillars.castShadow = true;
-  pillars.receiveShadow = true;
-  g.add(pillars);
-  // vigas de anel (faixas horizontais) e parapeito superior
-  const ring = (y: number, h: number, inset: number, color: number) => {
-    const n = 256;
+  const top = [...model.levels].sort((a, b) => b.order - a.order)[0]!;
+  const pr = top.profile;
+  const ref = model.curveFor(top.id);
+  const backOff = pr.startOffsetM + pr.rows * pr.treadM;
+  const slabAt = (off: number) => pr.startHeightM + Math.max(0, (off - pr.startOffsetM) / pr.treadM) * pr.riserM - 0.8;
+  const recess = Math.min(16, Math.max(6, backOff - pr.startOffsetM - 6)); // concourse recuado sob o balanço
+  const concOff = backOff - recess;
+  const concTop = Math.max(4, slabAt(concOff) - 7.5);
+
+  const band = (curveIsOuter: boolean, off: number, y0: number, y1: number, mat: THREE.Material, n = 256) => {
     const pos: number[] = [];
     const idx: number[] = [];
     for (let i = 0; i < n; i++) {
       const t = i / n;
-      const pt = evalCurve(outer, t);
-      const nn = outwardNormal(outer, t);
-      const x = pt[0] - nn[0] * inset, z = pt[1] - nn[1] * inset;
-      pos.push(x, y, z, x, y + h, z);
+      const c = curveIsOuter ? outer : ref.curve;
+      const p = evalCurve(c, t);
+      const nn = outwardNormal(c, t);
+      const k = curveIsOuter ? -off : off;
+      const x = p[0] + nn[0] * k, z = p[1] + nn[1] * k;
+      pos.push(x, y0, z, x, y1, z);
       const j = (i + 1) % n;
       idx.push(i * 2, j * 2, i * 2 + 1, j * 2, j * 2 + 1, i * 2 + 1);
     }
@@ -67,15 +53,53 @@ export function buildFacade(model: BowlModel, heightM: number, pillarSpacingM = 
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     geo.setIndex(idx);
     geo.computeVertexNormals();
-    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.9, side: THREE.DoubleSide }));
+    const mesh = new THREE.Mesh(geo, mat);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     g.add(mesh);
   };
-  ring(heightM - 1.6, 1.6, 0.4, 0xd2cdc3);
-  for (const lvl of model.levels) {
-    if (lvl.profile.startHeightM > 3) ring(lvl.profile.startHeightM - 1.2, 0.9, 0.6, 0xb5b0a6);
+  const conc = new THREE.MeshStandardMaterial({ color: 0xcdc7bc, roughness: 0.92, side: THREE.DoubleSide });
+  const concDark = new THREE.MeshStandardMaterial({ color: 0x8d887f, roughness: 0.95, side: THREE.DoubleSide });
+  const gallery = new THREE.MeshStandardMaterial({ color: 0x23262b, roughness: 0.9, side: THREE.DoubleSide });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x3a4652, roughness: 0.2, metalness: 0.5, side: THREE.DoubleSide });
+
+  // parapeito de concreto no topo (faixa do letreiro nas fotos; o letreiro/marca não é reproduzido)
+  band(true, 0, heightM - 2.6, heightM, conc);
+  // face inferior do balanço: a laje dos degraus (malha de oclusão) já existe; aqui só as vigas radiais
+  const arc = buildArcTable(ref.curve);
+  const count = Math.round(arc.length / beamSpacingM);
+  const beamGeo = new THREE.BoxGeometry(0.7, 1.6, 1);
+  const beams = new THREE.InstancedMesh(beamGeo, concDark, count * 2);
+  const m4 = new THREE.Matrix4();
+  let k = 0;
+  for (let i = 0; i < count; i++) {
+    const t = tAtArc(arc, (i / count) * arc.length);
+    const p = evalCurve(ref.curve, t);
+    const n = outwardNormal(ref.curve, t);
+    const at = (off: number, y: number) => new THREE.Vector3(p[0] + n[0] * off, y, p[1] + n[1] * off);
+    // viga inclinada sob a laje, do fundo do anel até o concourse
+    const a = at(backOff, slabAt(backOff) - 0.8);
+    const b = at(concOff, slabAt(concOff) - 0.8);
+    // pilar inclinado (mão-francesa) do concourse ao topo da viga
+    const c = at(concOff - 2, concTop);
+    for (const [u, v] of [[a, b], [b, c]] as const) {
+      const len = u.distanceTo(v);
+      m4.lookAt(u, v, new THREE.Vector3(0, 1, 0));
+      m4.scale(new THREE.Vector3(1, 1, len));
+      m4.setPosition(u.clone().add(v).multiplyScalar(0.5));
+      beams.setMatrixAt(k++, m4);
+    }
   }
+  beams.count = k;
+  beams.castShadow = true;
+  g.add(beams);
+  // concourse: faixa superior, galeria escura recuada, faixa inferior e térreo envidraçado
+  band(false, concOff, concTop - 2.4, concTop, conc);
+  band(false, concOff - 1.5, concTop - 5.2, concTop - 2.4, gallery);
+  band(false, concOff, concTop - 6.6, concTop - 5.2, conc);
+  band(false, concOff - 0.8, 0, concTop - 6.6, glass);
+  // fechamento lateral entre concourse e envoltória no nível do chão (embasamento)
+  band(true, 0, 0, 1.2, concDark);
   return g;
 }
 

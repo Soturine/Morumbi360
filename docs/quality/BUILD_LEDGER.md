@@ -1,0 +1,48 @@
+# BUILD_LEDGER — registro de execução com evidências
+
+Cada entrada registra o que foi executado, o resultado real e o que **não** foi feito. Os benchmarks brutos ficam em [benchmarks/](benchmarks/).
+
+## 2026-12-19 — ciclo 1 (core + venue packs)
+- Commit `7f04cc1`: stadium-core, venue pack do Morumbi (OSM + ficha oficial) e venue sintético.
+- vitest: 76/76. tsc: OK. Ajuste OSM: RMSE 0,19 m (interno) e 0,20 m (externo). Gramado OSM medido em 106,08 × 67,44 m.
+- Teste de coerência dos perfis (H-PROF-1): posições visuais / capacidade = 1,03 / 1,18 / 1,06. Não é validação.
+
+## 2026-12-19 — ciclo 2 (app web + E2E)
+- Commit `c619d4a`: app web.
+- Merge `e205cd7` da PR #1, com o adendo `1627477`. A PR estava em draft; foi marcada como pronta e integrada por merge commit, conforme a instrução do dono.
+- Playwright (Chromium headless/SwiftShader): 20 passaram, 2 pulados de propósito (minimapa e picking no celular), 0 falhas, sem erros de console.
+
+## 2026-12-19 — ciclo 3 (fidelidade: elementos e entorno)
+- Pesquisa: ficha SPFC (SPFCpédia, alvará 2018), ESPN e Lance (2019), Wikipédia, Commons (2007–2023) e notícias de 2026.
+- Conclusão da pesquisa: não houve reforma estrutural desde 2019; as obras de 2024–2026 foram gramado, drenagem e entorno.
+- Orientação da foto aérea conferida pelo OSM. A Av. Jules Rimet fica a 118 m, a leste; as piscinas ficam a 155 m, ao sul. Portanto a foto foi tirada do leste.
+- Contrato 1.1.0: `features` com duas evidências (existência e geometria) e `occludes=false` explícito. Contexto OSM separado (`context.json`, 142 ruas, 134 áreas, 42 rótulos).
+- Fachada reescrita: o anel de pilares verticais saiu, porque não existe no estádio real.
+- vitest: 86/86, estável em 3 execuções seguidas após limitar a 4 workers.
+  - Observado: com o paralelismo padrão, todos os arquivos falharam na inicialização ("Cannot read properties of undefined (reading 'config')"), com ~2 GiB de RAM livre.
+  - Cada arquivo isolado e `--maxWorkers` ≤ 6 passaram.
+  - É uma causa ambiental, não um defeito de lógica; o limite ficou em `vitest.config.ts`.
+- E2E: 20 passaram, 2 pulados, 0 falhas (executado antes da otimização da BVH).
+- Revisão visual em capturas desktop (`e2e/features.spec.ts`). Defeitos encontrados e corrigidos:
+  - cobertura dos bancos com orientação errada;
+  - ondas atrás dos gols invadindo a pista;
+  - rótulos ilegíveis.
+
+### Benchmarks do core (Node, CPU; `npm run bench`)
+- B05 (corretude): **PASS**. BVH × força bruta concordam em 1.000 segmentos, 0 divergências, seed 20261219.
+- Tempo de construção da BVH (66.048 triângulos):
+  - antes: p50 ≈ 1.273 ms. A causa era `Array.from` + `sort` por nó, O(n log² n), que bloqueava o carregamento;
+  - depois (quickselect in-place): **p50 ≈ 45–72 ms**, de 17× a 28× mais rápido. A corretude se manteve: B05 PASS, unitários 86/86.
+- Consulta de segmento: p50 ≈ 11–39 µs com BVH e ≈ 1,6–4,7 ms com força bruta. O ruído vem do E2E rodando em paralelo durante parte das medições.
+- Visibilidade por posição (grade 24×16 + convergência): p50 entre 1,8 e 7,8 ms.
+- B10: **PASS** nas invariantes de contiguidade, disponibilidade e tamanho, com 72.278 posições e inventário SINTÉTICO. Grupos de 2/6/12: p50 ≈ 4/8/10 ms. Recomendação com 5.000 candidatos: p50 ≈ 17 ms.
+- Tempos sem meta acordada: INCONCLUSIVE como gate.
+- B01–B04, B06–B09: NOT_RUN (exigem GPU real ou dispositivo).
+- B11: BLOCKED (sem fotos calibradas nem medidas verificadas).
+- B12: NOT_RUN (exige participantes).
+- B13: NOT_APPLICABLE. B14: NOT_APPLICABLE (não há GLB).
+
+### Não feito / limitações
+- Sem medição em GPU real ou celular físico. O headless usa renderização por software.
+- Elementos complementares não entram na oclusão. O efeito esperado é pequeno, mas não foi medido.
+- Terreno ainda plano: o relevo é a próxima tarefa.

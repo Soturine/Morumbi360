@@ -1,779 +1,1148 @@
 {
-  "$comment": "Dados curados manualmente. A geometria (bowl/track/field.measured/geo) é derivada por tools/venue-build/build-morumbi.ts a partir de sources/osm-extract.json. Edite este arquivo e rode `npm run venue:build`. Cada atributo carrega evidência; ver docs/research/fidelity-matrix.md.",
-  "packVersion": "0.2.0",
-  "id": "morumbi",
-  "kind": "real",
-  "name": "Morumbi (MorumBIS)",
-  "officialName": "Estádio Cícero Pompeu de Toledo",
-  "disclaimer": "Projeto independente e não oficial, sem afiliação com o São Paulo FC, operadores de ingresso ou patrocinadores. Geometria reconstruída/estimada a partir de fontes públicas; perspectivas são aproximações e não substituem a visão real. Preços e disponibilidade só no canal oficial.",
-  "attribution": [
-    "Contorno do estádio, gramado, pista e portões: © OpenStreetMap contributors, ODbL 1.0 (openstreetmap.org/copyright).",
-    "Fatos da ficha técnica: site oficial do São Paulo FC (saopaulofc.net), citados como fatos com fonte; nenhum texto, imagem ou marca reproduzidos."
-  ],
-  "timezone": "America/Sao_Paulo",
-  "field": {
-    "lengthM": 105,
-    "widthM": 68,
+ "$comment": "Dados curados manualmente. A geometria (bowl/track/field.measured/geo) é derivada por tools/venue-build/build-morumbi.ts a partir de sources/osm-extract.json. Edite este arquivo e rode `npm run venue:build`. Cada atributo carrega evidência; ver docs/research/fidelity-matrix.md.",
+ "packVersion": "0.3.0",
+ "id": "morumbi",
+ "kind": "real",
+ "name": "Morumbi (MorumBIS)",
+ "officialName": "Estádio Cícero Pompeu de Toledo",
+ "disclaimer": "Projeto independente e não oficial, sem afiliação com o São Paulo FC, operadores de ingresso ou patrocinadores. Geometria reconstruída/estimada a partir de fontes públicas; perspectivas são aproximações e não substituem a visão real. Preços e disponibilidade só no canal oficial.",
+ "attribution": [
+  "Contorno do estádio, gramado, pista e portões: © OpenStreetMap contributors, ODbL 1.0 (openstreetmap.org/copyright).",
+  "Fatos da ficha técnica: site oficial do São Paulo FC (saopaulofc.net), citados como fatos com fonte; nenhum texto, imagem ou marca reproduzidos."
+ ],
+ "timezone": "America/Sao_Paulo",
+ "field": {
+  "lengthM": 105,
+  "widthM": 68,
+  "evidence": {
+   "confidence": "DOCUMENTED",
+   "sourceIds": [
+    "spfc-ficha"
+   ],
+   "method": "Ficha técnica oficial: 'Campo oficial de 105m x 68m'.",
+   "note": "OSM mede 106,1 × 67,4 m (diferença ≈1 m, compatível com erro de traçado)."
+  }
+ },
+ "facadeHeight": {
+  "evidence": {
+   "confidence": "ESTIMATED",
+   "sourceIds": [
+    "m360-profile-hypothesis"
+   ],
+   "method": "Derivada do topo do perfil estimado do nível superior + parapeito; altura real não encontrada em fonte pública.",
+   "uncertaintyM": 5
+  }
+ },
+ "levels": [
+  {
+   "id": "terreo",
+   "name": "Nível térreo",
+   "order": 0,
+   "profile": {
+    "reference": "track-outer",
+    "startOffsetM": 2.0,
+    "startHeightM": 1.0,
+    "rows": 12,
+    "treadM": 0.8,
+    "riserM": 0.3,
+    "frontWallM": 1.1,
+    "visualSeatPitchM": 0.5,
     "evidence": {
-      "confidence": "DOCUMENTED",
-      "sourceIds": [
-        "spfc-ficha"
-      ],
-      "method": "Ficha técnica oficial: 'Campo oficial de 105m x 68m'.",
-      "note": "OSM mede 106,1 × 67,4 m (diferença ≈1 m, compatível com erro de traçado)."
+     "confidence": "ESTIMATED",
+     "sourceIds": [
+      "m360-profile-hypothesis",
+      "osm"
+     ],
+     "method": "Hipótese H-PROF-1: primeira fileira 2 m além da borda externa da pista (OSM); degraus típicos 0,80 × 0,30 m.",
+     "uncertaintyM": 4
     }
-  },
-  "facadeHeight": {
+   },
+   "documentedCapacity": {
+    "value": 11736,
     "evidence": {
-      "confidence": "ESTIMATED",
-      "sourceIds": [
-        "m360-profile-hypothesis"
-      ],
-      "method": "Derivada do topo do perfil estimado do nível superior + parapeito; altura real não encontrada em fonte pública.",
-      "uncertaintyM": 5
+     "confidence": "DOCUMENTED",
+     "sourceIds": [
+      "spfc-ficha"
+     ],
+     "method": "Soma dos setores do 'Nível térreo' listados no alvará (válido até 06/10/2023).",
+     "note": "Inclui camarotes, gerais e PNE; nomenclatura antiga por cores."
     }
+   }
   },
-  "levels": [
-    {
-      "id": "terreo",
-      "name": "Nível térreo",
-      "order": 0,
-      "profile": {
-        "reference": "track-outer",
-        "startOffsetM": 2.0,
-        "startHeightM": 1.0,
-        "rows": 12,
-        "treadM": 0.8,
-        "riserM": 0.3,
-        "frontWallM": 1.1,
-        "visualSeatPitchM": 0.5,
-        "evidence": {
-          "confidence": "ESTIMATED",
-          "sourceIds": [
-            "m360-profile-hypothesis",
-            "osm"
-          ],
-          "method": "Hipótese H-PROF-1: primeira fileira 2 m além da borda externa da pista (OSM); degraus típicos 0,80 × 0,30 m.",
-          "uncertaintyM": 4
-        }
-      },
-      "documentedCapacity": {
-        "value": 11736,
-        "evidence": {
-          "confidence": "DOCUMENTED",
-          "sourceIds": [
-            "spfc-ficha"
-          ],
-          "method": "Soma dos setores do 'Nível térreo' listados no alvará (válido até 06/10/2023).",
-          "note": "Inclui camarotes, gerais e PNE; nomenclatura antiga por cores."
-        }
-      }
+  {
+   "id": "intermediario",
+   "name": "Nível intermediário",
+   "order": 1,
+   "profile": {
+    "startOffsetM": 1.0,
+    "startHeightM": 6.5,
+    "rows": 18,
+    "treadM": 0.85,
+    "riserM": 0.4,
+    "frontWallM": 1.1,
+    "visualSeatPitchM": 0.5,
+    "evidence": {
+     "confidence": "ESTIMATED",
+     "sourceIds": [
+      "m360-profile-hypothesis",
+      "osm"
+     ],
+     "method": "Hipótese H-PROF-1: começa logo após o anel interno OSM; sob o balanço do nível superior.",
+     "uncertaintyM": 4
     },
-    {
-      "id": "intermediario",
-      "name": "Nível intermediário",
-      "order": 1,
-      "profile": {
-        "startOffsetM": 1.0,
-        "startHeightM": 6.5,
-        "rows": 18,
-        "treadM": 0.85,
-        "riserM": 0.4,
-        "frontWallM": 1.1,
-        "visualSeatPitchM": 0.5,
-        "evidence": {
-          "confidence": "ESTIMATED",
-          "sourceIds": [
-            "m360-profile-hypothesis",
-            "osm"
-          ],
-          "method": "Hipótese H-PROF-1: começa logo após o anel interno OSM; sob o balanço do nível superior.",
-          "uncertaintyM": 4
-        },
-        "reference": "bowl-inner"
-      },
-      "documentedCapacity": {
-        "value": 17520,
-        "evidence": {
-          "confidence": "DOCUMENTED",
-          "sourceIds": [
-            "spfc-ficha"
-          ],
-          "method": "Soma dos setores do 'Nível intermediário' no alvará (válido até 06/10/2023).",
-          "note": "Inclui cadeiras, cativas, camarotes, cabines (185) e tribunas (175) não comercializáveis."
-        }
-      }
-    },
-    {
-      "id": "superior",
-      "name": "Nível superior (arquibancada)",
-      "order": 2,
-      "profile": {
-        "startOffsetM": 9.0,
-        "startHeightM": 17.0,
-        "rows": 30,
-        "treadM": 0.8,
-        "riserM": 0.45,
-        "frontWallM": 1.0,
-        "visualSeatPitchM": 0.48,
-        "evidence": {
-          "confidence": "ESTIMATED",
-          "sourceIds": [
-            "m360-profile-hypothesis",
-            "osm"
-          ],
-          "method": "Hipótese H-PROF-1: anel superior em balanço sobre o intermediário; termina na envoltória externa OSM.",
-          "uncertaintyM": 5
-        },
-        "reference": "bowl-inner"
-      },
-      "documentedCapacity": {
-        "value": 37539,
-        "evidence": {
-          "confidence": "DOCUMENTED",
-          "sourceIds": [
-            "spfc-ficha"
-          ],
-          "method": "Soma das arquibancadas amarela (10.000), azul (10.000), laranja (8.377) e vermelha+visitante (9.162) no alvará."
-        }
-      }
+    "reference": "bowl-inner"
+   },
+   "documentedCapacity": {
+    "value": 17520,
+    "evidence": {
+     "confidence": "DOCUMENTED",
+     "sourceIds": [
+      "spfc-ficha"
+     ],
+     "method": "Soma dos setores do 'Nível intermediário' no alvará (válido até 06/10/2023).",
+     "note": "Inclui cadeiras, cativas, camarotes, cabines (185) e tribunas (175) não comercializáveis."
     }
-  ],
-  "sectors": [
-    {
-      "id": "arq-norte",
-      "levelId": "superior",
-      "name": "Arquibancada Norte",
-      "sponsorAlias": "Oreo",
-      "historicalAliases": [],
-      "cardinal": "N",
-      "placement": "behind-goal",
-      "angularRangeDeg": [
-        323,
-        37
-      ],
-      "occupancy": "unknown",
-      "gateIds": [
-        "portao-15"
-      ]
-    },
-    {
-      "id": "arq-leste",
-      "levelId": "superior",
-      "name": "Arquibancada Leste",
-      "sponsorAlias": "Lacta",
-      "historicalAliases": [],
-      "cardinal": "L",
-      "placement": "lateral",
-      "angularRangeDeg": [
-        37,
-        143
-      ],
-      "occupancy": "unknown",
-      "gateIds": [
-        "portao-6"
-      ]
-    },
-    {
-      "id": "arq-sul",
-      "levelId": "superior",
-      "name": "Arquibancada Sul",
-      "sponsorAlias": "Diamante Negro",
-      "historicalAliases": [],
-      "cardinal": "S",
-      "placement": "behind-goal",
-      "angularRangeDeg": [
-        143,
-        217
-      ],
-      "occupancy": "unknown",
-      "gateIds": [
-        "portao-6"
-      ]
-    },
-    {
-      "id": "arq-oeste",
-      "levelId": "superior",
-      "name": "Arquibancada Oeste",
-      "sponsorAlias": "Ouro Branco",
-      "historicalAliases": [],
-      "cardinal": "O",
-      "placement": "lateral",
-      "angularRangeDeg": [
-        217,
-        305
-      ],
-      "occupancy": "unknown",
-      "gateIds": [
-        "portao-15"
-      ]
-    },
-    {
-      "id": "arq-visitante",
-      "levelId": "superior",
-      "name": "Arquibancada Visitante",
-      "historicalAliases": [],
-      "cardinal": "NO",
-      "placement": "corner",
-      "angularRangeDeg": [
-        305,
-        323
-      ],
-      "occupancy": "unknown",
-      "gateIds": [
-        "portao-15"
-      ],
-      "notes": "Fonte não oficial indica visitantes 'entre as arquibancadas laranja e vermelha' e acesso pelo Portão 15. A extensão angular aqui é uma estimativa; pode variar por partida."
-    },
-    {
-      "id": "cad-sup-norte",
-      "levelId": "intermediario",
-      "name": "Cadeira Superior Norte",
-      "sponsorAlias": "Oreo",
-      "historicalAliases": [],
-      "cardinal": "N",
-      "placement": "behind-goal",
-      "angularRangeDeg": [
-        323,
-        37
-      ],
-      "occupancy": "unknown",
-      "gateIds": [
-        "portao-16"
-      ]
-    },
-    {
-      "id": "cad-esp-leste",
-      "levelId": "intermediario",
-      "name": "Cadeira Especial Leste",
-      "sponsorAlias": "Lacta",
-      "historicalAliases": [],
-      "cardinal": "L",
-      "placement": "lateral",
-      "angularRangeDeg": [
-        37,
-        143
-      ],
-      "occupancy": "unknown",
-      "gateIds": [
-        "portao-5"
-      ]
-    },
-    {
-      "id": "cad-sup-sul",
-      "levelId": "intermediario",
-      "name": "Cadeira Superior Sul",
-      "sponsorAlias": "Diamante Negro",
-      "historicalAliases": [],
-      "cardinal": "S",
-      "placement": "behind-goal",
-      "angularRangeDeg": [
-        143,
-        217
-      ],
-      "occupancy": "unknown",
-      "gateIds": [
-        "portao-5"
-      ]
-    },
-    {
-      "id": "cad-esp-oeste",
-      "levelId": "intermediario",
-      "name": "Cadeira Especial Oeste",
-      "sponsorAlias": "Ouro Branco",
-      "historicalAliases": [],
-      "cardinal": "O",
-      "placement": "lateral",
-      "angularRangeDeg": [
-        217,
-        323
-      ],
-      "occupancy": "unknown",
-      "gateIds": [
-        "portao-16"
-      ]
-    },
-    {
-      "id": "morumbi-premium",
-      "levelId": "intermediario",
-      "name": "Morumbi Premium",
-      "historicalAliases": [],
-      "placement": "unknown",
-      "angularRangeDeg": null,
-      "occupancy": "unknown",
-      "gateIds": [
-        "portao-5"
-      ],
-      "notes": "Listado pela fonte não oficial com acesso pelo Portão 5; posição exata não documentada."
-    },
-    {
-      "id": "cativas",
-      "levelId": "intermediario",
-      "name": "Cadeiras Cativas",
-      "historicalAliases": [
-        "Cativas setor azul",
-        "Cativas setor vermelho"
-      ],
-      "placement": "lateral",
-      "angularRangeDeg": null,
-      "occupancy": "unknown",
-      "gateIds": [
-        "portao-5",
-        "portao-16"
-      ],
-      "notes": "O alvará lista 4.422 cativas (azul) e 5.280 (vermelho) no nível intermediário; localização dentro das laterais não documentada aqui."
-    },
-    {
-      "id": "cad-terrea-leste",
-      "levelId": "terreo",
-      "name": "Cadeira Térrea Leste",
-      "sponsorAlias": "Lacta",
-      "historicalAliases": [],
-      "cardinal": "L",
-      "placement": "lateral",
-      "angularRangeDeg": [
-        37,
-        143
-      ],
-      "occupancy": "unknown",
-      "gateIds": [
-        "portao-2",
-        "portao-4"
-      ]
-    },
-    {
-      "id": "cad-terrea-oeste",
-      "levelId": "terreo",
-      "name": "Cadeira Térrea Oeste",
-      "sponsorAlias": "Ouro Branco",
-      "historicalAliases": [],
-      "cardinal": "O",
-      "placement": "lateral",
-      "angularRangeDeg": [
-        217,
-        323
-      ],
-      "occupancy": "unknown",
-      "gateIds": [
-        "portao-18"
-      ]
-    },
-    {
-      "id": "pcd",
-      "levelId": "terreo",
-      "name": "Setor PCD",
-      "historicalAliases": [
-        "Setor PNE"
-      ],
-      "cardinal": "O",
-      "placement": "unknown",
-      "angularRangeDeg": null,
-      "occupancy": "unknown",
-      "gateIds": [
-        "portao-17"
-      ],
-      "accessibility": "documented",
-      "notes": "Alvará: 'Setor PNE: 211' e 'Área reservada a PNE: 470 m²'. Fonte não oficial: acesso pelo Portão 17 e área 'no setor vermelho' (lado oeste). Posição exata não documentada."
-    },
-    {
-      "id": "camarotes",
-      "levelId": "terreo",
-      "name": "Camarotes",
-      "historicalAliases": [],
-      "placement": "unknown",
-      "angularRangeDeg": null,
-      "occupancy": "unknown",
-      "gateIds": [],
-      "notes": "O alvará lista camarotes nos níveis térreo e intermediário em todos os setores de cor; não há geometria pública por camarote."
-    }
-  ],
-  "sectorEvidenceDefaults": {
-    "geometry": {
-      "confidence": "ESTIMATED",
-      "sourceIds": [
-        "estadiodomorumbi-setores",
-        "osm",
-        "m360-profile-hypothesis"
-      ],
-      "method": "Lado (N/S/L/O) pela nomenclatura e pela orientação do gramado no OSM; limites angulares estimados nas diagonais da borda interna.",
-      "uncertaintyM": 15
-    },
-    "geometryUnknown": {
-      "confidence": "UNKNOWN",
-      "sourceIds": [],
-      "method": "Setor listado em fonte, sem localização geométrica pública."
-    },
-    "naming": {
-      "confidence": "DOCUMENTED",
-      "sourceIds": [
-        "estadiodomorumbi-setores"
-      ],
-      "method": "Nomenclatura a partir de 2024 e tabela setor–portão–anel publicadas em site comunitário NÃO oficial; confirmar no canal oficial de cada partida."
-    }
+   }
   },
-  "gates": [
-    {
-      "id": "portao-2",
-      "label": "Portão 2",
-      "osmRef": null
+  {
+   "id": "superior",
+   "name": "Nível superior (arquibancada)",
+   "order": 2,
+   "profile": {
+    "startOffsetM": 9.0,
+    "startHeightM": 17.0,
+    "rows": 30,
+    "treadM": 0.8,
+    "riserM": 0.45,
+    "frontWallM": 1.0,
+    "visualSeatPitchM": 0.48,
+    "evidence": {
+     "confidence": "ESTIMATED",
+     "sourceIds": [
+      "m360-profile-hypothesis",
+      "osm"
+     ],
+     "method": "Hipótese H-PROF-1: anel superior em balanço sobre o intermediário; termina na envoltória externa OSM.",
+     "uncertaintyM": 5
     },
-    {
-      "id": "portao-4",
-      "label": "Portão 4",
-      "osmRef": "Portão 4"
-    },
-    {
-      "id": "portao-5",
-      "label": "Portão 5",
-      "osmRef": "Portão 5"
-    },
-    {
-      "id": "portao-6",
-      "label": "Portão 6",
-      "osmRef": "Portão 6"
-    },
-    {
-      "id": "portao-15",
-      "label": "Portão 15",
-      "osmRef": null
-    },
-    {
-      "id": "portao-16",
-      "label": "Portão 16",
-      "osmRef": null
-    },
-    {
-      "id": "portao-17",
-      "label": "Portão 17",
-      "osmRef": "Portão 17",
-      "notes": "No OSM é uma via de serviço nomeada 'Portão 17'; posição aproximada."
-    },
-    {
-      "id": "portao-18",
-      "label": "Portão 18",
-      "osmRef": null
+    "reference": "bowl-inner"
+   },
+   "documentedCapacity": {
+    "value": 37539,
+    "evidence": {
+     "confidence": "DOCUMENTED",
+     "sourceIds": [
+      "spfc-ficha"
+     ],
+     "method": "Soma das arquibancadas amarela (10.000), azul (10.000), laranja (8.377) e vermelha+visitante (9.162) no alvará."
     }
+   }
+  }
+ ],
+ "sectors": [
+  {
+   "id": "arq-norte",
+   "levelId": "superior",
+   "name": "Arquibancada Norte",
+   "sponsorAlias": "Oreo",
+   "historicalAliases": [],
+   "cardinal": "N",
+   "placement": "behind-goal",
+   "angularRangeDeg": [
+    323,
+    37
+   ],
+   "occupancy": "unknown",
+   "gateIds": [
+    "portao-15"
+   ]
+  },
+  {
+   "id": "arq-leste",
+   "levelId": "superior",
+   "name": "Arquibancada Leste",
+   "sponsorAlias": "Lacta",
+   "historicalAliases": [],
+   "cardinal": "L",
+   "placement": "lateral",
+   "angularRangeDeg": [
+    37,
+    143
+   ],
+   "occupancy": "unknown",
+   "gateIds": [
+    "portao-6"
+   ]
+  },
+  {
+   "id": "arq-sul",
+   "levelId": "superior",
+   "name": "Arquibancada Sul",
+   "sponsorAlias": "Diamante Negro",
+   "historicalAliases": [],
+   "cardinal": "S",
+   "placement": "behind-goal",
+   "angularRangeDeg": [
+    143,
+    217
+   ],
+   "occupancy": "unknown",
+   "gateIds": [
+    "portao-6"
+   ]
+  },
+  {
+   "id": "arq-oeste",
+   "levelId": "superior",
+   "name": "Arquibancada Oeste",
+   "sponsorAlias": "Ouro Branco",
+   "historicalAliases": [],
+   "cardinal": "O",
+   "placement": "lateral",
+   "angularRangeDeg": [
+    217,
+    305
+   ],
+   "occupancy": "unknown",
+   "gateIds": [
+    "portao-15"
+   ]
+  },
+  {
+   "id": "arq-visitante",
+   "levelId": "superior",
+   "name": "Arquibancada Visitante",
+   "historicalAliases": [],
+   "cardinal": "NO",
+   "placement": "corner",
+   "angularRangeDeg": [
+    305,
+    323
+   ],
+   "occupancy": "unknown",
+   "gateIds": [
+    "portao-15"
+   ],
+   "notes": "Fonte não oficial indica visitantes 'entre as arquibancadas laranja e vermelha' e acesso pelo Portão 15. A extensão angular aqui é uma estimativa; pode variar por partida."
+  },
+  {
+   "id": "cad-sup-norte",
+   "levelId": "intermediario",
+   "name": "Cadeira Superior Norte",
+   "sponsorAlias": "Oreo",
+   "historicalAliases": [],
+   "cardinal": "N",
+   "placement": "behind-goal",
+   "angularRangeDeg": [
+    323,
+    37
+   ],
+   "occupancy": "unknown",
+   "gateIds": [
+    "portao-16"
+   ]
+  },
+  {
+   "id": "cad-esp-leste",
+   "levelId": "intermediario",
+   "name": "Cadeira Especial Leste",
+   "sponsorAlias": "Lacta",
+   "historicalAliases": [],
+   "cardinal": "L",
+   "placement": "lateral",
+   "angularRangeDeg": [
+    37,
+    143
+   ],
+   "occupancy": "unknown",
+   "gateIds": [
+    "portao-5"
+   ]
+  },
+  {
+   "id": "cad-sup-sul",
+   "levelId": "intermediario",
+   "name": "Cadeira Superior Sul",
+   "sponsorAlias": "Diamante Negro",
+   "historicalAliases": [],
+   "cardinal": "S",
+   "placement": "behind-goal",
+   "angularRangeDeg": [
+    143,
+    217
+   ],
+   "occupancy": "unknown",
+   "gateIds": [
+    "portao-5"
+   ]
+  },
+  {
+   "id": "cad-esp-oeste",
+   "levelId": "intermediario",
+   "name": "Cadeira Especial Oeste",
+   "sponsorAlias": "Ouro Branco",
+   "historicalAliases": [],
+   "cardinal": "O",
+   "placement": "lateral",
+   "angularRangeDeg": [
+    217,
+    323
+   ],
+   "occupancy": "unknown",
+   "gateIds": [
+    "portao-16"
+   ]
+  },
+  {
+   "id": "morumbi-premium",
+   "levelId": "intermediario",
+   "name": "Morumbi Premium",
+   "historicalAliases": [],
+   "placement": "unknown",
+   "angularRangeDeg": null,
+   "occupancy": "unknown",
+   "gateIds": [
+    "portao-5"
+   ],
+   "notes": "Listado pela fonte não oficial com acesso pelo Portão 5; posição exata não documentada."
+  },
+  {
+   "id": "cativas",
+   "levelId": "intermediario",
+   "name": "Cadeiras Cativas",
+   "historicalAliases": [
+    "Cativas setor azul",
+    "Cativas setor vermelho"
+   ],
+   "placement": "lateral",
+   "angularRangeDeg": null,
+   "occupancy": "unknown",
+   "gateIds": [
+    "portao-5",
+    "portao-16"
+   ],
+   "notes": "O alvará lista 4.422 cativas (azul) e 5.280 (vermelho) no nível intermediário; localização dentro das laterais não documentada aqui."
+  },
+  {
+   "id": "cad-terrea-leste",
+   "levelId": "terreo",
+   "name": "Cadeira Térrea Leste",
+   "sponsorAlias": "Lacta",
+   "historicalAliases": [],
+   "cardinal": "L",
+   "placement": "lateral",
+   "angularRangeDeg": [
+    37,
+    143
+   ],
+   "occupancy": "unknown",
+   "gateIds": [
+    "portao-2",
+    "portao-4"
+   ]
+  },
+  {
+   "id": "cad-terrea-oeste",
+   "levelId": "terreo",
+   "name": "Cadeira Térrea Oeste",
+   "sponsorAlias": "Ouro Branco",
+   "historicalAliases": [],
+   "cardinal": "O",
+   "placement": "lateral",
+   "angularRangeDeg": [
+    217,
+    323
+   ],
+   "occupancy": "unknown",
+   "gateIds": [
+    "portao-18"
+   ]
+  },
+  {
+   "id": "pcd",
+   "levelId": "terreo",
+   "name": "Setor PCD",
+   "historicalAliases": [
+    "Setor PNE"
+   ],
+   "cardinal": "O",
+   "placement": "unknown",
+   "angularRangeDeg": null,
+   "occupancy": "unknown",
+   "gateIds": [
+    "portao-17"
+   ],
+   "accessibility": "documented",
+   "notes": "Alvará: 'Setor PNE: 211' e 'Área reservada a PNE: 470 m²'. Fonte não oficial: acesso pelo Portão 17 e área 'no setor vermelho' (lado oeste). Posição exata não documentada."
+  },
+  {
+   "id": "camarotes",
+   "levelId": "terreo",
+   "name": "Camarotes",
+   "historicalAliases": [],
+   "placement": "unknown",
+   "angularRangeDeg": null,
+   "occupancy": "unknown",
+   "gateIds": [],
+   "notes": "O alvará lista camarotes nos níveis térreo e intermediário em todos os setores de cor; não há geometria pública por camarote."
+  }
+ ],
+ "sectorEvidenceDefaults": {
+  "geometry": {
+   "confidence": "ESTIMATED",
+   "sourceIds": [
+    "estadiodomorumbi-setores",
+    "osm",
+    "m360-profile-hypothesis"
+   ],
+   "method": "Lado (N/S/L/O) pela nomenclatura e pela orientação do gramado no OSM; limites angulares estimados nas diagonais da borda interna.",
+   "uncertaintyM": 15
+  },
+  "geometryUnknown": {
+   "confidence": "UNKNOWN",
+   "sourceIds": [],
+   "method": "Setor listado em fonte, sem localização geométrica pública."
+  },
+  "naming": {
+   "confidence": "DOCUMENTED",
+   "sourceIds": [
+    "estadiodomorumbi-setores"
+   ],
+   "method": "Nomenclatura a partir de 2024 e tabela setor–portão–anel publicadas em site comunitário NÃO oficial; confirmar no canal oficial de cada partida."
+  }
+ },
+ "gates": [
+  {
+   "id": "portao-2",
+   "label": "Portão 2",
+   "osmRef": null
+  },
+  {
+   "id": "portao-4",
+   "label": "Portão 4",
+   "osmRef": "Portão 4"
+  },
+  {
+   "id": "portao-5",
+   "label": "Portão 5",
+   "osmRef": "Portão 5"
+  },
+  {
+   "id": "portao-6",
+   "label": "Portão 6",
+   "osmRef": "Portão 6"
+  },
+  {
+   "id": "portao-15",
+   "label": "Portão 15",
+   "osmRef": null
+  },
+  {
+   "id": "portao-16",
+   "label": "Portão 16",
+   "osmRef": null
+  },
+  {
+   "id": "portao-17",
+   "label": "Portão 17",
+   "osmRef": "Portão 17",
+   "notes": "No OSM é uma via de serviço nomeada 'Portão 17'; posição aproximada."
+  },
+  {
+   "id": "portao-18",
+   "label": "Portão 18",
+   "osmRef": null
+  }
+ ],
+ "pois": [
+  {
+   "id": "praca-roberto-gomes-pedrosa",
+   "kind": "info",
+   "label": "Endereço",
+   "description": "Praça Roberto Gomes Pedrosa, 1 — Morumbi, São Paulo – SP, 05653-070.",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfc-ficha",
+     "osm"
+    ],
+    "method": "Ficha técnica oficial e tags do OSM."
+   }
+  },
+  {
+   "id": "abertura-portoes",
+   "kind": "info",
+   "label": "Abertura dos portões",
+   "description": "Fonte comunitária não oficial informa abertura 2 horas antes da partida. Confirme no comunicado oficial do jogo.",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "estadiodomorumbi-setores"
+    ],
+    "method": "Texto do site comunitário."
+   }
+  },
+  {
+   "id": "estacionamento",
+   "kind": "parking",
+   "label": "Estacionamento",
+   "description": "Há estacionamento pago junto aos Portões 1, 2 e 17 segundo a ficha oficial; capacidade e preços atuais não verificados.",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfc-ficha"
+    ],
+    "method": "Menção '(estacionamento pago)' na ficha técnica."
+   }
+  },
+  {
+   "id": "onibus-jules-rimet",
+   "kind": "transit",
+   "label": "Pontos de ônibus na Av. Jules Rimet",
+   "description": "Pontos de ônibus mapeados no OSM na Avenida Jules Rimet (ex.: nº 79 e nº 225). Linhas e horários: consulte a SPTrans.",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "osm"
+    ],
+    "method": "Nós highway=bus_stop do OSM."
+   }
+  }
+ ],
+ "facts": [
+  {
+   "id": "capacidade-total",
+   "label": "Capacidade total (alvará)",
+   "value": 66795,
+   "unit": "pessoas",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfc-ficha"
+    ],
+    "method": "Ficha técnica: 'Capacidade de público total: 66.795', alvará válido até 06/10/2023.",
+    "note": "OSM registra capacity=67052; Wikipedia pt registra 72.039 (desatualizado). Usamos o valor oficial."
+   }
+  },
+  {
+   "id": "capacidade-comercial",
+   "label": "Capacidade comercializável",
+   "value": 66435,
+   "unit": "pessoas",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfc-ficha"
+    ],
+    "method": "Ficha técnica oficial; = 66.795 − cabines (185) − tribunas (175)."
+   }
+  },
+  {
+   "id": "arquiteto",
+   "label": "Arquiteto",
+   "value": "João Batista Vilanova Artigas",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfc-historia",
+     "spfc-ficha"
+    ],
+    "method": "Texto oficial."
+   }
+  },
+  {
+   "id": "inauguracao",
+   "label": "Inauguração parcial",
+   "value": "1960-10-02",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfc-historia",
+     "osm"
+    ],
+    "method": "Texto oficial; OSM start_date=1960-10-02."
+   }
+  },
+  {
+   "id": "conclusao",
+   "label": "Inauguração total",
+   "value": "1970-01-25",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfc-ficha"
+    ],
+    "method": "Ficha técnica oficial."
+   }
+  },
+  {
+   "id": "pista",
+   "label": "Pista de atletismo",
+   "value": "450 m, 4 raias contínuas e 8 na reta principal",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfc-ficha",
+     "osm"
+    ],
+    "method": "Ficha técnica; contorno presente no OSM (leisure=track).",
+    "note": "Estado atual da pista não verificado."
+   }
+  },
+  {
+   "id": "area-construida",
+   "label": "Área construída",
+   "value": 112904,
+   "unit": "m²",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfc-ficha"
+    ],
+    "method": "Ficha técnica oficial."
+   }
+  },
+  {
+   "id": "bares",
+   "label": "Bares e lanchonetes",
+   "value": 81,
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfc-ficha"
+    ],
+    "method": "Ficha técnica oficial; posições não publicadas."
+   }
+  },
+  {
+   "id": "banheiros",
+   "label": "Banheiros",
+   "value": 51,
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfc-ficha"
+    ],
+    "method": "Ficha técnica oficial; posições não publicadas."
+   }
+  },
+  {
+   "id": "refletores",
+   "label": "Refletores",
+   "value": "256 refletores HPI 1500 W",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfc-ficha"
+    ],
+    "method": "Ficha técnica oficial (pode estar desatualizada).",
+    "note": "Disposição física não modelada."
+   }
+  },
+  {
+   "id": "area-pne",
+   "label": "Área reservada a PNE",
+   "value": 470,
+   "unit": "m²",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfc-ficha"
+    ],
+    "method": "Ficha técnica oficial."
+   }
+  },
+  {
+   "id": "tombamento",
+   "label": "Tombamento",
+   "value": "CONPRESP, 2018",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "wikipedia-pt"
+    ],
+    "method": "Wikipedia (fonte secundária)."
+   }
+  }
+ ],
+ "officialLinks": [
+  {
+   "id": "ingressos",
+   "label": "Canal oficial de ingressos (SPFC Ticket)",
+   "url": "https://www.spfcticket.net/",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfc-ficha",
+     "spfcticket"
+    ],
+    "method": "Site oficial do clube referencia spfcticket.net; página se identifica como 'Canal Oficial de ingressos São Paulo FC' (acesso 2026-12-19)."
+   }
+  },
+  {
+   "id": "estadio-oficial",
+   "label": "Página oficial do MorumBIS",
+   "url": "https://www.saopaulofc.net/estrutura/morumbis/",
+   "evidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfc-ficha"
+    ],
+    "method": "Site oficial do clube."
+   }
+  }
+ ],
+ "sources": [
+  {
+   "id": "spfc-ficha",
+   "title": "MorumBIS — ficha técnica",
+   "url": "https://www.saopaulofc.net/estrutura/morumbis/",
+   "publisher": "São Paulo FC",
+   "official": true,
+   "accessedAt": "2026-12-19",
+   "contentDate": "alvará válido até 2023-10-06",
+   "license": "facts-only",
+   "licenseNote": "© SPFC, todos os direitos reservados. Usados apenas fatos numéricos com citação."
+  },
+  {
+   "id": "spfc-historia",
+   "title": "A primeira visão do MorumBIS",
+   "url": "https://www.saopaulofc.net/a-primeira-visao-do-morumbis/",
+   "publisher": "São Paulo FC",
+   "official": true,
+   "accessedAt": "2026-12-19",
+   "contentDate": "2024-03-10",
+   "license": "facts-only"
+  },
+  {
+   "id": "spfcticket",
+   "title": "Canal Oficial de ingressos São Paulo FC",
+   "url": "https://www.spfcticket.net/",
+   "publisher": "SPFC Ticket",
+   "official": true,
+   "accessedAt": "2026-12-19",
+   "license": "reference-only",
+   "licenseNote": "Apenas link de saída; nenhum dado de preço/estoque coletado."
+  },
+  {
+   "id": "estadiodomorumbi-setores",
+   "title": "Setores do Estádio do Morumbi",
+   "url": "https://www.estadiodomorumbi.com/setores-do-estadio-do-morumbi/",
+   "publisher": "estadiodomorumbi.com (comunitário, não oficial)",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "contentDate": "mapa datado 2024/08 pela URL da imagem",
+   "license": "facts-only",
+   "notes": "Há divergência interna na numeração de portões (ex.: 6 vs 6-A/6-B)."
+  },
+  {
+   "id": "osm",
+   "title": "OpenStreetMap — way 715674760, relações 9943539 (building=stadium) e 6768396 (track), way 457901486 (pitch), nós de portões",
+   "url": "https://www.openstreetmap.org/way/715674760",
+   "publisher": "OpenStreetMap contributors",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "license": "odbl-attribution",
+   "licenseNote": "ODbL 1.0 — atribuição obrigatória; extrato em venues/morumbi/sources/osm-extract.json."
+  },
+  {
+   "id": "wikipedia-pt",
+   "title": "Estádio do Morumbi — Wikipédia",
+   "url": "https://pt.wikipedia.org/wiki/Est%C3%A1dio_C%C3%ADcero_Pompeu_de_Toledo",
+   "publisher": "Wikipédia",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "license": "facts-only",
+   "notes": "Fonte secundária; diverge da ficha oficial em capacidade."
+  },
+  {
+   "id": "fifa-guidelines",
+   "title": "FIFA Football Stadiums Guidelines — Stadium bowl / sightlines",
+   "url": "https://publications.fifa.com/en/football-stadiums-guidelines/",
+   "publisher": "FIFA",
+   "official": true,
+   "accessedAt": "2026-12-19",
+   "license": "reference-only",
+   "notes": "Metodologia do C-value; não implica certificação."
+  },
+  {
+   "id": "m360-profile-hypothesis",
+   "title": "Hipótese de perfil H-PROF-1 (Morumbi360)",
+   "url": "https://github.com/Soturine/Morumbi360/blob/main/docs/research/fidelity-matrix.md",
+   "publisher": "Morumbi360",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "license": "approved",
+   "notes": "Estimativa documentada, verificada só por consistência com capacidades e envoltórias; requer validação com plantas/fotos licenciadas."
+  },
+  {
+   "id": "spfcpedia-ficha-2018",
+   "title": "Sobre o Morumbi — especificações (alvará válido até 31/10/2018)",
+   "url": "https://www.spfcpedia.com.br/artigos/G01_Estadio-do-Morumbi.pdf",
+   "publisher": "SPFCpédia (cópia da página oficial saopaulofc.net)",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "contentDate": "alvará válido até 2018-10-31",
+   "license": "facts-only",
+   "notes": "Lista camarotes por nível/cor, 2 bancos de reservas de 22 assentos com cobertura de vidro, 1 banco de 8, 2 placares eletrônicos, 256 refletores HPI."
+  },
+  {
+   "id": "espn-reformas-2019",
+   "title": "São Paulo divulga novas informações de reformas no Morumbi; veja imagens",
+   "url": "https://www.espn.com.br/futebol/artigo/_/id/5727994/sao-paulo-divulga-novas-informacoes-de-reformas-no-morumbi-veja-imagens",
+   "publisher": "ESPN Brasil",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "contentDate": "2019-06-13",
+   "license": "facts-only",
+   "notes": "Telões de 20,16 m × 7,68 m, 24 t cada, instalados nas arquibancadas leste e oeste; refletores com mais de 3× a capacidade anterior."
+  },
+  {
+   "id": "lance-teloes-2019",
+   "title": "São Paulo inicia montagem dos telões no Morumbi",
+   "url": "https://www.lance.com.br/sao-paulo/inicia-montagem-dos-teloes-morumbi.html",
+   "publisher": "Lance!",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "contentDate": "2019",
+   "license": "facts-only",
+   "notes": "Telões acima das arquibancadas centrais, abaixo da estrutura dos refletores."
+  },
+  {
+   "id": "commons-aerial-2022",
+   "title": "Estádio do Morumbi — vista aérea (fev/2022)",
+   "url": "https://commons.wikimedia.org/wiki/File:Est%C3%A1dio_do_Morumbi.jpg",
+   "publisher": "Wikimedia Commons",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "contentDate": "2022-02",
+   "license": "reference-only",
+   "licenseNote": "Foto usada só como referência visual para estimar posições; não é redistribuída no produto.",
+   "notes": "Orientação conferida pelo OSM (Av. Jules Rimet colada ao lado leste)."
+  },
+  {
+   "id": "commons-2014",
+   "title": "Estadio Morumbi 2014",
+   "url": "https://commons.wikimedia.org/wiki/File:Estadio_Morumbi_2014.jpg",
+   "publisher": "Wikimedia Commons (CC BY-SA 4.0)",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "contentDate": "2014-09-14",
+   "license": "reference-only",
+   "licenseNote": "Referência visual; não redistribuída."
+  },
+  {
+   "id": "commons-2018",
+   "title": "Estádio do Morumbi, 2018",
+   "url": "https://commons.wikimedia.org/wiki/File:Est%C3%A1dio_do_Morumbi,_2018.jpg",
+   "publisher": "Wikimedia Commons",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "contentDate": "2018",
+   "license": "reference-only",
+   "licenseNote": "Referência visual; não redistribuída."
+  },
+  {
+   "id": "commons-fachada-2023",
+   "title": "Fachada do Estádio do Morumbi em 2023",
+   "url": "https://commons.wikimedia.org/wiki/File:Fachada_do_Est%C3%A1dio_do_Morumbi_em_2023.jpg",
+   "publisher": "Wikimedia Commons (CC BY-SA 4.0, Mtvdanilo)",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "contentDate": "2023-05-20",
+   "license": "reference-only",
+   "licenseNote": "Referência visual; não redistribuída."
+  },
+  {
+   "id": "commons-panoramio-2010",
+   "title": "Patinhas esteve aqui — Banco de reservas do SP / Vista do Símbolo do SP",
+   "url": "https://commons.wikimedia.org/wiki/File:Patinhas_esteve_aqui_-_Vista_do_Simbolo_do_SP_-_panoramio.jpg",
+   "publisher": "Wikimedia Commons (CC BY 3.0)",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "contentDate": "2010-03-13",
+   "license": "reference-only",
+   "licenseNote": "Referência visual; o escudo fotografado NÃO é reproduzido."
+  },
+  {
+   "id": "fan-terrea-oeste",
+   "title": "Relato de torcedor: Cadeira Térrea Oeste fica atrás dos bancos de reservas",
+   "url": "https://www.tiktok.com/@santiagonaath/video/7471316985989565701",
+   "publisher": "Rede social (não oficial)",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "license": "facts-only",
+   "notes": "Fonte fraca; usada só como corroboração do lado dos bancos."
+  },
+  {
+   "id": "news-reforma-2026",
+   "title": "MorumBIS sem reforma: obras da Live Nation seguem no papel",
+   "url": "https://www.bnewssaopaulo.com.br/noticias/negocios/morumbis-sem-reforma-obras-da-live-nation-seguem-no-papel.html",
+   "publisher": "BNews São Paulo",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "contentDate": "2026-08",
+   "license": "facts-only",
+   "notes": "Indica que não houve reforma estrutural recente: fotos 2018–2023 seguem representativas."
+  }
+ ],
+ "featureSpecs": {
+  "$comment": "Entradas em ângulo de campo (graus; 0 = +Z ≈ norte, 90 = +X ≈ leste). build-morumbi.ts converte para coordenadas XZ usando as curvas OSM e os perfis H-PROF-1.",
+  "videoBoards": [
+   {
+    "id": "telao-leste",
+    "label": "Telão leste",
+    "angleDeg": 90,
+    "widthM": 20.16,
+    "heightM": 7.68
+   },
+   {
+    "id": "telao-oeste",
+    "label": "Telão oeste",
+    "angleDeg": 270,
+    "widthM": 20.16,
+    "heightM": 7.68
+   }
   ],
-  "pois": [
-    {
-      "id": "praca-roberto-gomes-pedrosa",
-      "kind": "info",
-      "label": "Endereço",
-      "description": "Praça Roberto Gomes Pedrosa, 1 — Morumbi, São Paulo – SP, 05653-070.",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "spfc-ficha",
-          "osm"
-        ],
-        "method": "Ficha técnica oficial e tags do OSM."
-      }
-    },
-    {
-      "id": "abertura-portoes",
-      "kind": "info",
-      "label": "Abertura dos portões",
-      "description": "Fonte comunitária não oficial informa abertura 2 horas antes da partida. Confirme no comunicado oficial do jogo.",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "estadiodomorumbi-setores"
-        ],
-        "method": "Texto do site comunitário."
-      }
-    },
-    {
-      "id": "estacionamento",
-      "kind": "parking",
-      "label": "Estacionamento",
-      "description": "Há estacionamento pago junto aos Portões 1, 2 e 17 segundo a ficha oficial; capacidade e preços atuais não verificados.",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "spfc-ficha"
-        ],
-        "method": "Menção '(estacionamento pago)' na ficha técnica."
-      }
-    },
-    {
-      "id": "onibus-jules-rimet",
-      "kind": "transit",
-      "label": "Pontos de ônibus na Av. Jules Rimet",
-      "description": "Pontos de ônibus mapeados no OSM na Avenida Jules Rimet (ex.: nº 79 e nº 225). Linhas e horários: consulte a SPTrans.",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "osm"
-        ],
-        "method": "Nós highway=bus_stop do OSM."
-      }
-    }
+  "videoBoardEvidence": {
+   "existence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "espn-reformas-2019",
+     "lance-teloes-2019",
+     "spfcpedia-ficha-2018"
+    ],
+    "method": "Notícia com dimensões (20,16 × 7,68 m) e lado (leste/oeste); ficha cita 2 placares eletrônicos."
+   },
+   "geometry": {
+    "confidence": "ESTIMATED",
+    "sourceIds": [
+     "commons-aerial-2022",
+     "lance-teloes-2019",
+     "m360-profile-hypothesis"
+    ],
+    "method": "Centro de cada lateral, sobre a borda traseira do nível superior (altura derivada do perfil estimado); posição lida em foto aérea.",
+    "uncertaintyM": 12
+   }
+  },
+  "lightRigs": [
+   {
+    "id": "refletores-leste",
+    "label": "Treliça de refletores leste",
+    "angleDeg": 90
+   },
+   {
+    "id": "refletores-oeste",
+    "label": "Treliça de refletores oeste",
+    "angleDeg": 270
+   }
   ],
-  "facts": [
-    {
-      "id": "capacidade-total",
-      "label": "Capacidade total (alvará)",
-      "value": 66795,
-      "unit": "pessoas",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "spfc-ficha"
-        ],
-        "method": "Ficha técnica: 'Capacidade de público total: 66.795', alvará válido até 06/10/2023.",
-        "note": "OSM registra capacity=67052; Wikipedia pt registra 72.039 (desatualizado). Usamos o valor oficial."
-      }
-    },
-    {
-      "id": "capacidade-comercial",
-      "label": "Capacidade comercializável",
-      "value": 66435,
-      "unit": "pessoas",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "spfc-ficha"
-        ],
-        "method": "Ficha técnica oficial; = 66.795 − cabines (185) − tribunas (175)."
-      }
-    },
-    {
-      "id": "arquiteto",
-      "label": "Arquiteto",
-      "value": "João Batista Vilanova Artigas",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "spfc-historia",
-          "spfc-ficha"
-        ],
-        "method": "Texto oficial."
-      }
-    },
-    {
-      "id": "inauguracao",
-      "label": "Inauguração parcial",
-      "value": "1960-10-02",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "spfc-historia",
-          "osm"
-        ],
-        "method": "Texto oficial; OSM start_date=1960-10-02."
-      }
-    },
-    {
-      "id": "conclusao",
-      "label": "Inauguração total",
-      "value": "1970-01-25",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "spfc-ficha"
-        ],
-        "method": "Ficha técnica oficial."
-      }
-    },
-    {
-      "id": "pista",
-      "label": "Pista de atletismo",
-      "value": "450 m, 4 raias contínuas e 8 na reta principal",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "spfc-ficha",
-          "osm"
-        ],
-        "method": "Ficha técnica; contorno presente no OSM (leisure=track).",
-        "note": "Estado atual da pista não verificado."
-      }
-    },
-    {
-      "id": "area-construida",
-      "label": "Área construída",
-      "value": 112904,
-      "unit": "m²",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "spfc-ficha"
-        ],
-        "method": "Ficha técnica oficial."
-      }
-    },
-    {
-      "id": "bares",
-      "label": "Bares e lanchonetes",
-      "value": 81,
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "spfc-ficha"
-        ],
-        "method": "Ficha técnica oficial; posições não publicadas."
-      }
-    },
-    {
-      "id": "banheiros",
-      "label": "Banheiros",
-      "value": 51,
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "spfc-ficha"
-        ],
-        "method": "Ficha técnica oficial; posições não publicadas."
-      }
-    },
-    {
-      "id": "refletores",
-      "label": "Refletores",
-      "value": "256 refletores HPI 1500 W",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "spfc-ficha"
-        ],
-        "method": "Ficha técnica oficial (pode estar desatualizada).",
-        "note": "Disposição física não modelada."
-      }
-    },
-    {
-      "id": "area-pne",
-      "label": "Área reservada a PNE",
-      "value": 470,
-      "unit": "m²",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "spfc-ficha"
-        ],
-        "method": "Ficha técnica oficial."
-      }
-    },
-    {
-      "id": "tombamento",
-      "label": "Tombamento",
-      "value": "CONPRESP, 2018",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "wikipedia-pt"
-        ],
-        "method": "Wikipedia (fonte secundária)."
-      }
-    }
+  "lightRig": {
+   "lengthM": 80,
+   "insetM": 10,
+   "aboveFacadeM": 15,
+   "mastOffsetM": 20,
+   "mastOutsideM": 4
+  },
+  "lightRigEvidence": {
+   "existence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "espn-reformas-2019",
+     "wikipedia-pt",
+     "commons-2014",
+     "commons-2018",
+     "commons-aerial-2022"
+    ],
+    "method": "Fotos mostram duas treliças metálicas sobre mastros duplos nas laterais; Wikipédia cita duas estruturas de 80 m (trecho não verificado literalmente)."
+   },
+   "geometry": {
+    "confidence": "ESTIMATED",
+    "sourceIds": [
+     "commons-aerial-2022",
+     "commons-2014",
+     "commons-2018"
+    ],
+    "method": "Comprimento 80 m (Wikipédia, não verificado); altura, balanço e posição dos mastros estimados visualmente.",
+    "uncertaintyM": 15
+   }
+  },
+  "benches": [
+   {
+    "id": "banco-1",
+    "label": "Banco de reservas (1)",
+    "zM": -9,
+    "lengthM": 12,
+    "seats": 22
+   },
+   {
+    "id": "banco-2",
+    "label": "Banco de reservas (2)",
+    "zM": 9,
+    "lengthM": 12,
+    "seats": 22
+   },
+   {
+    "id": "banco-3",
+    "label": "Banco auxiliar (8 lugares)",
+    "zM": 0,
+    "lengthM": 5,
+    "seats": 8
+   }
   ],
-  "officialLinks": [
-    {
-      "id": "ingressos",
-      "label": "Canal oficial de ingressos (SPFC Ticket)",
-      "url": "https://www.spfcticket.net/",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "spfc-ficha",
-          "spfcticket"
-        ],
-        "method": "Site oficial do clube referencia spfcticket.net; página se identifica como 'Canal Oficial de ingressos São Paulo FC' (acesso 2026-12-19)."
-      }
-    },
-    {
-      "id": "estadio-oficial",
-      "label": "Página oficial do MorumBIS",
-      "url": "https://www.saopaulofc.net/estrutura/morumbis/",
-      "evidence": {
-        "confidence": "DOCUMENTED",
-        "sourceIds": [
-          "spfc-ficha"
-        ],
-        "method": "Site oficial do clube."
-      }
-    }
+  "benchSideX": -1,
+  "benchEvidence": {
+   "existence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfcpedia-ficha-2018"
+    ],
+    "method": "Ficha: 2 bancos de 22 assentos e 1 de 8, com cobertura de vidro blindado."
+   },
+   "geometry": {
+    "confidence": "ESTIMATED",
+    "sourceIds": [
+     "commons-aerial-2022",
+     "commons-2014",
+     "fan-terrea-oeste"
+    ],
+    "method": "Lado oeste (foto aérea + relato de torcedor); distância à linha lateral e espaçamento estimados.",
+    "uncertaintyM": 8
+   }
+  },
+  "emblem": {
+   "id": "escudo-placa",
+   "label": "Escudo do clube em relevo (arte não reproduzida)",
+   "xM": 38,
+   "zM": -40,
+   "widthM": 9,
+   "depthM": 5,
+   "rotationDeg": 90
+  },
+  "emblemEvidence": {
+   "existence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "commons-panoramio-2010",
+     "commons-aerial-2022"
+    ],
+    "method": "Fotos mostram placa do escudo em relevo sobre o gramado, ao lado da pista."
+   },
+   "geometry": {
+    "confidence": "ESTIMATED",
+    "sourceIds": [
+     "commons-aerial-2022"
+    ],
+    "method": "Lado leste, perto da curva sul, entre a linha lateral e a pista (leitura de foto aérea).",
+    "uncertaintyM": 8,
+    "note": "Arte do escudo é marca registrada do clube; não incluída sem autorização (decisão do dono do projeto)."
+   }
+  },
+  "hospitality": [
+   {
+    "id": "camarotes-intermediario",
+    "label": "Camarotes do nível intermediário",
+    "levelId": "intermediario",
+    "angularRangeDeg": [
+     0,
+     360
+    ],
+    "offsetAfterBackM": 0.6,
+    "bottomAboveTopM": 0.4,
+    "topBelowUpperSlabM": 0.3
+   },
+   {
+    "id": "camarotes-terreo",
+    "label": "Camarotes do térreo",
+    "levelId": "terreo",
+    "angularRangeDeg": [
+     0,
+     360
+    ],
+    "offsetAfterBackM": 0.6,
+    "bottomAboveTopM": 0.4,
+    "heightM": 1.8
+   }
   ],
-  "sources": [
+  "hospitalityEvidence": {
+   "existence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "spfcpedia-ficha-2018",
+     "spfc-ficha"
+    ],
+    "method": "Ficha lista camarotes nos níveis intermediário e térreo em todos os setores de cor."
+   },
+   "geometry": {
+    "confidence": "ESTIMATED",
+    "sourceIds": [
+     "commons-2014",
+     "commons-aerial-2022",
+     "m360-profile-hypothesis"
+    ],
+    "method": "Faixa envidraçada atrás da última fileira, sob o balanço do nível superior; altura dos perfis estimados.",
+    "uncertaintyM": 4,
+    "note": "Distribuição angular exata dos camarotes não documentada: faixa contínua é simplificação."
+   }
+  },
+  "trackDecorations": {
+   "zSign": [
+    1,
+    -1
+   ],
+   "colors": [
+    "#111111",
+    "#f2f2f2",
+    "#c8102e"
+   ],
+   "widthM": 2.2,
+   "amplitudeM": 5,
+   "wavelengthM": 45
+  },
+  "trackDecorationEvidence": {
+   "existence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "commons-aerial-2022",
+     "commons-2018"
+    ],
+    "method": "Fotos mostram faixas onduladas preto/branco/vermelho atrás dos gols."
+   },
+   "geometry": {
+    "confidence": "ESTIMATED",
+    "sourceIds": [
+     "commons-aerial-2022"
+    ],
+    "method": "Forma senoidal aproximada; desenho real não reproduzido com precisão.",
+    "uncertaintyM": 6,
+    "note": "Ilustrativo."
+   }
+  },
+  "pitchSurround": {
+   "$comment": "Faixas entre a borda interna da pista e o gramado (de fora para dentro).",
+   "bands": [
     {
-      "id": "spfc-ficha",
-      "title": "MorumBIS — ficha técnica",
-      "url": "https://www.saopaulofc.net/estrutura/morumbis/",
-      "publisher": "São Paulo FC",
-      "official": true,
-      "accessedAt": "2026-12-19",
-      "contentDate": "alvará válido até 2023-10-06",
-      "license": "facts-only",
-      "licenseNote": "© SPFC, todos os direitos reservados. Usados apenas fatos numéricos com citação."
+     "id": "faixa-preta",
+     "label": "Faixa preta junto à pista",
+     "fromM": 0.0,
+     "toM": 3.0,
+     "color": "#151515"
     },
     {
-      "id": "spfc-historia",
-      "title": "A primeira visão do MorumBIS",
-      "url": "https://www.saopaulofc.net/a-primeira-visao-do-morumbis/",
-      "publisher": "São Paulo FC",
-      "official": true,
-      "accessedAt": "2026-12-19",
-      "contentDate": "2024-03-10",
-      "license": "facts-only"
+     "id": "faixa-branca",
+     "label": "Faixa branca",
+     "fromM": 3.0,
+     "toM": 3.8,
+     "color": "#efefef"
     },
     {
-      "id": "spfcticket",
-      "title": "Canal Oficial de ingressos São Paulo FC",
-      "url": "https://www.spfcticket.net/",
-      "publisher": "SPFC Ticket",
-      "official": true,
-      "accessedAt": "2026-12-19",
-      "license": "reference-only",
-      "licenseNote": "Apenas link de saída; nenhum dado de preço/estoque coletado."
-    },
-    {
-      "id": "estadiodomorumbi-setores",
-      "title": "Setores do Estádio do Morumbi",
-      "url": "https://www.estadiodomorumbi.com/setores-do-estadio-do-morumbi/",
-      "publisher": "estadiodomorumbi.com (comunitário, não oficial)",
-      "official": false,
-      "accessedAt": "2026-12-19",
-      "contentDate": "mapa datado 2024/08 pela URL da imagem",
-      "license": "facts-only",
-      "notes": "Há divergência interna na numeração de portões (ex.: 6 vs 6-A/6-B)."
-    },
-    {
-      "id": "osm",
-      "title": "OpenStreetMap — way 715674760, relações 9943539 (building=stadium) e 6768396 (track), way 457901486 (pitch), nós de portões",
-      "url": "https://www.openstreetmap.org/way/715674760",
-      "publisher": "OpenStreetMap contributors",
-      "official": false,
-      "accessedAt": "2026-12-19",
-      "license": "odbl-attribution",
-      "licenseNote": "ODbL 1.0 — atribuição obrigatória; extrato em venues/morumbi/sources/osm-extract.json."
-    },
-    {
-      "id": "wikipedia-pt",
-      "title": "Estádio do Morumbi — Wikipédia",
-      "url": "https://pt.wikipedia.org/wiki/Est%C3%A1dio_C%C3%ADcero_Pompeu_de_Toledo",
-      "publisher": "Wikipédia",
-      "official": false,
-      "accessedAt": "2026-12-19",
-      "license": "facts-only",
-      "notes": "Fonte secundária; diverge da ficha oficial em capacidade."
-    },
-    {
-      "id": "fifa-guidelines",
-      "title": "FIFA Football Stadiums Guidelines — Stadium bowl / sightlines",
-      "url": "https://publications.fifa.com/en/football-stadiums-guidelines/",
-      "publisher": "FIFA",
-      "official": true,
-      "accessedAt": "2026-12-19",
-      "license": "reference-only",
-      "notes": "Metodologia do C-value; não implica certificação."
-    },
-    {
-      "id": "m360-profile-hypothesis",
-      "title": "Hipótese de perfil H-PROF-1 (Morumbi360)",
-      "url": "https://github.com/Soturine/Morumbi360/blob/main/docs/research/fidelity-matrix.md",
-      "publisher": "Morumbi360",
-      "official": false,
-      "accessedAt": "2026-12-19",
-      "license": "approved",
-      "notes": "Estimativa documentada, verificada só por consistência com capacidades e envoltórias; requer validação com plantas/fotos licenciadas."
+     "id": "faixa-vermelha",
+     "label": "Filete vermelho",
+     "fromM": 3.8,
+     "toM": 4.3,
+     "color": "#c8102e"
     }
-  ]
+   ]
+  }
+ }
 }

@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Contratos versionados do venue pack. Fonte única de verdade para setores, níveis,
  * portões, fontes e evidências. UI, mapa 2D e renderer derivam daqui.
  */
-export const SCHEMA_VERSION = '1.0.0' as const;
+export const SCHEMA_VERSION = '1.1.0' as const;
 
 /** Classes de confiança (docs/research/fidelity-matrix.md). Não são porcentagens. */
 export const Confidence = z.enum(['VERIFIED', 'DOCUMENTED', 'RECONSTRUCTED', 'ESTIMATED', 'SYNTHETIC', 'UNKNOWN']);
@@ -124,6 +124,50 @@ export const Poi = z.object({
 });
 export type Poi = z.infer<typeof Poi>;
 
+const XZ = z.tuple([z.number().finite(), z.number().finite()]);
+const FeatureBase = {
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  label: z.string().min(1),
+  description: z.string(),
+  /** Evidência de que o elemento existe (ex.: ficha oficial, notícia, foto). */
+  existenceEvidence: Evidence,
+  /** Evidência da posição/dimensão modelada — normalmente mais fraca que a de existência. */
+  geometryEvidence: Evidence,
+};
+/**
+ * Elementos físicos complementares do estádio (fora da geometria das arquibancadas), em frame do campo.
+ * Não participam da oclusão a menos que `occludes` seja true; isso é declarado para não esconder limitações.
+ */
+export const VenueFeature = z.discriminatedUnion('kind', [
+  z.object({ ...FeatureBase, kind: z.literal('video-board'), centerXZ: XZ, baseHeightM: z.number().min(0), widthM: z.number().positive(), heightM: z.number().positive(), occludes: z.boolean().default(false) }),
+  z.object({
+    ...FeatureBase,
+    kind: z.literal('light-rig'),
+    /** Polilinha da treliça (≥2 pontos), na altura `heightM`. */
+    pathXZ: z.array(XZ).min(2),
+    heightM: z.number().positive(),
+    mastsXZ: z.array(XZ),
+    /** Quantidade de luminárias desta treliça, só quando documentada. */
+    luminaires: z.number().int().nonnegative().optional(),
+  }),
+  z.object({ ...FeatureBase, kind: z.literal('bench'), centerXZ: XZ, lengthM: z.number().positive(), depthM: z.number().positive(), seats: z.number().int().positive().optional() }),
+  /** Marca do clube: só a posição/forma genérica. A arte nunca é incluída sem autorização registrada. */
+  z.object({ ...FeatureBase, kind: z.literal('emblem-placeholder'), centerXZ: XZ, widthM: z.number().positive(), depthM: z.number().positive(), rotationDeg: z.number(), artworkLicensed: z.literal(false) }),
+  z.object({
+    ...FeatureBase,
+    kind: z.literal('hospitality-band'),
+    levelId: z.string(),
+    /** Faixa angular no frame do campo (graus, 0 = +Z, crescendo para +X). */
+    angularRangeDeg: z.tuple([z.number(), z.number()]),
+    bottomHeightM: z.number().min(0),
+    topHeightM: z.number().positive(),
+    /** Deslocamento ao longo da normal a partir da curva de referência do nível. */
+    offsetM: z.number(),
+  }),
+  z.object({ ...FeatureBase, kind: z.literal('track-decoration'), pathXZ: z.array(XZ).min(2), widthM: z.number().positive(), colors: z.array(z.string().regex(/^#[0-9a-f]{6}$/i)).min(1) }),
+]);
+export type VenueFeature = z.infer<typeof VenueFeature>;
+
 export const FactValue = z.object({
   id: z.string(),
   label: z.string(),
@@ -183,6 +227,7 @@ export const VenuePack = z.object({
   defaultLayoutId: z.string(),
   gates: z.array(Gate),
   pois: z.array(Poi),
+  features: z.array(VenueFeature).default([]),
   facts: z.array(FactValue),
   officialLinks: z.array(OfficialLink),
   sources: z.array(Source),
@@ -249,6 +294,14 @@ export function validateVenuePack(input: unknown): { pack: VenuePack | null; iss
     }
   });
   pack.pois.forEach((p, i) => checkEvidence(p.evidence, `pois.${i}`));
+  dup(pack.features.map((f) => f.id), 'features');
+  const layoutLevelIds = new Set(pack.layouts.flatMap((l) => l.levels.map((lv) => lv.id)));
+  pack.features.forEach((f, i) => {
+    checkEvidence(f.existenceEvidence, `features.${i}.existenceEvidence`);
+    checkEvidence(f.geometryEvidence, `features.${i}.geometryEvidence`);
+    if (f.kind === 'hospitality-band' && !layoutLevelIds.has(f.levelId)) issues.push({ level: 'error', path: `features.${i}.levelId`, message: `nível desconhecido: ${f.levelId}` });
+    if (f.kind === 'hospitality-band' && f.topHeightM <= f.bottomHeightM) issues.push({ level: 'error', path: `features.${i}`, message: 'topHeightM deve ser maior que bottomHeightM' });
+  });
   pack.officialLinks.forEach((l, i) => checkEvidence(l.evidence, `officialLinks.${i}`));
 
   if (!pack.layouts.some((l) => l.id === pack.defaultLayoutId)) {

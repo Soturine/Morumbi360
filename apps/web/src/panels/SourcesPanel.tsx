@@ -2,6 +2,9 @@ import { useMemo } from 'react';
 import { useVenue } from '../app/context.tsx';
 import { ConfidenceChip, EvidenceLine } from '../components/common.tsx';
 
+/** Rótulo sem o sufixo numérico " (1)" para agrupar elementos repetidos. */
+const baseLabel = (s: string) => s.replace(/ \(\d+\)$/, '');
+
 export function SourcesPanel() {
   const { venue } = useVenue();
   const { pack, model, seats } = venue;
@@ -19,8 +22,9 @@ export function SourcesPanel() {
         <ul style={{ fontSize: 13, paddingLeft: 18 }}>
           <li><ConfidenceChip c="RECONSTRUCTED" /> Contornos do estádio, gramado, pista, orientação e portões 4/5/6/17 — OpenStreetMap (erro de ajuste {pack.bowl.inner.fitRmseM} m RMSE).</li>
           <li><ConfidenceChip c="DOCUMENTED" /> Capacidades, campo 105 × 68 m, datas e fatos — ficha oficial do clube; nomes de setores e portões — site comunitário não oficial.</li>
-          <li><ConfidenceChip c="ESTIMATED" /> Perfis das arquibancadas (alturas, degraus, número de fileiras), limites entre setores, fachada e pilares — sem planta pública; hipótese documentada.</li>
-          <li><ConfidenceChip c="UNKNOWN" /> Assentos numerados, camarotes, cativas, PCD, rotas internas, bares e banheiros — não modelados.</li>
+          <li><ConfidenceChip c="ESTIMATED" /> Perfis das arquibancadas (alturas, degraus, número de fileiras), limites entre setores e fachada — sem planta pública; hipótese documentada. Telões, refletores, bancos, camarotes e faixas: existência documentada, posição estimada por fotos.</li>
+          <li><ConfidenceChip c="UNKNOWN" /> Assentos numerados, distribuição exata de camarotes e cativas, PCD, rotas internas, bares e banheiros — não modelados.</li>
+          <li>Escudo do clube: aparece só como volume neutro no lugar da placa real; a arte é marca registrada e não foi reproduzida.</li>
         </ul>
       </div>
 
@@ -29,6 +33,27 @@ export function SourcesPanel() {
         <div key={k as string} className="card"><strong>{k as string}</strong><EvidenceLine e={e as typeof pack.geo.evidence} sources={pack.sources} /></div>
       ))}
       {pack.field.measured && <p className="lead" style={{ fontSize: 13 }}>Gramado medido no OSM: {pack.field.measured.lengthM} × {pack.field.measured.widthM} m (oficial {pack.field.lengthM} × {pack.field.widthM} m).</p>}
+
+      {pack.features.length > 0 && (
+        <>
+          <h3>Elementos do estádio</h3>
+          <p className="lead" style={{ fontSize: 12 }}>Cada elemento tem duas evidências: se existe e onde/como foi posicionado. Nenhum deles entra no cálculo de visibilidade.</p>
+          {[...pack.features.reduce((m, f) => m.set(baseLabel(f.label), [...(m.get(baseLabel(f.label)) ?? []), f]), new Map<string, (typeof pack.features)[number][]>()).values()].map((group) => {
+            const f = group![0]!;
+            return (
+              <div key={f.id} className="card">
+                <strong>{baseLabel(f.label)}{group!.length > 1 ? ` (${group!.length})` : ''}</strong>
+                <div style={{ fontSize: 13 }}>{f.description}</div>
+                <div style={{ fontSize: 12, marginTop: 4 }}>Existência: <ConfidenceChip c={f.existenceEvidence.confidence} /> · Posição/forma: <ConfidenceChip c={f.geometryEvidence.confidence} />{f.geometryEvidence.uncertaintyM !== undefined ? ` ±${f.geometryEvidence.uncertaintyM} m` : ''}</div>
+                <EvidenceLine e={f.geometryEvidence} sources={pack.sources} />
+              </div>
+            );
+          })}
+        </>
+      )}
+
+      <h3>Entorno</h3>
+      <p className="lead" style={{ fontSize: 13 }}>Ruas, clube social, piscinas, estacionamentos, praças e prédios vizinhos vêm do OpenStreetMap (© colaboradores do OpenStreetMap, ODbL), só para orientação. Alturas de prédios sem dado no OSM são estimadas em 6 m.</p>
 
       <h3>Níveis: consistência do perfil estimado</h3>
       <table>

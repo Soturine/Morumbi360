@@ -5,7 +5,7 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { type Vec2, distanceToCurve, fitFourier, validateVenuePack } from '../../packages/stadium-core/src/index.ts';
+import { type Vec2, SCHEMA_VERSION, distanceToCurve, fitFourier, validateVenuePack } from '../../packages/stadium-core/src/index.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SYN = { confidence: 'SYNTHETIC', sourceIds: [], method: 'Gerado analiticamente para testes (não representa estádio real).' } as const;
@@ -28,7 +28,7 @@ function fit(pts: Vec2[]) {
 }
 
 const pack = {
-  schemaVersion: '1.0.0',
+  schemaVersion: SCHEMA_VERSION,
   packVersion: '1.0.0',
   id: 'synthetic-oval',
   kind: 'synthetic',

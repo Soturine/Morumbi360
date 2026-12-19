@@ -1,0 +1,28 @@
+# Changelog
+
+Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi publicado.
+
+## [Não lançado] — branch `feat/integral-run`
+
+### Adicionado
+- `packages/stadium-core`: contratos Zod versionados (schema 1.1.0) com evidência por dado e as classes VERIFIED/DOCUMENTED/RECONSTRUCTED/ESTIMATED/SYNTHETIC/UNKNOWN. Inclui:
+  - geometria por séries de Fourier, modelo de bowl com perfis por nível e malha única de render e oclusão;
+  - BVH própria, visibilidade (física e no enquadramento) e C-value;
+  - posição solar (NOAA) e sombra;
+  - recomendação explicável, busca de grupos contíguos e links compartilháveis versionados.
+- Venue pack do Morumbi (0.3.0) gerado do OSM e de fontes citadas, e um venue sintético para provar que o motor é genérico.
+- `apps/web`: explorador 3D/2D com:
+  - visão da posição (sentado/em pé, FOV) e comparação;
+  - heatmaps por worker e recomendação com preços informados pelo usuário;
+  - favoritos locais, planejamento com link do canal oficial;
+  - fallback 2D sem WebGL;
+  - PWA com CSP em produção.
+- **Elementos do estádio** (`features`): 2 telões (20,16 × 7,68 m, leste/oeste), 2 treliças de refletores sobre mastros duplos, 3 bancos de reservas com área técnica (lado oeste), placa do escudo como volume neutro (lado leste, junto à pista), faixas de camarotes (intermediário e térreo), faixas entre pista e gramado e ondas atrás dos gols. Cada elemento traz evidência de existência e de geometria.
+- **Entorno** (`context.json`, OSM/ODbL): ruas com nome, Complexo Social do SPFC, piscinas, quadras, estacionamentos, praças e prédios vizinhos, com rótulos.
+- Fachada reescrita no partido de Artigas: parapeito, vigas inclinadas sob o balanço do anel superior, concourse com galeria e térreo envidraçado. O anel de pilares verticais, que não corresponde ao real, foi removido.
+- Testes: 86 unitários/propriedade/diferenciais (vitest) e uma suíte E2E funcional (Playwright, desktop e celular).
+- Harness de benchmark do core (`npm run bench`) com amostras brutas em `docs/quality/benchmarks/`.
+- Documentação: AGENTS.md, matriz de fidelidade, registro de ADRs, HANDOFF e BUILD_LEDGER.
+
+### Integrado
+- PR #1 (revisão de engenharia adaptativa), com um adendo que mapeia as diretrizes para as evidências implementadas.

@@ -70,6 +70,15 @@ export function buildArcTable(c: FourierCurve, samples = 4096): ArcTable {
 }
 
 /** Converte comprimento de arco s ∈ [0, L) em parâmetro t (busca binária + interpolação linear). */
+/** Comprimento de arco acumulado no parâmetro t (inverso de tAtArc). */
+export function arcAt(table: ArcTable, tIn: number): number {
+  const t = ((tIn % 1) + 1) % 1;
+  const n = table.t.length - 1;
+  const f = t * n;
+  const i = Math.min(n - 1, Math.floor(f));
+  return table.s[i]! + (table.s[i + 1]! - table.s[i]!) * (f - i);
+}
+
 export function tAtArc(table: ArcTable, sIn: number): number {
   const L = table.length;
   const s = ((sIn % L) + L) % L;

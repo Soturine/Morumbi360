@@ -17,6 +17,13 @@ import {
   fitFourier,
   geoToEnu,
   validateVenuePack,
+  SCHEMA_VERSION,
+  buildBowlModel,
+  buildArcTable,
+  tAtArc,
+  arcAt,
+  outwardNormal,
+  tAtPolarAngle,
 } from '../../packages/stadium-core/src/index.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -124,7 +131,7 @@ const sectors = cur.sectors.map((s: Record<string, unknown>) => ({
 }));
 
 const pack = {
-  schemaVersion: '1.0.0',
+  schemaVersion: SCHEMA_VERSION,
   packVersion: cur.packVersion,
   id: cur.id,
   kind: cur.kind,
@@ -165,10 +172,13 @@ const pack = {
   defaultLayoutId: 'futebol-2024',
   gates,
   pois: cur.pois,
+  features: [] as unknown[],
   facts: cur.facts,
   officialLinks: cur.officialLinks,
   sources: cur.sources,
 };
+
+pack.features = buildFeatures(pack);
 
 const { pack: valid, issues } = validateVenuePack(pack);
 for (const i of issues) console.log(`[${i.level}] ${i.path}: ${i.message}`);
@@ -184,3 +194,130 @@ for (const t of [0, 0.25, 0.5, 0.75]) {
 }
 writeFileSync(join(venueDir, 'venue.json'), JSON.stringify(pack, null, 1) + '\n');
 console.log('OK venues/morumbi/venue.json');
+
+/** Converte as especificações (ângulo de campo) em elementos com coordenadas XZ, usando curvas e perfis. */
+function buildFeatures(p: typeof pack): unknown[] {
+  const fs = cur.featureSpecs;
+  const pre = validateVenuePack({ ...p, features: [] });
+  if (!pre.pack) throw new Error('pack base inválido');
+  const model = buildBowlModel(pre.pack);
+  const out: unknown[] = [];
+  const r2 = (v: number) => round(v, 2);
+  const outer = model.outer;
+  const outerArc = buildArcTable(outer);
+  const superior = model.levelById('superior')!.profile;
+  const facadeTop = pre.pack.bowl.facadeHeightM.value;
+  const onOuter = (angleDeg: number, inset: number, alongM = 0): Vec2 => {
+    let t = tAtPolarAngle(outer, (angleDeg * Math.PI) / 180);
+    if (alongM !== 0) {
+      const s0 = arcAt(outerArc, t);
+      t = tAtArc(outerArc, (((s0 + alongM) % outerArc.length) + outerArc.length) % outerArc.length);
+    }
+    const q = evalCurve(outer, t);
+    const n = outwardNormal(outer, t);
+    return [r2(q[0] - n[0] * inset), r2(q[1] - n[1] * inset)];
+  };
+  // Telões: na borda traseira do nível superior (topo do perfil), voltados para o campo.
+  const supBackInsetM = 1.5;
+  for (const v of fs.videoBoards) {
+    out.push({
+      kind: 'video-board', id: v.id, label: v.label,
+      description: `${v.widthM} × ${v.heightM} m (dimensão documentada). Posição e altura estimadas.`,
+      centerXZ: onOuter(v.angleDeg, supBackInsetM), baseHeightM: r2(facadeTop + 0.6), widthM: v.widthM, heightM: v.heightM, occludes: false,
+      existenceEvidence: fs.videoBoardEvidence.existence, geometryEvidence: fs.videoBoardEvidence.geometry,
+    });
+  }
+  const lr = fs.lightRig;
+  for (const r of fs.lightRigs) {
+    const path: Vec2[] = [];
+    for (let i = 0; i <= 8; i++) path.push(onOuter(r.angleDeg, lr.insetM, -lr.lengthM / 2 + (lr.lengthM * i) / 8));
+    out.push({
+      kind: 'light-rig', id: r.id, label: r.label,
+      description: `Treliça metálica de ~${lr.lengthM} m acompanhando a curva, sobre mastros duplos externos. Geometria estimada a partir de fotos.`,
+      pathXZ: path, heightM: r2(facadeTop + lr.aboveFacadeM),
+      mastsXZ: [onOuter(r.angleDeg, -lr.mastOutsideM, -lr.mastOffsetM), onOuter(r.angleDeg, -lr.mastOutsideM, lr.mastOffsetM)],
+      existenceEvidence: fs.lightRigEvidence.existence, geometryEvidence: fs.lightRigEvidence.geometry,
+    });
+  }
+  // Bancos: entre a linha lateral e a pista no lado indicado.
+  const halfW = pre.pack.field.widthM / 2;
+  for (const b of fs.benches) {
+    out.push({
+      kind: 'bench', id: b.id, label: b.label, description: `${b.seats} assentos, cobertura de vidro (ficha). Posição estimada.`,
+      centerXZ: [r2(fs.benchSideX * (halfW + 3.5)), b.zM], lengthM: b.lengthM, depthM: 2.4, seats: b.seats,
+      existenceEvidence: fs.benchEvidence.existence, geometryEvidence: fs.benchEvidence.geometry,
+    });
+  }
+  const e = fs.emblem;
+  out.push({
+    kind: 'emblem-placeholder', id: e.id, label: e.label,
+    description: 'Placa em relevo com o escudo do clube. O produto mostra só um volume neutro: a arte é marca registrada e não foi autorizada.',
+    centerXZ: [e.xM, e.zM], widthM: e.widthM, depthM: e.depthM, rotationDeg: e.rotationDeg, artworkLicensed: false,
+    existenceEvidence: fs.emblemEvidence.existence, geometryEvidence: fs.emblemEvidence.geometry,
+  });
+  for (const h of fs.hospitality) {
+    const lv = model.levelById(h.levelId)!.profile;
+    const back = lv.startOffsetM + lv.rows * lv.treadM;
+    const top = lv.startHeightM + (lv.rows - 1) * lv.riserM;
+    const offsetM = back + h.offsetAfterBackM;
+    let topH: number;
+    if (h.topBelowUpperSlabM !== undefined) {
+      // altura da face inferior da laje do superior neste deslocamento (mesma curva de referência bowl-inner)
+      const rowsIn = Math.max(0, (offsetM - superior.startOffsetM) / superior.treadM);
+      topH = superior.startHeightM + rowsIn * superior.riserM - 0.8 - h.topBelowUpperSlabM;
+    } else topH = top + h.bottomAboveTopM + h.heightM;
+    out.push({
+      kind: 'hospitality-band', id: h.id, label: h.label,
+      description: 'Faixa envidraçada de camarotes atrás da última fileira (simplificação contínua).',
+      levelId: h.levelId, angularRangeDeg: h.angularRangeDeg, bottomHeightM: r2(top + h.bottomAboveTopM), topHeightM: r2(topH), offsetM: r2(offsetM),
+      existenceEvidence: fs.hospitalityEvidence.existence, geometryEvidence: fs.hospitalityEvidence.geometry,
+    });
+  }
+  const td = fs.trackDecorations;
+  const trackIn = pre.pack.bowl.track!.inner;
+  const halfL = pre.pack.field.lengthM / 2;
+  for (const zs of td.zSign) {
+    // curva senoidal na área atrás do gol, entre a linha de fundo e a pista; deslocamentos paralelos por cor
+    td.colors.forEach((c: string, k: number) => {
+      const path: Vec2[] = [];
+      // só no gramado atrás do gol: entre a linha de fundo (+1 m) e o início das faixas junto à pista
+      const inner = Math.max(...fs.pitchSurround.bands.map((b: { toM: number }) => b.toM)) + 0.6;
+      for (let i = 0; i <= 40; i++) {
+        const x = -(halfW - 3) + ((2 * (halfW - 3)) * i) / 40;
+        const tz = tAtPolarAngle(trackIn, Math.atan2(x, zs * (halfL + 10)));
+        const edgePt = evalCurve(trackIn, tz);
+        const nrm = outwardNormal(trackIn, tz);
+        const edge = edgePt[1] - nrm[1] * inner;
+        const near = zs * (halfL + 1);
+        const gap = Math.abs(edge - near);
+        const mid = (near + edge) / 2;
+        const amp = Math.min(td.amplitudeM, Math.max(0, gap / 2 - 1.5 * td.widthM));
+        const z = mid + zs * (amp * Math.sin((2 * Math.PI * x) / td.wavelengthM) * 0.5 + (k - 1) * td.widthM);
+        path.push([r2(x), r2(z)]);
+      }
+      out.push({
+        kind: 'track-decoration', id: `ondas-${zs > 0 ? 'norte' : 'sul'}-${k}`, label: `Faixas onduladas atrás do gol ${zs > 0 ? 'norte' : 'sul'}`,
+        description: 'Pintura decorativa aproximada (ilustrativa).', pathXZ: path, widthM: td.widthM, colors: [c],
+        existenceEvidence: fs.trackDecorationEvidence.existence, geometryEvidence: fs.trackDecorationEvidence.geometry,
+      });
+    });
+  }
+  // Faixas contínuas entre a pista e o gramado
+  const tiArc = buildArcTable(trackIn);
+  for (const b of fs.pitchSurround.bands) {
+    const mid = (b.fromM + b.toM) / 2;
+    const path: Vec2[] = [];
+    for (let i = 0; i <= 160; i++) {
+      const t = tAtArc(tiArc, (i / 160) * tiArc.length);
+      const q = evalCurve(trackIn, t);
+      const n = outwardNormal(trackIn, t);
+      path.push([r2(q[0] - n[0] * mid), r2(q[1] - n[1] * mid)]);
+    }
+    out.push({
+      kind: 'track-decoration', id: b.id, label: b.label, description: 'Faixa entre a pista e o gramado, lida em fotos (largura estimada).',
+      pathXZ: path, widthM: r2(b.toM - b.fromM), colors: [b.color],
+      existenceEvidence: fs.trackDecorationEvidence.existence, geometryEvidence: fs.trackDecorationEvidence.geometry,
+    });
+  }
+  return out;
+}
