@@ -250,10 +250,16 @@ function buildFeatures(p: typeof pack): unknown[] {
   }
   const e = fs.emblem;
   out.push({
-    kind: 'emblem-placeholder', id: e.id, label: e.label,
-    description: 'Placa em relevo com o escudo do clube. O produto mostra só um volume neutro: a arte é marca registrada e não foi autorizada.',
-    centerXZ: [e.xM, e.zM], widthM: e.widthM, depthM: e.depthM, rotationDeg: e.rotationDeg, artworkLicensed: false,
+    kind: 'emblem', id: e.id, label: e.label,
+    description: e.artwork === 'none' ? 'Placa em relevo com o escudo do clube (mostrada como volume neutro).' : 'Placa em relevo com o escudo do clube. Desenho próprio simplificado, não oficial, autorizado pelo dono do projeto para uso não comercial.',
+    centerXZ: [e.xM, e.zM], widthM: e.widthM, depthM: e.depthM, rotationDeg: e.rotationDeg, artwork: e.artwork, ...(e.artworkDecision ? { artworkDecision: e.artworkDecision } : {}),
     existenceEvidence: fs.emblemEvidence.existence, geometryEvidence: fs.emblemEvidence.geometry,
+  });
+  const lt = fs.lettering;
+  out.push({
+    kind: 'facade-lettering', id: lt.id, label: lt.label, description: 'Letreiro sobre o parapeito da fachada (texto lido em fotos; posição estimada na foto aérea).',
+    angleDeg: lt.angleDeg, lengthM: lt.lengthM, lines: lt.lines, artwork: lt.artwork, ...(lt.artworkDecision ? { artworkDecision: lt.artworkDecision } : {}),
+    existenceEvidence: fs.letteringEvidence.existence, geometryEvidence: fs.letteringEvidence.geometry,
   });
   for (const h of fs.hospitality) {
     const lv = model.levelById(h.levelId)!.profile;
@@ -276,34 +282,41 @@ function buildFeatures(p: typeof pack): unknown[] {
   const td = fs.trackDecorations;
   const trackIn = pre.pack.bowl.track!.inner;
   const halfL = pre.pack.field.lengthM / 2;
+  const tiArc0 = buildArcTable(trackIn);
+  // Áreas pintadas atrás dos gols (camadas: a última desenhada fica por cima).
+  // Cada camada vai da borda interna da pista até uma curva ondulada a profundidade d(x) para dentro.
   for (const zs of td.zSign) {
-    // curva senoidal na área atrás do gol, entre a linha de fundo e a pista; deslocamentos paralelos por cor
-    td.colors.forEach((c: string, k: number) => {
-      const path: Vec2[] = [];
-      // só no gramado atrás do gol: entre a linha de fundo (+1 m) e o início das faixas junto à pista
-      const inner = Math.max(...fs.pitchSurround.bands.map((b: { toM: number }) => b.toM)) + 0.6;
-      for (let i = 0; i <= 40; i++) {
-        const x = -(halfW - 3) + ((2 * (halfW - 3)) * i) / 40;
-        const tz = tAtPolarAngle(trackIn, Math.atan2(x, zs * (halfL + 10)));
-        const edgePt = evalCurve(trackIn, tz);
-        const nrm = outwardNormal(trackIn, tz);
-        const edge = edgePt[1] - nrm[1] * inner;
-        const near = zs * (halfL + 1);
-        const gap = Math.abs(edge - near);
-        const mid = (near + edge) / 2;
-        const amp = Math.min(td.amplitudeM, Math.max(0, gap / 2 - 1.5 * td.widthM));
-        const z = mid + zs * (amp * Math.sin((2 * Math.PI * x) / td.wavelengthM) * 0.5 + (k - 1) * td.widthM);
-        path.push([r2(x), r2(z)]);
-      }
+    const endName = zs > 0 ? 'norte' : 'sul';
+    const goalZ = zs * (halfL + 1.2);
+    // trecho da borda interna da pista além da linha de fundo
+    const edge: { p: Vec2; n: Vec2 }[] = [];
+    for (let i = 0; i <= 400; i++) {
+      const t = tAtArc(tiArc0, (i / 400) * tiArc0.length);
+      const p = evalCurve(trackIn, t);
+      if (p[1] * zs > Math.abs(goalZ) + 0.5) edge.push({ p, n: outwardNormal(trackIn, t) });
+    }
+    // ordena da esquerda para a direita em x
+    edge.sort((u, v) => u.p[0] - v.p[0]);
+    td.layers.forEach((L: { id: string; color: string; depthM: number; ampM: number; phase: number }, k: number) => {
+      const inner: Vec2[] = edge.map(({ p, n }) => {
+        const wave = L.ampM * Math.sin((2 * Math.PI * p[0]) / td.wavelengthM + L.phase);
+        let d = L.depthM + wave;
+        let q: Vec2 = [p[0] - n[0] * d, p[1] - n[1] * d];
+        // não cruza a área de jogo (1,2 m além da linha de fundo)
+        if (q[1] * zs < Math.abs(goalZ)) { d = (p[1] - goalZ) / n[1]; q = [p[0] - n[0] * d, p[1] - n[1] * d]; }
+        return [r2(q[0]), r2(q[1])];
+      });
+      const poly: Vec2[] = [...edge.map(({ p }) => [r2(p[0]), r2(p[1])] as Vec2), ...inner.reverse()];
       out.push({
-        kind: 'track-decoration', id: `ondas-${zs > 0 ? 'norte' : 'sul'}-${k}`, label: `Faixas onduladas atrás do gol ${zs > 0 ? 'norte' : 'sul'}`,
-        description: 'Pintura decorativa aproximada (ilustrativa).', pathXZ: path, widthM: td.widthM, colors: [c],
+        kind: 'ground-paint', id: `ondas-${endName}-${k}`, label: `Pintura atrás do gol ${endName}`,
+        description: 'Áreas pintadas em preto/branco/vermelho atrás do gol, lidas na foto aérea (forma aproximada).',
+        polygonXZ: poly, color: L.color,
         existenceEvidence: fs.trackDecorationEvidence.existence, geometryEvidence: fs.trackDecorationEvidence.geometry,
       });
     });
   }
   // Faixas contínuas entre a pista e o gramado
-  const tiArc = buildArcTable(trackIn);
+  const tiArc = tiArc0;
   for (const b of fs.pitchSurround.bands) {
     const mid = (b.fromM + b.toM) / 2;
     const path: Vec2[] = [];

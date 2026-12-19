@@ -19,9 +19,11 @@ test('capturas: elementos e entorno', async ({ page }) => {
     await page.locator('canvas.gl').screenshot({ path: `${dir}/feat-${name}.png` });
   };
   await shot('aerea-leste', Math.PI / 2, 0.75, 420);
+  await shot('relevo-sudoeste', -2.4, 1.25, 700);
   await shot('alto', 0.3, 0.15, 650);
   await shot('fachada-oeste', -Math.PI / 2, 1.42, 190);
+  await shot('letreiro', 0.96, 1.4, 215);
   await shot('bancos-oeste', Math.PI / 2 + 0.2, 1.1, 60, [-37.5, 0, 0]);
-  await shot('escudo', -Math.PI / 2 + 0.6, 1.05, 45, [39, 0, -40]);
-  await shot('trelica-leste', -Math.PI / 2 - 0.3, 1.2, 230);
+  await shot('escudo', -Math.PI / 2, 0.85, 26, [38, 0, -40]);
+  await shot('fundo-sul', Math.PI, 0.9, 120, [0, 0, -50]);
 });

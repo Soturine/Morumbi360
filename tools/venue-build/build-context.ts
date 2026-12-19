@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { VenueContext, CONTEXT_SCHEMA_VERSION, enuToField, geoToEnu, type ContextArea, type ContextRoad, type Vec2 } from '../../packages/stadium-core/src/index.ts';
+import { VenueContext, CONTEXT_SCHEMA_VERSION, enuToField, fieldToEnu, enuToGeo, geoToEnu, distanceToCurve, buildBowlModel, validateVenuePack, type ContextArea, type ContextRoad, type Vec2 } from '../../packages/stadium-core/src/index.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dir = join(root, 'venues', 'morumbi');
@@ -68,6 +68,52 @@ const area = (p: Vec2[]) => Math.abs(p.reduce((s, q, i) => { const n = p[(i + 1)
 areas.sort((a, b) => area(b.polygonXZ) - area(a.polygonXZ));
 labels.sort((a, b) => (a.text < b.text ? -1 : 1));
 
+// ---- relevo: DEM bruto (lat/lon) → grade no frame do campo, relativa ao nível do estádio ----
+const dem = JSON.parse(readFileSync(join(dir, 'sources', 'terrain-dem.json'), 'utf8')) as { lats: number[]; lons: number[]; elevM: number[][]; attribution: string };
+const model = buildBowlModel(validateVenuePack(pack).pack!);
+const frac = (arr: number[], v: number) => {
+  // eixos monotônicos (lats decrescem); interpolação linear do índice
+  const asc = arr[1]! > arr[0]!;
+  let lo = 0, hi = arr.length - 1;
+  if (asc ? v <= arr[0]! : v >= arr[0]!) return 0;
+  if (asc ? v >= arr[hi]! : v <= arr[hi]!) return hi;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (asc ? arr[m]! <= v : arr[m]! >= v) lo = m; else hi = m; }
+  return lo + (v - arr[lo]!) / (arr[lo + 1]! - arr[lo]!);
+};
+const demAt = (lat: number, lon: number) => {
+  const fy = frac(dem.lats, lat), fx = frac(dem.lons, lon);
+  const iy = Math.min(dem.lats.length - 2, Math.floor(fy)), ix = Math.min(dem.lons.length - 2, Math.floor(fx));
+  const ay = fy - iy, ax = fx - ix, e = dem.elevM;
+  return (e[iy]![ix]! * (1 - ax) + e[iy]![ix + 1]! * ax) * (1 - ay) + (e[iy + 1]![ix]! * (1 - ax) + e[iy + 1]![ix + 1]! * ax) * ay;
+};
+const elevAtXZ = (x: number, z: number) => { const g = enuToGeo(geo, fieldToEnu(geo, [x, z])); return demAt(g.lat, g.lon); };
+// nível de referência: mediana do terreno num anel de 15–45 m fora da envoltória (fora da estrutura no DSM)
+const ring: number[] = [];
+for (let i = 0; i < model.outerPolygon.length; i += 2) {
+  const [x, z] = model.outerPolygon[i]!;
+  const r = Math.hypot(x, z);
+  for (const d of [15, 25, 35, 45]) ring.push(elevAtXZ((x * (r + d)) / r, (z * (r + d)) / r));
+}
+ring.sort((a, b) => a - b);
+const refElev = ring[Math.floor(ring.length / 2)]!;
+const STEP = 8, HALF = 600, FLAT = 10, BLEND = 50;
+const nGrid = Math.round((2 * HALF) / STEP) + 1;
+const heightsDm: number[] = [];
+const smooth = (u: number) => u * u * (3 - 2 * u);
+for (let iz = 0; iz < nGrid; iz++) for (let ix = 0; ix < nGrid; ix++) {
+  const x = -HALF + ix * STEP, z = -HALF + iz * STEP;
+  const inside = model.insideOuter([x, z]);
+  const d = inside ? 0 : distanceToCurve(model.outer, [x, z], 512).distance;
+  const w = d <= FLAT ? 0 : d >= FLAT + BLEND ? 1 : smooth((d - FLAT) / BLEND);
+  heightsDm.push(Math.round(w * (elevAtXZ(x, z) - refElev) * 10));
+}
+console.log(`relevo: referência ${refElev.toFixed(1)} m; faixa ${(Math.min(...heightsDm) / 10).toFixed(1)}…${(Math.max(...heightsDm) / 10).toFixed(1)} m`);
+const terrain = {
+  originXZ: [-HALF, -HALF] as Vec2, stepM: STEP, nx: nGrid, nz: nGrid, heightsDm, referenceElevationM: +refElev.toFixed(1), flattenMarginM: FLAT,
+  attribution: dem.attribution,
+  evidence: { confidence: 'ESTIMATED', sourceIds: ['terrain-tiles'], method: 'DEM de ~30 m (SRTM via Terrain Tiles) reamostrado a 8 m; nível 0 = mediana do terreno a 15–45 m da envoltória; estádio aplainado até 10 m fora da envoltória com transição de 50 m.', uncertaintyM: 6, note: 'O nível real do gramado em relação às ruas não foi encontrado em fonte; assumido igual ao entorno imediato.' },
+};
+
 const ctx = VenueContext.parse({
   schemaVersion: CONTEXT_SCHEMA_VERSION,
   venueId: pack.id,
@@ -75,7 +121,7 @@ const ctx = VenueContext.parse({
   osmBaseTimestamp: raw.osmBaseTimestamp,
   radiusM: 520,
   evidence: { confidence: 'DOCUMENTED', sourceIds: ['osm'], method: 'Extrato OSM (Overpass) convertido para o frame do campo; alturas de prédios estimadas (6 m) quando ausentes.', uncertaintyM: 3 },
-  roads, areas, labels,
+  roads, areas, labels, terrain,
 });
 writeFileSync(join(dir, 'context.json'), JSON.stringify(ctx) + '\n');
 console.log(`OK venues/morumbi/context.json  ruas=${roads.length} áreas=${areas.length} rótulos=${labels.length}`);

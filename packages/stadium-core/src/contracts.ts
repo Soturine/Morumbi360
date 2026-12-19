@@ -151,8 +151,33 @@ export const VenueFeature = z.discriminatedUnion('kind', [
     luminaires: z.number().int().nonnegative().optional(),
   }),
   z.object({ ...FeatureBase, kind: z.literal('bench'), centerXZ: XZ, lengthM: z.number().positive(), depthM: z.number().positive(), seats: z.number().int().positive().optional() }),
-  /** Marca do clube: só a posição/forma genérica. A arte nunca é incluída sem autorização registrada. */
-  z.object({ ...FeatureBase, kind: z.literal('emblem-placeholder'), centerXZ: XZ, widthM: z.number().positive(), depthM: z.number().positive(), rotationDeg: z.number(), artworkLicensed: z.literal(false) }),
+  /**
+   * Marca do clube no local real. `artwork`:
+   *  - 'none' → volume neutro;
+   *  - 'owner-authorized-fan-rendition' → desenho próprio (não copiado), autorizado pelo dono do projeto
+   *    para uso não comercial/privado; exige `artworkDecision` (ADR) e revisão de direitos antes de publicação.
+   * `rotationDeg`: ângulo de campo para onde aponta o topo do escudo.
+   */
+  z.object({
+    ...FeatureBase,
+    kind: z.literal('emblem'),
+    centerXZ: XZ,
+    widthM: z.number().positive(),
+    depthM: z.number().positive(),
+    rotationDeg: z.number(),
+    artwork: z.enum(['none', 'owner-authorized-fan-rendition']),
+    artworkDecision: z.string().optional(),
+  }),
+  /** Letreiro na fachada, centrado num ângulo de campo, sobre o parapeito da envoltória. */
+  z.object({
+    ...FeatureBase,
+    kind: z.literal('facade-lettering'),
+    angleDeg: z.number(),
+    lengthM: z.number().positive(),
+    lines: z.array(z.string().min(1)).min(1).max(3),
+    artwork: z.enum(['none', 'owner-authorized-fan-rendition']),
+    artworkDecision: z.string().optional(),
+  }),
   z.object({
     ...FeatureBase,
     kind: z.literal('hospitality-band'),
@@ -164,6 +189,8 @@ export const VenueFeature = z.discriminatedUnion('kind', [
     /** Deslocamento ao longo da normal a partir da curva de referência do nível. */
     offsetM: z.number(),
   }),
+  /** Pintura de piso como área (polígono), desenhada na ordem do array. */
+  z.object({ ...FeatureBase, kind: z.literal('ground-paint'), polygonXZ: z.array(XZ).min(3), color: z.string().regex(/^#[0-9a-f]{6}$/i) }),
   z.object({ ...FeatureBase, kind: z.literal('track-decoration'), pathXZ: z.array(XZ).min(2), widthM: z.number().positive(), colors: z.array(z.string().regex(/^#[0-9a-f]{6}$/i)).min(1) }),
 ]);
 export type VenueFeature = z.infer<typeof VenueFeature>;
@@ -300,6 +327,9 @@ export function validateVenuePack(input: unknown): { pack: VenuePack | null; iss
     checkEvidence(f.existenceEvidence, `features.${i}.existenceEvidence`);
     checkEvidence(f.geometryEvidence, `features.${i}.geometryEvidence`);
     if (f.kind === 'hospitality-band' && !layoutLevelIds.has(f.levelId)) issues.push({ level: 'error', path: `features.${i}.levelId`, message: `nível desconhecido: ${f.levelId}` });
+    if ((f.kind === 'emblem' || f.kind === 'facade-lettering') && f.artwork !== 'none' && !f.artworkDecision) {
+      issues.push({ level: 'error', path: `features.${i}.artworkDecision`, message: 'arte de marca exige decisão registrada (ADR)' });
+    }
     if (f.kind === 'hospitality-band' && f.topHeightM <= f.bottomHeightM) issues.push({ level: 'error', path: `features.${i}`, message: 'topHeightM deve ser maior que bottomHeightM' });
   });
   pack.officialLinks.forEach((l, i) => checkEvidence(l.evidence, `officialLinks.${i}`));

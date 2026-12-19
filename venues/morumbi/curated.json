@@ -884,6 +884,17 @@
    "contentDate": "2026-08",
    "license": "facts-only",
    "notes": "Indica que não houve reforma estrutural recente: fotos 2018–2023 seguem representativas."
+  },
+  {
+   "id": "terrain-tiles",
+   "title": "Terrain Tiles (formato Terrarium) — elevação",
+   "url": "https://registry.opendata.aws/terrain-tiles/",
+   "publisher": "Mapzen / AWS Open Data (base SRTM, NASA/USGS)",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "license": "approved",
+   "licenseNote": "SRTM é domínio público; atribuição conforme a documentação do conjunto.",
+   "notes": "Resolução de origem ~30 m; modelo de superfície."
   }
  ],
  "featureSpecs": {
@@ -1012,12 +1023,14 @@
   },
   "emblem": {
    "id": "escudo-placa",
-   "label": "Escudo do clube em relevo (arte não reproduzida)",
+   "label": "Escudo do clube em relevo",
    "xM": 38,
    "zM": -40,
    "widthM": 9,
-   "depthM": 5,
-   "rotationDeg": 90
+   "depthM": 6,
+   "rotationDeg": 90,
+   "artwork": "owner-authorized-fan-rendition",
+   "artworkDecision": "ADR-021"
   },
   "emblemEvidence": {
    "existence": {
@@ -1035,7 +1048,7 @@
     ],
     "method": "Lado leste, perto da curva sul, entre a linha lateral e a pista (leitura de foto aérea).",
     "uncertaintyM": 8,
-    "note": "Arte do escudo é marca registrada do clube; não incluída sem autorização (decisão do dono do projeto)."
+    "note": "Arte: desenho próprio simplificado (ADR-021), não oficial; revisar direitos antes de qualquer publicação."
    }
   },
   "hospitality": [
@@ -1090,14 +1103,30 @@
     1,
     -1
    ],
-   "colors": [
-    "#111111",
-    "#f2f2f2",
-    "#c8102e"
-   ],
-   "widthM": 2.2,
-   "amplitudeM": 5,
-   "wavelengthM": 45
+   "wavelengthM": 38,
+   "layers": [
+    {
+     "id": "vermelho",
+     "color": "#c8102e",
+     "depthM": 9.5,
+     "ampM": 2.2,
+     "phase": 0.6
+    },
+    {
+     "id": "branco",
+     "color": "#efefef",
+     "depthM": 8.6,
+     "ampM": 2.2,
+     "phase": 0.6
+    },
+    {
+     "id": "preto",
+     "color": "#151515",
+     "depthM": 6.2,
+     "ampM": 2.6,
+     "phase": 0.6
+    }
+   ]
   },
   "trackDecorationEvidence": {
    "existence": {
@@ -1143,6 +1172,37 @@
      "color": "#c8102e"
     }
    ]
+  },
+  "lettering": {
+   "id": "letreiro-fachada",
+   "label": "Letreiro da fachada",
+   "angleDeg": 55,
+   "lengthM": 72,
+   "lines": [
+    "SÃO PAULO FUTEBOL CLUBE",
+    "ESTÁDIO CÍCERO POMPEU DE TOLEDO"
+   ],
+   "artwork": "owner-authorized-fan-rendition",
+   "artworkDecision": "ADR-021"
+  },
+  "letteringEvidence": {
+   "existence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "commons-fachada-2023",
+     "commons-aerial-2022"
+    ],
+    "method": "Fotos mostram o letreiro em vermelho com o nome do estádio abaixo."
+   },
+   "geometry": {
+    "confidence": "ESTIMATED",
+    "sourceIds": [
+     "commons-aerial-2022"
+    ],
+    "method": "Trecho leste/nordeste da fachada lido na foto aérea; comprimento estimado.",
+    "uncertaintyM": 25,
+    "note": "Tipografia aproximada (fonte do sistema), não a original."
+   }
   }
  }
 }

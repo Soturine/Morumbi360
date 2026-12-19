@@ -24,12 +24,26 @@ describe('elementos complementares (features)', () => {
     expect(xs[0]).toBeLessThan(-80);
     expect(xs[1]).toBeGreaterThan(80);
   });
-  it('escudo: só volume neutro, nunca arte licenciada implícita', () => {
-    const e = pack.features.find((f) => f.kind === 'emblem-placeholder');
-    expect(e && e.kind === 'emblem-placeholder' && e.artworkLicensed).toBe(false);
+  it('escudo e letreiro: arte só com decisão registrada (ADR)', () => {
+    const e = pack.features.find((f) => f.kind === 'emblem');
+    expect(e && e.kind === 'emblem' && e.artworkDecision).toBe('ADR-021');
     const p = clone(loadRaw('morumbi')) as any;
-    p.features.find((f: any) => f.kind === 'emblem-placeholder').artworkLicensed = true;
-    expect(validateVenuePack(p).pack).toBeNull();
+    delete p.features.find((f: any) => f.kind === 'emblem').artworkDecision;
+    expect(errors(p).some((m) => m.includes('decisão registrada'))).toBe(true);
+    const q = clone(loadRaw('morumbi')) as any;
+    const em = q.features.find((f: any) => f.kind === 'emblem');
+    em.artwork = 'none';
+    delete em.artworkDecision;
+    expect(errors(q)).toEqual([]);
+    const r = clone(loadRaw('morumbi')) as any;
+    r.features.find((f: any) => f.kind === 'emblem').artwork = 'official-file';
+    expect(validateVenuePack(r).pack).toBeNull();
+  });
+  it('pintura atrás dos gols não invade a área de jogo', () => {
+    for (const f of pack.features) {
+      if (f.kind !== 'ground-paint') continue;
+      for (const [, z] of f.polygonXZ) expect(Math.abs(z)).toBeGreaterThan(pack.field.lengthM / 2 + 1);
+    }
   });
   it('bancos ficam entre a linha lateral e a pista, do mesmo lado', () => {
     const model = buildBowlModel(pack);

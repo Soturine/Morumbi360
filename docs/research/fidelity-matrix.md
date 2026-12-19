@@ -1,6 +1,6 @@
 # Matriz de fidelidade — Morumbi (venue pack 0.3.0)
 
-Data: 2026-12-19. Este documento diz o quanto cada parte do modelo corresponde ao estádio real e de onde veio. A fonte de verdade é o venue pack: [venues/morumbi/curated.json](../../venues/morumbi/curated.json), que gera o [venue.json](../../venues/morumbi/venue.json). Este documento resume o pack e não o substitui.
+Data: 2026-12-19 (pack 0.3.0 + relevo). Este documento diz o quanto cada parte do modelo corresponde ao estádio real e de onde veio. A fonte de verdade é o venue pack: [venues/morumbi/curated.json](../../venues/morumbi/curated.json), que gera o [venue.json](../../venues/morumbi/venue.json). Este documento resume o pack e não o substitui.
 
 ## Classes de confiança
 
@@ -39,10 +39,20 @@ Nenhum destes elementos participa do cálculo de visibilidade (`occludes=false`)
 | 2 treliças de refletores sobre mastros duplos | DOCUMENTED | ESTIMATED | Fotos Commons 2014/2018/2022; Wikipédia (80 m, trecho não verificado literalmente) | ±15 m. Altura e balanço estimados. Quantidade de luminárias por treliça: UNKNOWN |
 | 2 bancos de reservas (22 lugares) + 1 auxiliar (8) | DOCUMENTED | ESTIMATED | Ficha SPFC (cópia SPFCpédia), fotos, relato de torcedor | ±8 m. Lado oeste |
 | Área técnica (tracejado) | DOCUMENTED (regra) | ESTIMATED | Prática de regulamento: 1 m além do banco, até 1 m da linha lateral | Ilustrativa |
-| Placa do escudo em relevo junto à pista | DOCUMENTED (fotos) | ESTIMATED | Commons 2010 e foto aérea 2022 | ±8 m. Lado leste, perto da curva sul. **Arte não reproduzida** |
+| Placa do escudo em relevo junto à pista | DOCUMENTED (fotos) | ESTIMATED | Commons 2010 e foto aérea 2022 | ±8 m. Lado leste, perto da curva sul. Arte: desenho próprio simplificado (ADR-021), não oficial |
+| Letreiro da fachada ("SÃO PAULO FUTEBOL CLUBE / ESTÁDIO CÍCERO POMPEU DE TOLEDO") | DOCUMENTED (fotos) | ESTIMATED | Commons 2007/2023 e foto aérea 2022 | Trecho leste/nordeste (~55°, ±25°). Tipografia aproximada (ADR-021) |
 | Camarotes do intermediário e do térreo | DOCUMENTED | ESTIMATED | Ficha SPFC (camarotes por nível e cor) | ±4 m. Faixa contínua é simplificação; distribuição real UNKNOWN |
 | Faixas entre pista e gramado (preta, branca, vermelha) | DOCUMENTED (fotos) | ESTIMATED | Commons 2018/2022 | Larguras estimadas |
-| Faixas onduladas atrás dos gols | DOCUMENTED (fotos) | ESTIMATED | Foto aérea 2022 | Forma senoidal ilustrativa |
+| Pintura atrás dos gols (preto, branco e vermelho em camadas) | DOCUMENTED (fotos) | ESTIMATED | Foto aérea 2022 | Áreas onduladas que acompanham a pista e não invadem a área de jogo (teste). Forma aproximada |
+
+## Relevo
+
+| Elemento | Classe | Fonte | Observação |
+|---|---|---|---|
+| Relevo do entorno (±600 m) | ESTIMATED | Terrain Tiles / SRTM (~30 m) | Varia de −17,7 a +59,1 m em relação ao nível do estádio. O nível 0 é a mediana do terreno a 15–45 m da fachada (753,9 m). O modelo de superfície inclui árvores e prédios, com erro vertical de alguns metros |
+| Nível do gramado em relação às ruas | UNKNOWN | — | Assumido igual ao entorno imediato. O DEM sugere o centro ~5 m abaixo, mas esse valor é contaminado pela estrutura |
+
+Uma fonte melhor seria o MDT da Prefeitura (GeoSampa), derivado de LiDAR. A licença e o acesso ainda precisam ser verificados.
 
 ## Entorno
 

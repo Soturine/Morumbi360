@@ -18,10 +18,11 @@ Cada entrada registra o que foi executado, o resultado real e o que **não** foi
 - Orientação da foto aérea conferida pelo OSM. A Av. Jules Rimet fica a 118 m, a leste; as piscinas ficam a 155 m, ao sul. Portanto a foto foi tirada do leste.
 - Contrato 1.1.0: `features` com duas evidências (existência e geometria) e `occludes=false` explícito. Contexto OSM separado (`context.json`, 142 ruas, 134 áreas, 42 rótulos).
 - Fachada reescrita: o anel de pilares verticais saiu, porque não existe no estádio real.
-- vitest: 86/86, estável em 3 execuções seguidas após limitar a 4 workers.
-  - Observado: com o paralelismo padrão, todos os arquivos falharam na inicialização ("Cannot read properties of undefined (reading 'config')"), com ~2 GiB de RAM livre.
-  - Cada arquivo isolado e `--maxWorkers` ≤ 6 passaram.
-  - É uma causa ambiental, não um defeito de lógica; o limite ficou em `vitest.config.ts`.
+- vitest: 86/86.
+  - **Falha intermitente observada:** às vezes todos os arquivos falham na coleta com "Cannot read properties of undefined (reading 'config')". É o runner do vitest ausente, não uma falha de asserção.
+  - A falha apareceu em sequências logo após edições e `tsc`. Execuções isoladas, com menos workers ou em seguida passaram.
+  - A causa não foi confirmada. O limite de 4 workers em `vitest.config.ts` não eliminou o problema.
+  - Mitigação: repetir; se persistir, usar `--no-file-parallelism`. Registrado como ambiental até prova em contrário.
 - E2E: 20 passaram, 2 pulados, 0 falhas (executado antes da otimização da BVH).
 - Revisão visual em capturas desktop (`e2e/features.spec.ts`). Defeitos encontrados e corrigidos:
   - cobertura dos bancos com orientação errada;
@@ -46,3 +47,13 @@ Cada entrada registra o que foi executado, o resultado real e o que **não** foi
 - Sem medição em GPU real ou celular físico. O headless usa renderização por software.
 - Elementos complementares não entram na oclusão. O efeito esperado é pequeno, mas não foi medido.
 - Terreno ainda plano: o relevo é a próxima tarefa.
+
+## 2026-12-19 — ciclo 4 (relevo, escudo, letreiro, pinturas)
+- Relevo: Terrain Tiles z14 (SRTM) → grade de 8 m em ±600 m.
+  - Referência 753,9 m; faixa de −17,7 a +59,1 m.
+  - Estádio aplainado até 10 m da fachada, com transição de 50 m.
+  - Ruas e áreas pintadas numa textura sobre o relevo; prédios apoiados no ponto mais baixo do lote.
+- Escudo e letreiro: desenho próprio, autorizado pelo dono (ADR-021), com o contrato exigindo `artworkDecision`.
+- Pintura atrás dos gols: áreas em camadas, como na foto aérea. Teste confirma que não invadem a área de jogo.
+- vitest: 87/87 em 5 execuções seguidas (após a falha intermitente descrita acima).
+- Capturas revisadas: relevo, escudo, letreiro e fundo sul.

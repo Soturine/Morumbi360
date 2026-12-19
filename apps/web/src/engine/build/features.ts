@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { BowlModel, VenueContext, VenueFeature, VenuePack, Vec2 } from '@m360/stadium-core';
-import { evalCurve, outwardNormal, tAtPolarAngle } from '@m360/stadium-core';
+import { evalCurve, outwardNormal, tAtPolarAngle, terrainHeight } from '@m360/stadium-core';
 
 /**
  * Elementos complementares do estádio (telões, refletores, bancos, camarotes, faixas) e entorno (OSM).
@@ -80,6 +80,87 @@ export interface FeatureGroup {
   setNight(night: boolean): void;
 }
 
+/** Contorno do escudo (forma de "casa invertida": topo reto, laterais curtas e ponta inferior). */
+function emblemShape(w: number, d: number): THREE.Shape {
+  const s = new THREE.Shape();
+  s.moveTo(-w / 2, d / 2);
+  s.lineTo(w / 2, d / 2);
+  s.lineTo(w / 2, d / 2 - 0.22 * d);
+  s.lineTo(0, -d / 2);
+  s.lineTo(-w / 2, d / 2 - 0.22 * d);
+  s.closePath();
+  return s;
+}
+
+/**
+ * Desenho próprio e simplificado do escudo (ADR-021): faixa preta com "SPFC" e triângulos vermelho/preto.
+ * Feito em canvas a partir de formas geométricas; não é cópia de arquivo oficial.
+ */
+function emblemTexture(): THREE.CanvasTexture {
+  const W = 512, Hh = 360;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = Hh;
+  const x = c.getContext('2d');
+  if (x) {
+    // coordenadas: (0,0) no topo; a forma ocupa a tela inteira
+    const shoulder = Hh * 0.22;
+    const clip = () => { x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, shoulder); x.lineTo(W / 2, Hh); x.lineTo(0, shoulder); x.closePath(); };
+    x.fillStyle = '#ffffff';
+    clip(); x.fill();
+    x.save(); clip(); x.clip();
+    const m = W * 0.05;
+    const band = Hh * 0.2;
+    x.fillStyle = '#111111';
+    x.fillRect(m, m * 0.8, W - 2 * m, band);
+    x.fillStyle = '#ffffff';
+    x.font = `900 ${Math.round(band * 0.82)}px Arial Black, Arial, sans-serif`;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText('SPFC', W / 2, m * 0.8 + band / 2 + 2, W - 4 * m);
+    const top = m * 0.8 + band + m * 0.6;
+    const gap = W * 0.035;
+    // triângulos (vermelho à esquerda, preto à direita) apontando para a ponta inferior
+    x.fillStyle = '#c8102e';
+    x.beginPath(); x.moveTo(m * 1.2, top); x.lineTo(W / 2 - gap, top); x.lineTo(W / 2 - gap, Hh - m * 2.6); x.closePath(); x.fill();
+    x.fillStyle = '#111111';
+    x.beginPath(); x.moveTo(W - m * 1.2, top); x.lineTo(W / 2 + gap, top); x.lineTo(W / 2 + gap, Hh - m * 2.6); x.closePath(); x.fill();
+    x.restore();
+    x.strokeStyle = '#111111';
+    x.lineWidth = 6;
+    clip(); x.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+/** Letreiro: linha principal em vermelho, secundária em cinza escuro, fundo transparente. */
+function letteringTexture(lines: readonly string[], aspect: number): THREE.CanvasTexture {
+  const Hh = 128, W = Math.min(4096, Math.round(Hh * aspect));
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = Hh;
+  const x = c.getContext('2d');
+  if (x) {
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillStyle = '#c8102e';
+    x.font = `700 ${Math.round(Hh * 0.5)}px Georgia, 'Times New Roman', serif`;
+    x.fillText(lines[0] ?? '', W / 2, Hh * 0.33, W * 0.92);
+    if (lines[1]) {
+      x.fillStyle = '#3a3a3a';
+      x.font = `700 ${Math.round(Hh * 0.26)}px Arial, sans-serif`;
+      x.fillText(lines[1], W / 2, Hh * 0.8, W * 0.7);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
 export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
   const g = new THREE.Group();
   g.name = 'features';
@@ -99,6 +180,7 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
   const lamps = new BeamBatch(1.2, 0.7);
   const frames = new BeamBatch(0.3, 0.3);
   const benchSeats = new BeamBatch(0.5, 0.5);
+  let paintLayer = 0;
 
   for (const f of pack.features) {
     switch (f.kind) {
@@ -210,24 +292,79 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
         }
         break;
       }
-      case 'emblem-placeholder': {
-        // volume neutro em forma de escudo genérico; a arte do clube NÃO é reproduzida (artworkLicensed=false)
+      case 'emblem': {
         const w = f.widthM, d = f.depthM;
-        const s = new THREE.Shape();
-        s.moveTo(-w / 2, d / 2);
-        s.lineTo(w / 2, d / 2);
-        s.lineTo(w / 2, 0);
-        s.quadraticCurveTo(w / 2, -d / 2, 0, -d / 2);
-        s.quadraticCurveTo(-w / 2, -d / 2, -w / 2, 0);
-        s.closePath();
-        const geo = new THREE.ExtrudeGeometry(s, { depth: 0.35, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.05, bevelSegments: 1 });
-        const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.7 }));
-        m.rotation.x = -Math.PI / 2;
-        m.rotation.z = (f.rotationDeg * Math.PI) / 180;
-        m.position.set(f.centerXZ[0], 0.02, f.centerXZ[1]);
-        m.castShadow = true;
+        const shield = emblemShape(w, d);
+        const grp = new THREE.Group();
+        grp.name = f.id;
+        const body = new THREE.Mesh(
+          new THREE.ExtrudeGeometry(shield, { depth: 0.35, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.05, bevelSegments: 1 }),
+          new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.7 }),
+        );
+        body.castShadow = true;
+        grp.add(body);
+        if (f.artwork !== 'none') {
+          // face superior com desenho próprio (ADR-021): UV normalizado pela caixa do escudo
+          const top = new THREE.ShapeGeometry(shield);
+          const uvA = top.getAttribute('uv') as THREE.BufferAttribute;
+          const posA = top.getAttribute('position') as THREE.BufferAttribute;
+          for (let i = 0; i < posA.count; i++) uvA.setXY(i, (posA.getX(i) + w / 2) / w, (posA.getY(i) + d / 2) / d);
+          const face = new THREE.Mesh(top, new THREE.MeshStandardMaterial({ map: emblemTexture(), roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }));
+          face.position.z = 0.41;
+          grp.add(face);
+        }
+        // forma no plano XY → piso: topo do escudo (+Y da forma) aponta para o ângulo de campo `rotationDeg`
+        grp.rotation.order = 'YXZ';
+        grp.rotation.x = -Math.PI / 2;
+        grp.rotation.y = (f.rotationDeg * Math.PI) / 180 + Math.PI;
+        grp.position.set(f.centerXZ[0], 0.02, f.centerXZ[1]);
+        g.add(grp);
+        break;
+      }
+      case 'facade-lettering': {
+        if (f.artwork === 'none') break;
+        const outer = model.outer;
+        const H = pack.bowl.facadeHeightM.value;
+        const t0 = tAtPolarAngle(outer, (f.angleDeg * Math.PI) / 180);
+        // amostra o arco ao redor do centro por comprimento aproximado
+        const n = 48;
+        const pts: { x: number; z: number; nx: number; nz: number }[] = [];
+        let span = 0;
+        const step = 0.0005;
+        // encontra Δt que cobre lengthM/2 para cada lado
+        let ta = t0, tb = t0;
+        while (span < f.lengthM / 2) {
+          const p0 = evalCurve(outer, ta), p1 = evalCurve(outer, ta - step);
+          span += Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+          ta -= step;
+        }
+        span = 0;
+        while (span < f.lengthM / 2) {
+          const p0 = evalCurve(outer, tb), p1 = evalCurve(outer, tb + step);
+          span += Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+          tb += step;
+        }
+        for (let i = 0; i <= n; i++) {
+          // t decresce no sentido horário visto de cima; o texto corre da esquerda para a direita de quem olha de fora
+          const t = tb - ((tb - ta) * i) / n;
+          const p = evalCurve(outer, ((t % 1) + 1) % 1);
+          const nn = outwardNormal(outer, ((t % 1) + 1) % 1);
+          pts.push({ x: p[0] + nn[0] * 0.06, z: p[1] + nn[1] * 0.06, nx: nn[0], nz: nn[1] });
+        }
+        const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+        const y0 = H - 2.55, y1 = H + 0.35;
+        pts.forEach((q, i) => {
+          pos.push(q.x, y0, q.z, q.x, y1, q.z);
+          uv.push(i / n, 0, i / n, 1);
+          if (i > 0) idx.push((i - 1) * 2, i * 2, (i - 1) * 2 + 1, i * 2, i * 2 + 1, (i - 1) * 2 + 1);
+        });
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        geo.setIndex(idx);
+        geo.computeVertexNormals();
+        const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: letteringTexture(f.lines, f.lengthM / 2.3), transparent: true, roughness: 0.8, side: THREE.DoubleSide }));
         m.name = f.id;
-        m.userData = { note: 'Arte do escudo não reproduzida (marca registrada; sem autorização registrada).' };
         g.add(m);
         break;
       }
@@ -264,10 +401,15 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
         g.add(glass);
         break;
       }
+      case 'ground-paint': {
+        const m = flatArea(f.polygonXZ, 0.035 + paintLayer++ * 0.002, new THREE.MeshStandardMaterial({ color: new THREE.Color(f.color), roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -3 - paintLayer }));
+        m.name = f.id;
+        g.add(m);
+        break;
+      }
       case 'track-decoration': {
         const color = new THREE.Color(f.colors[0] ?? '#ffffff');
-        const isWave = f.id.startsWith('ondas-');
-        const m = ribbon(f.pathXZ, f.widthM, isWave ? 0.04 : 0.03, new THREE.MeshStandardMaterial({ color, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: isWave ? -3 : -2 }));
+        const m = ribbon(f.pathXZ, f.widthM, 0.03, new THREE.MeshStandardMaterial({ color, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2 }));
         m.name = f.id;
         g.add(m);
         break;
@@ -286,37 +428,103 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
   };
 }
 
-/** Entorno OSM: ruas, clube, piscinas, estacionamentos, praças e prédios (volumes simples). */
+/**
+ * Entorno OSM. Com relevo: malha de terreno com ruas/áreas pintadas numa textura (acompanham o relevo
+ * sem z-fighting), prédios apoiados no ponto mais baixo do lote. Sem relevo: tudo no plano.
+ */
 export function buildContext(ctx: VenueContext): THREE.Group {
   const g = new THREE.Group();
   g.name = 'context';
-  const colors: Record<string, number> = {
-    residential: 0x4a5246, park: 0x4f7a43, wood: 0x355f33, club: 0x5d7f52, parking: 0x6d6d6a, pitch: 0x3f8a46, pool: 0x3aa6d8, building: 0xb9b2a6,
+  const fill: Record<string, string> = {
+    residential: '#4d5649', park: '#55803f', wood: '#355f33', club: '#5f8552', parking: '#77766f', pitch: '#3f8a46', pool: '#3aa6d8',
   };
-  const heights: Record<string, number> = { residential: 0.01, wood: 0.04, park: 0.05, club: 0.06, parking: 0.08, pitch: 0.1, pool: 0.12 };
+  const roadColor: Record<string, string> = { major: '#3a3c40', minor: '#494a4e', service: '#58595d', path: '#9a9488' };
+  const ter = ctx.terrain;
+  const H = (x: number, z: number) => (ter ? terrainHeight(ter, x, z) : 0);
+  if (ter) {
+    const W = (ter.nx - 1) * ter.stepM;
+    const D = (ter.nz - 1) * ter.stepM;
+    const [x0, z0] = ter.originXZ;
+    // textura: 1 px ≈ 0,6 m
+    const size = 2048;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const c = canvas.getContext('2d');
+    if (c) {
+      const px = (x: number) => ((x - x0) / W) * size;
+      const pz = (z: number) => ((z - z0) / D) * size;
+      c.fillStyle = '#56624f';
+      c.fillRect(0, 0, size, size);
+      for (const a of ctx.areas) {
+        if (a.kind === 'building') continue;
+        c.fillStyle = fill[a.kind] ?? '#555555';
+        c.beginPath();
+        a.polygonXZ.forEach(([x, z], i) => (i ? c.lineTo(px(x), pz(z)) : c.moveTo(px(x), pz(z))));
+        c.closePath();
+        c.fill();
+      }
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      for (const kind of ['path', 'service', 'minor', 'major'] as const) {
+        for (const r of ctx.roads) {
+          if (r.kind !== kind) continue;
+          c.strokeStyle = roadColor[kind]!;
+          c.lineWidth = (r.widthM / W) * size;
+          c.beginPath();
+          r.pathXZ.forEach(([x, z], i) => (i ? c.lineTo(px(x), pz(z)) : c.moveTo(px(x), pz(z))));
+          c.stroke();
+        }
+      }
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.flipY = false;
+    tex.anisotropy = 4;
+    const pos = new Float32Array(ter.nx * ter.nz * 3);
+    const uv = new Float32Array(ter.nx * ter.nz * 2);
+    for (let iz = 0; iz < ter.nz; iz++) for (let ix = 0; ix < ter.nx; ix++) {
+      const k = iz * ter.nx + ix;
+      // levemente abaixo de y=0 para não disputar profundidade com gramado/pista/piso do estádio
+      pos.set([x0 + ix * ter.stepM, ter.heightsDm[k]! / 10 - 0.08, z0 + iz * ter.stepM], k * 3);
+      uv.set([ix / (ter.nx - 1), iz / (ter.nz - 1)], k * 2);
+    }
+    const idx: number[] = [];
+    for (let iz = 0; iz < ter.nz - 1; iz++) for (let ix = 0; ix < ter.nx - 1; ix++) {
+      const a = iz * ter.nx + ix, b = a + 1, cc = a + ter.nx, d = cc + 1;
+      idx.push(a, cc, b, b, cc, d);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
+    mesh.receiveShadow = true;
+    mesh.name = 'terrain';
+    g.add(mesh);
+  } else {
+    const heights: Record<string, number> = { residential: 0.01, wood: 0.04, park: 0.05, club: 0.06, parking: 0.08, pitch: 0.1, pool: 0.12 };
+    for (const a of ctx.areas) {
+      if (a.kind === 'building') continue;
+      g.add(flatArea(a.polygonXZ, heights[a.kind] ?? 0.02, new THREE.MeshStandardMaterial({ color: fill[a.kind] ?? '#555555', roughness: 1 })));
+    }
+    for (const r of ctx.roads) g.add(ribbon(r.pathXZ, r.widthM, r.kind === 'path' ? 0.16 : 0.14, new THREE.MeshStandardMaterial({ color: roadColor[r.kind]!, roughness: 0.95 })));
+  }
   const buildingMat = new THREE.MeshStandardMaterial({ color: 0xb9b2a6, roughness: 0.9 });
   for (const a of ctx.areas) {
-    if (a.kind === 'building') {
-      const geo = new THREE.ExtrudeGeometry(shapeFromXZ(a.polygonXZ), { depth: a.heightM ?? 6, bevelEnabled: false });
-      const m = new THREE.Mesh(geo, buildingMat);
-      m.rotation.x = -Math.PI / 2;
-      m.castShadow = true;
-      m.receiveShadow = true;
-      g.add(m);
-    } else {
-      const mat = new THREE.MeshStandardMaterial({ color: colors[a.kind] ?? 0x555555, roughness: a.kind === 'pool' ? 0.15 : 1, metalness: a.kind === 'pool' ? 0.2 : 0 });
-      g.add(flatArea(a.polygonXZ, heights[a.kind] ?? 0.02, mat));
-    }
+    if (a.kind !== 'building') continue;
+    const hs = a.polygonXZ.map(([x, z]) => H(x, z));
+    const base = Math.min(...hs), top = Math.max(...hs);
+    const geo = new THREE.ExtrudeGeometry(shapeFromXZ(a.polygonXZ), { depth: (a.heightM ?? 6) + (top - base), bevelEnabled: false });
+    const m = new THREE.Mesh(geo, buildingMat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = base - 0.1;
+    m.castShadow = true;
+    m.receiveShadow = true;
+    g.add(m);
   }
-  const roadMat: Record<string, THREE.Material> = {
-    major: new THREE.MeshStandardMaterial({ color: 0x3b3d40, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1 }),
-    minor: new THREE.MeshStandardMaterial({ color: 0x48494c, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1 }),
-    service: new THREE.MeshStandardMaterial({ color: 0x55565a, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1 }),
-    path: new THREE.MeshStandardMaterial({ color: 0x8c877e, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1 }),
-  };
-  for (const r of ctx.roads) g.add(ribbon(r.pathXZ, r.widthM, r.kind === 'path' ? 0.16 : 0.14, roadMat[r.kind]!));
-  // rótulos (sprites em canvas) só para ruas/áreas nomeadas
-  for (const l of ctx.labels) g.add(textSprite(l.text, l.atXZ, l.kind === 'road' ? 10 : 18));
+  for (const l of ctx.labels) g.add(textSprite(l.text, l.atXZ, H(l.atXZ[0], l.atXZ[1]) + (l.kind === 'road' ? 10 : 18)));
   return g;
 }
 

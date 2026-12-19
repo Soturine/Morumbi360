@@ -121,10 +121,13 @@ export class StadiumRenderer {
       this.contextGroup.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.Sprite) { o.geometry.dispose(); const m = o.material as THREE.Material & { map?: THREE.Texture }; m.map?.dispose(); m.dispose(); } });
       this.contextGroup = null;
     }
+    const plain = this.scene.getObjectByName('ground-outside');
     if (ctx) {
       this.contextGroup = buildContext(ctx);
       this.scene.add(this.contextGroup);
-    }
+      // com relevo, a planície de fundo desce abaixo do ponto mais baixo da grade (vira só o horizonte)
+      if (plain && ctx.terrain) plain.position.y = Math.min(...ctx.terrain.heightsDm) / 10 - 1.5;
+    } else if (plain) plain.position.y = -0.1;
     this.invalidate();
   }
 

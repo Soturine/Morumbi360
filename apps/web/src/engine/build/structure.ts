@@ -116,6 +116,7 @@ export function buildGround(model: BowlModel): THREE.Group {
   outside.rotation.x = -Math.PI / 2;
   outside.position.y = -0.1;
   outside.receiveShadow = true;
+  outside.name = 'ground-outside';
   g.add(outside);
   return g;
 }
