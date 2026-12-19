@@ -120,4 +120,5 @@ Cada entrada registra o que foi executado, o resultado real e o que **não** foi
 - Elementos medidos: escudo, bancos, rampas dos túneis (`tunnel-ramp`), fosso, pintura. Entorno: 1.467 prédios e 2.380 árvores.
 - Verificação: `npm test` 140/140; typecheck limpo; autotestes Python (mdt_to_grid, mds_extract, infield_paint) OK; E2E completo (desktop + celular) 27 aprovados e 5 pulados (testes só de desktop e a captura de mídia, que exige `MEDIA_DIR`); capturas conferidas contra a planta LiDAR e as fotos de 2010/2014/2022.
 - Não feito: placas de publicidade e faixa de LED (sem fonte com dimensão e data), portões sem posição, função de cada rampa de túnel.
+- Depois: filtro de manchas soltas na pintura, correção do corte da planta 2D em tela cheia, imagens e GIF do README (`docs/media`).
 

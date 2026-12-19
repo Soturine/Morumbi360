@@ -93,7 +93,7 @@ npm run bench                                     # benchmarks do motor (exige �
 
 ## Limites conhecidos
 
-- A fidelidade é parcial. Contornos, pista e capacidades têm fonte, mas o perfil dos degraus, as divisas dos setores e a posição de vários elementos são estimativas rotuladas. Veja a [matriz de fidelidade](docs/research/fidelity-matrix.md).
+- A fidelidade é parcial. Contornos, pista, capacidades, relevo e os perfis dos níveis térreo e superior têm fonte ou medição LiDAR. O perfil do nível intermediário, as divisas dos setores e a posição de vários elementos continuam estimativas rotuladas. Placas de publicidade, a faixa de LED e a posição dos portões não estão modeladas. Veja a [matriz de fidelidade](docs/research/fidelity-matrix.md).
 - Não há preço nem disponibilidade oficial de ingressos. O app só leva ao canal oficial.
 - O desempenho ainda não foi medido em GPUs e celulares reais.
 
@@ -118,3 +118,29 @@ npm run bench                                     # benchmarks do motor (exige �
 ## Aviso
 
 Projeto independente e não oficial, sem afiliação com o São Paulo FC ou com operadores de ingresso. O escudo e o letreiro são uma representação própria e simplificada, autorizada pelo dono do projeto só para uso privado e não comercial ([ADR-021](docs/decisions/adr-log.md)). Antes de qualquer publicação é preciso revisar marca, licença de código e direitos de dados (OSM: ODbL; GeoSampa: CC BY-SA, "© Produzido por SMUL-PMSP-PRODAM - CC-BY-SA", que exige compartilhar os derivados pela mesma licença). Este README não concede licença de redistribuição.
+
+## Imagens
+
+Capturas do app rodando no navegador (desktop, 1440×900). O escudo e o letreiro aparecem sob a autorização de uso privado da [ADR-021](docs/decisions/adr-log.md). Mapa e ruas: © OpenStreetMap contributors (ODbL). Relevo, prédios e árvores: © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (GeoSampa).
+
+![Órbita em volta do estádio](docs/media/orbita.gif)
+
+**Visão geral** com o entorno medido no LiDAR e a lista de setores:
+
+![Visão geral](docs/media/01-visao-geral.png)
+
+**Visão do lugar**, na altura dos olhos, com as métricas da posição:
+
+![Visão do lugar](docs/media/02-visao-do-lugar.png)
+
+**Mapa de sombra** para a data e a hora do jogo:
+
+![Mapa de sombra](docs/media/03-mapa-de-sombra.png)
+
+**Recomendação** explicável, com os pesos de cada critério:
+
+![Recomendação](docs/media/04-recomendacao.png)
+
+**Planta 2D**, que também funciona sem WebGL:
+
+![Planta 2D](docs/media/05-planta-2d.png)

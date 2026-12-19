@@ -25,7 +25,7 @@ test('mídia do README', async ({ page }) => {
   const dir = process.env.MEDIA_DIR;
   test.skip(!dir, 'defina MEDIA_DIR para gerar as imagens');
   test.skip((page.viewportSize()?.width ?? 1000) < 880, 'só desktop');
-  test.setTimeout(600000);
+  test.setTimeout(1_800_000); // com o entorno completo cada quadro leva ~15 s no Chromium sem GPU
   await page.goto('./');
   await page.waitForFunction(() => !!(window as unknown as { __m360?: unknown }).__m360);
   await page.waitForTimeout(4000);
@@ -68,7 +68,7 @@ test('mídia do README', async ({ page }) => {
   await page.waitForTimeout(1500);
 
   // 6. quadros da órbita para o GIF (só o canvas)
-  const N = 48;
+  const N = 36;
   for (let i = 0; i < N; i++) {
     await orbitTo(page, Math.PI / 2 - 0.25 + (2 * Math.PI * i) / N, 0.95, 360, true);
     await page.waitForTimeout(350);

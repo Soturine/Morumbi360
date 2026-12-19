@@ -9,7 +9,7 @@ Atualizado em 2026-12-19 (ciclo 8, LiDAR do GeoSampa). Branch de trabalho: `feat
 - Leia primeiro, nesta ordem: [AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md).
 
 ## Próximos passos (em ordem)
-1. Imagens do README (capturas e GIF): `apps/web/e2e/media.spec.ts` com `MEDIA_DIR`.
+1. Portões: só o OSM posiciona 4/5/6/12/17; o Lance (2024) dá apenas a rua de cada portão. O MDS pode mostrar as aberturas da fachada.
 2. Benchmarks de navegador em GPU real: precisam da máquina do dono (B01–B04, B06–B09).
 3. Fidelidade:
    - Já medidos no LiDAR: perfis, escudo, bancos, túneis, fosso, pintura, prédios e árvores. A faixa preta lateral foi resolvida (são ondas sobre grama).

@@ -15,6 +15,8 @@ Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi
 - O escudo estava 40 m deslocado e em cima da pista.
 - A malha de oclusão deixava passar luz entre os anéis; agora tem a parede do fundo de cada nível. A torcida em pé tem ombros e peito, não só cabeça.
 - Licença dos dados GeoSampa registrada: CC BY-SA, com atribuição a SMUL-PMSP-PRODAM (ADR-028).
+- Manchas pretas e cinzas soltas na grama (sombra, câmera, gente) não viram mais pintura: mancha pequena só fica se encostar numa onda vermelha ou branca (120 → 87 manchas).
+- A planta 2D em tela cheia era cortada embaixo: a grade agora limita a altura do SVG.
 
 ### Corrigido (fidelidade, ciclo 7)
 - A cena 3D era a imagem espelhada do estádio real: o sul aparecia à direita para quem olhava do leste. As métricas e a planta 2D já estavam certas (ADR-026).
