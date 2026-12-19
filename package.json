@@ -1,0 +1,32 @@
+{
+  "name": "morumbi360",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Plataforma independente de explora\u00c3\u00a7\u00c3\u00a3o e an\u00c3\u00a1lise espacial do Est\u00c3\u00a1dio do Morumbi (n\u00c3\u00a3o oficial).",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @m360/web",
+    "build": "npm run typecheck && npm run build -w @m360/web",
+    "typecheck": "tsc -p packages/stadium-core && tsc -p apps/web",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "npm run test:e2e -w @m360/web",
+    "venue:build": "node tools/venue-build/build-morumbi.ts",
+    "venue:validate": "node tools/venue-build/validate.ts",
+    "bench": "node tools/benchmarks/run-core.ts",
+    "check": "npm run typecheck && npm run test && npm run venue:validate"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/suncalc": "1.9.2",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
