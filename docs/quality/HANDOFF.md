@@ -4,7 +4,7 @@ Atualizado em 2026-12-19 (ciclo 5). Branch de trabalho: `feat/integral-run`, env
 
 ## Estado atual
 - O core, os venue packs (Morumbi 0.3.0 e sintético), o app web, os elementos do estádio e o entorno OSM estão implementados e testados.
-- Unitários: 92. E2E funcionais: 20 + 2 pulados. Benchmarks do core gravados.
+- Unitários: 92. E2E funcionais: 20 + 2 pulados, mais a auditoria axe (2). Benchmarks do core gravados.
 - Leia primeiro, nesta ordem: [AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md).
 
 ## Próximos passos (em ordem)
@@ -12,7 +12,7 @@ Atualizado em 2026-12-19 (ciclo 5). Branch de trabalho: `feat/integral-run`, env
 2. Benchmarks de navegador em GPU real: precisam da máquina do dono (B01–B04, B06–B09).
 3. Elementos ainda ausentes: cabines de imprensa e tribuna (posição UNKNOWN), placas de publicidade, portões sem posição. Só com fonte.
 4. Editor/CLI de venue pack (M12) e segundo estádio real (M13).
-5. Auditorias: `npm audit`, acessibilidade (axe) e segurança (CSP, entradas).
+5. Auditorias: `npm audit` e axe estão feitos (0 achados depois da correção; ver ledger, ciclo 5b). Faltam revisão de segurança das entradas (links compartilháveis, preços) e teste com leitor de tela real.
 6. Investigar a falha intermitente do vitest (ver BUILD_LEDGER).
 
 ## Como ingerir o MDT do GeoSampa (manual)

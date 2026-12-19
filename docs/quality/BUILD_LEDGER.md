@@ -76,3 +76,11 @@ Cada entrada registra o que foi executado, o resultado real e o que **não** foi
   - Com um MDT falso (SRTM + 2,5 m em parte da área), o deslocamento detectado foi de 2,50 m, a evidência virou DOCUMENTED e o relevo relativo ficou igual. O arquivo falso foi removido.
 - Corrigidos 2 erros de tipo antigos em `build-context.ts` (`toXZ` devolvia `Vec2` readonly).
 - Testes: 92/92 unitários.
+
+## 2026-12-19 — ciclo 5b (auditorias)
+- `npm audit` (com e sem dependências de desenvolvimento): 0 vulnerabilidades.
+- Acessibilidade: novo `apps/web/e2e/a11y.spec.ts`, com axe-core 4.14.1 (MPL-2.0, só em teste), regras WCAG 2.0/2.1 A+AA, em todas as 7 abas, desktop e celular.
+  - Primeira execução: `nested-interactive` (serious) no desktop. A planta 2D era `<svg role="img">` com setores `role="button"` dentro, e "img" é atômico para tecnologia assistiva.
+  - Corrigido para `role="group"`, com o mesmo `aria-label`.
+  - Reexecução: 0 violações. E2E: 22 aprovados e 2 pulados.
+- Limite: a auditoria automática cobre só parte dos critérios WCAG. Leitor de tela real e navegação só por teclado em todo o fluxo continuam NOT_RUN.

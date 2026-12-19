@@ -60,7 +60,7 @@ export function PlanView({ compact = false, onActivateSector }: { compact?: bool
           </button>
         ))}
       </div>
-      <svg viewBox={vb} role="img" aria-label={`Planta do ${pack.name}. Norte do layout para cima.`} preserveAspectRatio="xMidYMid meet">
+      <svg viewBox={vb} role="group" aria-label={`Planta do ${pack.name}. Norte do layout para cima.`} preserveAspectRatio="xMidYMid meet">
         <path d={path(geom.outer)} fill="#24272e" stroke="#4b505b" strokeWidth={1} />
         <path d={path(geom.inner)} fill="#1b1d22" stroke="#3a3f49" strokeWidth={0.6} />
         {levels.filter((l) => l.id !== activeLevel).map((l) => (
