@@ -20,8 +20,19 @@ export const ContextArea = z.object({
   name: z.string().optional(),
   kind: z.enum(['club', 'pool', 'pitch', 'parking', 'park', 'wood', 'building', 'residential']),
   polygonXZ: z.array(XZ).min(3),
-  /** Altura (m) só para edificações; estimada quando o OSM não informa. */
+  /** Altura (m) só para edificações; medida no LiDAR (source 'lidar') ou estimada quando o OSM não informa. */
   heightM: z.number().positive().optional(),
+  /** Origem da geometria (padrão: OSM). */
+  source: z.enum(['osm', 'lidar']).optional(),
+  /** Cor média do telhado (LiDAR colorido), só para edificações. */
+  roofColor: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
+});
+/** Árvore isolada (copa) medida no LiDAR: posição do topo, altura acima do solo e raio da copa. */
+export const ContextTree = z.object({
+  atXZ: XZ,
+  heightM: z.number().positive(),
+  crownRadiusM: z.number().positive(),
+  color: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
 });
 export const ContextLabel = z.object({ text: z.string().min(1), atXZ: XZ, kind: z.enum(['road', 'area']) });
 
@@ -62,7 +73,13 @@ export const VenueContext = z.object({
   areas: z.array(ContextArea),
   labels: z.array(ContextLabel),
   terrain: ContextTerrain.optional(),
+  trees: z.array(ContextTree).optional(),
+  /** Evidência das edificações e árvores quando vêm do LiDAR (o `evidence` geral cobre ruas e áreas OSM). */
+  surfaceEvidence: Evidence.optional(),
+  /** Atribuição das edificações e árvores do LiDAR. */
+  surfaceAttribution: z.string().optional(),
 });
 export type VenueContext = z.infer<typeof VenueContext>;
+export type ContextTree = z.infer<typeof ContextTree>;
 export type ContextRoad = z.infer<typeof ContextRoad>;
 export type ContextArea = z.infer<typeof ContextArea>;

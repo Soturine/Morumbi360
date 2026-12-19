@@ -24,6 +24,12 @@ test('capturas: elementos e entorno', async ({ page }) => {
   await shot('fachada-oeste', -Math.PI / 2, 1.42, 190);
   await shot('letreiro', 0.96, 1.4, 215);
   await shot('bancos-oeste', Math.PI / 2 + 0.2, 1.1, 60, [-37.5, 0, 0]);
-  await shot('escudo', -Math.PI / 2, 0.85, 26, [38, 0, -40]);
+  await shot('escudo', -Math.PI / 2, 0.85, 26, [54, 0, 0]);
+  await shot('tuneis-norte', Math.PI, 0.95, 42, [-5, 0, 66]);
   await shot('fundo-sul', Math.PI, 0.9, 120, [0, 0, -50]);
+  // comparação com a foto aérea de 2022 (tirada do leste) e elementos do ciclo 7
+  await shot('como-foto-2022', Math.PI / 2 - 0.25, 0.95, 330);
+  await shot('tribuna-oeste', Math.PI / 2, 1.2, 90, [-70, 12, 0]);
+  await shot('imprensa-leste', -Math.PI / 2, 1.2, 90, [70, 12, 0]);
+  await shot('raias-oeste', Math.PI / 2 + 0.3, 0.7, 70, [-48, 0, 0]);
 });

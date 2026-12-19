@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VenueContext, buildBowlModel, distanceToCurve, validateVenuePack } from '../src/index.ts';
+import { VenueContext, buildBowlModel, distanceToCurve, evalCurve, tAtPolarAngle, validateVenuePack } from '../src/index.ts';
 import { clone, loadPack, loadRaw } from './helpers.ts';
 
 const errors = (x: unknown) => validateVenuePack(x).issues.filter((i) => i.level === 'error').map((i) => i.message);
@@ -39,16 +39,37 @@ describe('elementos complementares (features)', () => {
     r.features.find((f: any) => f.kind === 'emblem').artwork = 'official-file';
     expect(validateVenuePack(r).pack).toBeNull();
   });
-  it('pintura atrás dos gols não invade a área de jogo', () => {
-    for (const f of pack.features) {
+  it('pintura de piso (LiDAR) não invade a área de jogo nem a pista', () => {
+    const hl = pack.field.lengthM / 2, hw = pack.field.widthM / 2;
+    const paints = pack.features.filter((f) => f.kind === 'ground-paint');
+    expect(paints.length).toBeGreaterThan(20);
+    // raio das bordas da pista por ângulo (tabela de 0,5°)
+    const table = (c: typeof pack.bowl.inner) => Array.from({ length: 720 }, (_, i) => Math.hypot(...(evalCurve(c, tAtPolarAngle(c, (i / 720) * 2 * Math.PI)) as [number, number])));
+    const tIn = table(pack.bowl.track!.inner), tOut = table(pack.bowl.track!.outer);
+    const radiusAt = (t: number[], a: number) => t[Math.round((((a / (2 * Math.PI)) % 1 + 1) % 1) * 720) % 720]!;
+    for (const f of paints) {
       if (f.kind !== 'ground-paint') continue;
-      for (const [, z] of f.polygonXZ) expect(Math.abs(z)).toBeGreaterThan(pack.field.lengthM / 2 + 1);
+      for (const [x, z] of f.polygonXZ) {
+        // nenhum vértice dentro do campo de jogo (com 1 m de folga)
+        expect(Math.abs(x) < hw + 1 && Math.abs(z) < hl + 1).toBe(false);
+        // nenhum vértice no meio da pista (raio entre as bordas interna e externa, com 1,5 m de folga)
+        const a = Math.atan2(x, z), r = Math.hypot(x, z);
+        const rIn = radiusAt(tIn, a), rOut = radiusAt(tOut, a);
+        if (r > rIn + 1.5 && r < rOut - 1.5) throw new Error(`${f.id}: vértice [${x}, ${z}] no meio da pista (r=${r.toFixed(1)}, pista ${rIn.toFixed(1)}–${rOut.toFixed(1)})`);
+      }
     }
+  }, 30_000);
+  it('fosso medido: trechos escuros com ~1,6 m de profundidade junto à arquibancada', () => {
+    const moat = pack.features.filter((f) => f.kind === 'ground-paint' && f.id.startsWith('fosso-'));
+    expect(moat.length).toBeGreaterThan(0);
+    expect(moat[0]!.description).toMatch(/1,6|1\.6/);
   });
   it('bancos ficam entre a linha lateral e a pista, do mesmo lado', () => {
     const model = buildBowlModel(pack);
     const benches = pack.features.filter((f) => f.kind === 'bench');
-    expect(benches.length).toBe(3);
+    // LiDAR 2020: 4 coberturas; a ficha documenta 2 × 22 + 1 × 8 assentos (a 4ª estrutura não tem assentos atribuídos)
+    expect(benches.length).toBe(4);
+    expect(benches.reduce((n, b) => n + (b.kind === 'bench' ? b.seats ?? 0 : 0), 0)).toBe(52);
     for (const b of benches) {
       if (b.kind !== 'bench') continue;
       expect(Math.abs(b.centerXZ[0])).toBeGreaterThan(pack.field.widthM / 2);
@@ -56,6 +77,27 @@ describe('elementos complementares (features)', () => {
       // dentro da borda interna da pista
       expect(model.insideOuter(b.centerXZ)).toBe(true);
       expect(distanceToCurve(pack.bowl.track!.inner, b.centerXZ).distance).toBeGreaterThan(b.depthM / 2);
+    }
+  });
+  it('escudo fica na faixa de grama além da pista (LiDAR 2020), sem invadir a pista', () => {
+    const e = pack.features.find((f) => f.kind === 'emblem');
+    if (!e || e.kind !== 'emblem') throw new Error('sem escudo');
+    const [x, z] = e.centerXZ;
+    const to = pack.bowl.track!.outer;
+    const edge = evalCurve(to, tAtPolarAngle(to, Math.atan2(x, z)));
+    // centro além da borda externa da pista por pelo menos meia profundidade (a ponta aponta para a pista)
+    expect(Math.hypot(x, z) - Math.hypot(edge[0], edge[1])).toBeGreaterThan(e.depthM / 2 - 0.5);
+    expect(buildBowlModel(pack).insideOuter(e.centerXZ)).toBe(true);
+  });
+  it('rampas dos túneis ficam atrás do gol norte, fora do gramado, e descem para fora dele', () => {
+    const ramps = pack.features.filter((f) => f.kind === 'tunnel-ramp');
+    expect(ramps.length).toBe(3);
+    for (const r of ramps) {
+      if (r.kind !== 'tunnel-ramp') continue;
+      expect(r.centerXZ[1] - r.lengthM / 2).toBeGreaterThan(pack.field.lengthM / 2);
+      expect(Math.abs(r.centerXZ[0])).toBeLessThan(pack.field.widthM / 2);
+      expect(r.headingDeg).toBe(0);
+      expect(r.dropM).toBeGreaterThan(2);
     }
   });
   it('faixa de camarotes rejeita nível inexistente e faixa de altura invertida', () => {

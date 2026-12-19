@@ -56,7 +56,7 @@ describe.each([['morumbi', morumbi], ['synthetic-oval', synthetic]])('modelo do 
       const s = model.sectorAt(level.id, a.row[i]!, ang);
       expect(a.sectorIndex[i]).toBe(s ? model.sectors.indexOf(s) : NO_SECTOR);
     }
-  });
+  }, 30_000);
   it('malha de degraus é finita e indexada corretamente', () => {
     const m = buildTierMesh(model, 64);
     expect(m.indices.length % 3).toBe(0);

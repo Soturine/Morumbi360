@@ -10,7 +10,7 @@ export const SCHEMA_VERSION = '1.1.0' as const;
 export const Confidence = z.enum(['VERIFIED', 'DOCUMENTED', 'RECONSTRUCTED', 'ESTIMATED', 'SYNTHETIC', 'UNKNOWN']);
 export type Confidence = z.infer<typeof Confidence>;
 
-export const LicenseStatus = z.enum(['approved', 'odbl-attribution', 'facts-only', 'reference-only', 'unknown']);
+export const LicenseStatus = z.enum(['approved', 'odbl-attribution', 'cc-by-sa-attribution', 'facts-only', 'reference-only', 'unknown']);
 
 export const Source = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -97,6 +97,11 @@ export const Sector = z.object({
   occupancy: OccupancyPolicy,
   gateIds: z.array(z.string()).default([]),
   accessibility: z.enum(['documented', 'unknown']).default('unknown'),
+  /**
+   * Lotação documentada (ex.: alvará). Não é contagem de posições geradas. `sharedWith` lista setores
+   * que dividem o mesmo número na fonte (ex.: "vermelho e visitante").
+   */
+  documentedCapacity: z.object({ value: z.number().int().positive(), sharedWith: z.array(z.string()).default([]), evidence: Evidence }).optional(),
   geometryEvidence: Evidence,
   namingEvidence: Evidence,
   notes: z.string().optional(),
@@ -192,6 +197,39 @@ export const VenueFeature = z.discriminatedUnion('kind', [
   /** Pintura de piso como área (polígono), desenhada na ordem do array. */
   z.object({ ...FeatureBase, kind: z.literal('ground-paint'), polygonXZ: z.array(XZ).min(3), color: z.string().regex(/^#[0-9a-f]{6}$/i) }),
   z.object({ ...FeatureBase, kind: z.literal('track-decoration'), pathXZ: z.array(XZ).min(2), widthM: z.number().positive(), colors: z.array(z.string().regex(/^#[0-9a-f]{6}$/i)).min(1) }),
+  /**
+   * Tribuna fechada (imprensa ou autoridades) num nível, centrada num ângulo de campo, como um volume envidraçado
+   * com cobertura. `offsetM`/alturas seguem a curva de referência do nível (como `hospitality-band`).
+   */
+  z.object({
+    ...FeatureBase,
+    kind: z.literal('tribune'),
+    purpose: z.enum(['press', 'authorities']),
+    levelId: z.string(),
+    angleDeg: z.number(),
+    lengthM: z.number().positive(),
+    depthM: z.number().positive(),
+    offsetM: z.number(),
+    bottomHeightM: z.number().min(0),
+    topHeightM: z.number().positive(),
+    roofColor: z.string().regex(/^#[0-9a-f]{6}$/i),
+    /** Lugares documentados (ex.: alvará), quando houver. */
+    places: z.number().int().positive().optional(),
+  }),
+  /**
+   * Rampa aberta que desce do nível do gramado para um túnel (ex.: acesso dos jogadores). Começa em `centerXZ`
+   * − meio comprimento (nível 0) e desce `dropM` até a outra ponta, na direção `headingDeg` (ângulo de campo,
+   * 0 = +Z/norte, 90 = +X/leste), onde o túnel segue coberto.
+   */
+  z.object({
+    ...FeatureBase,
+    kind: z.literal('tunnel-ramp'),
+    centerXZ: XZ,
+    widthM: z.number().positive(),
+    lengthM: z.number().positive(),
+    dropM: z.number().positive(),
+    headingDeg: z.number(),
+  }),
 ]);
 export type VenueFeature = z.infer<typeof VenueFeature>;
 
@@ -326,11 +364,11 @@ export function validateVenuePack(input: unknown): { pack: VenuePack | null; iss
   pack.features.forEach((f, i) => {
     checkEvidence(f.existenceEvidence, `features.${i}.existenceEvidence`);
     checkEvidence(f.geometryEvidence, `features.${i}.geometryEvidence`);
-    if (f.kind === 'hospitality-band' && !layoutLevelIds.has(f.levelId)) issues.push({ level: 'error', path: `features.${i}.levelId`, message: `nível desconhecido: ${f.levelId}` });
+    if ((f.kind === 'hospitality-band' || f.kind === 'tribune') && !layoutLevelIds.has(f.levelId)) issues.push({ level: 'error', path: `features.${i}.levelId`, message: `nível desconhecido: ${f.levelId}` });
     if ((f.kind === 'emblem' || f.kind === 'facade-lettering') && f.artwork !== 'none' && !f.artworkDecision) {
       issues.push({ level: 'error', path: `features.${i}.artworkDecision`, message: 'arte de marca exige decisão registrada (ADR)' });
     }
-    if (f.kind === 'hospitality-band' && f.topHeightM <= f.bottomHeightM) issues.push({ level: 'error', path: `features.${i}`, message: 'topHeightM deve ser maior que bottomHeightM' });
+    if ((f.kind === 'hospitality-band' || f.kind === 'tribune') && f.topHeightM <= f.bottomHeightM) issues.push({ level: 'error', path: `features.${i}`, message: 'topHeightM deve ser maior que bottomHeightM' });
   });
   pack.officialLinks.forEach((l, i) => checkEvidence(l.evidence, `officialLinks.${i}`));
 
@@ -358,6 +396,11 @@ export function validateVenuePack(input: unknown): { pack: VenuePack | null; iss
       const level = levels.get(s.levelId);
       if (!level) issues.push({ level: 'error', path: p, message: `nível inexistente: ${s.levelId}` });
       for (const g of s.gateIds) if (!gateIds.has(g)) issues.push({ level: 'error', path: p, message: `portão inexistente: ${g}` });
+      if (s.documentedCapacity) {
+        checkEvidence(s.documentedCapacity.evidence, `${p}.capacity`);
+        const ids = new Set(layout.sectors.map((x) => x.id));
+        for (const o of s.documentedCapacity.sharedWith) if (!ids.has(o) || o === s.id) issues.push({ level: 'error', path: `${p}.capacity`, message: `setor de capacidade compartilhada inválido: ${o}` });
+      }
       if (s.angularRangeDeg === null && s.geometryEvidence.confidence !== 'UNKNOWN') {
         issues.push({ level: 'error', path: p, message: 'setor sem geometria deve ter evidência UNKNOWN' });
       }

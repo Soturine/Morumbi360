@@ -6,7 +6,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { VenueContext, CONTEXT_SCHEMA_VERSION, enuToField, fieldToEnu, enuToGeo, geoToEnu, distanceToCurve, buildBowlModel, validateVenuePack, type ContextArea, type ContextRoad, type Vec2 } from '../../packages/stadium-core/src/index.ts';
-import { mergeDems, type DemGrid } from './dem.ts';
+import { mergeDems, sampleDem, type DemGrid } from './dem.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dir = join(root, 'venues', 'morumbi');
@@ -88,7 +88,16 @@ for (let i = 0; i < model.outerPolygon.length; i += 2) {
   for (const d of [15, 25, 35, 45]) ring.push(elevAtXZ((x * (r + d)) / r, (z * (r + d)) / r));
 }
 ring.sort((a, b) => a - b);
-const refElev = ring[Math.floor(ring.length / 2)]!;
+const ringElev = ring[Math.floor(ring.length / 2)]!;
+// Com o MDT cobrindo o gramado, o nível 0 é o gramado medido (o MDT é só terreno e o gramado é chão).
+const pitchSamples: number[] = [];
+if (mdt) for (let x = -32; x <= 32; x += 4) for (let z = -50; z <= 50; z += 4) {
+  const g = enuToGeo(geo, fieldToEnu(geo, [x, z]));
+  pitchSamples.push(sampleDem(mdt, g.lat, g.lon));
+}
+const pitchMeasured = pitchSamples.length > 0 && pitchSamples.every((v) => Number.isFinite(v));
+const pitchElev = pitchMeasured ? [...pitchSamples].sort((a, b) => a - b)[Math.floor(pitchSamples.length / 2)]! : NaN;
+const refElev = pitchMeasured ? pitchElev : ringElev;
 const STEP = mdt ? 4 : 8, HALF = 600, FLAT = 10, BLEND = 50;
 const nGrid = Math.round((2 * HALF) / STEP) + 1;
 const heightsDm: number[] = [];
@@ -98,16 +107,61 @@ for (let iz = 0; iz < nGrid; iz++) for (let ix = 0; ix < nGrid; ix++) {
   const inside = model.insideOuter([x, z]);
   const d = inside ? 0 : distanceToCurve(model.outer, [x, z], 512).distance;
   const w = d <= FLAT ? 0 : d >= FLAT + BLEND ? 1 : smooth((d - FLAT) / BLEND);
-  heightsDm.push(Math.round(w * (elevAtXZ(x, z) - refElev) * 10));
+  const raw = elevAtXZ(x, z) - refElev;
+  // Com o gramado medido, o terreno real encosta na fachada onde é mais alto que o gramado (o estádio
+  // é encaixado na encosta) e só desce em rampa onde é mais baixo, para a fachada não flutuar.
+  const h = inside ? 0 : pitchMeasured && raw > 0 ? raw : w * raw;
+  heightsDm.push(Math.round(h * 10));
 }
-console.log(`relevo: referência ${refElev.toFixed(1)} m; faixa ${(Math.min(...heightsDm) / 10).toFixed(1)}…${(Math.max(...heightsDm) / 10).toFixed(1)} m`);
+console.log(`relevo: referência ${refElev.toFixed(2)} m (${pitchMeasured ? 'gramado medido no MDT' : 'mediana do anel externo'}); anel externo ${ringElev.toFixed(1)} m; faixa ${(Math.min(...heightsDm) / 10).toFixed(1)}…${(Math.max(...heightsDm) / 10).toFixed(1)} m`);
 const terrain = {
   originXZ: [-HALF, -HALF] as Vec2, stepM: STEP, nx: nGrid, nz: nGrid, heightsDm, referenceElevationM: +refElev.toFixed(1), flattenMarginM: FLAT,
   attribution: mdt && dem.overlap > 0 ? `${mdt.attribution}; fora da cobertura: ${srtm.attribution}` : srtm.attribution,
   evidence: mdt && dem.overlap > 0
-    ? { confidence: 'DOCUMENTED', sourceIds: ['geosampa-mdt-2017', 'terrain-tiles'], method: `MDT LiDAR 2017 (GeoSampa, pontos de terreno, grade de ${mdt.stepM} m) reamostrado a ${STEP} m onde há cobertura (${(dem.overlap * 100).toFixed(0)}% da área amostrada); fora dela, SRTM deslocado ${dem.offsetM.toFixed(2)} m (mediana da diferença). Nível 0 = mediana do terreno a 15–45 m da envoltória; estádio aplainado até 10 m fora da envoltória com transição de 50 m.`, uncertaintyM: dem.overlap > 0.95 ? 1 : 6, note: 'O nível real do gramado em relação às ruas não foi encontrado em fonte; assumido igual ao entorno imediato. MDT de 2017: obras do entorno posteriores não aparecem.' }
+    ? { confidence: 'DOCUMENTED', sourceIds: ['geosampa-mdt-2020', 'terrain-tiles'], method: `MDT 2020 (GeoSampa, pontos de terreno, grade de ${mdt.stepM} m, lacunas sob prédios interpoladas) reamostrado a ${STEP} m onde há cobertura (${(dem.overlap * 100).toFixed(0)}% da área amostrada); fora dela, SRTM deslocado ${dem.offsetM.toFixed(2)} m (mediana da diferença). ${pitchMeasured ? `Nível 0 = gramado medido no MDT (${pitchElev.toFixed(2)} m, mediana de ${pitchSamples.length} pontos); terreno real encostado na fachada onde é mais alto e em rampa de ${BLEND} m onde é mais baixo.` : 'Nível 0 = mediana do terreno a 15–45 m da envoltória; estádio aplainado até 10 m fora da envoltória com transição de 50 m.'}`, uncertaintyM: dem.overlap > 0.95 ? 1 : 6, note: pitchMeasured ? `Gramado a ${pitchElev.toFixed(1)} m; anel a 15–45 m da fachada a ${ringElev.toFixed(1)} m (mediana). O gramado é abaulado (~0,15 m mais alto no centro) e fica ~0,3–0,4 m acima da pista nas laterais: detalhe não modelado (gramado plano em y=0). MDT 2020: obras posteriores não aparecem.` : 'O nível real do gramado em relação às ruas não foi medido; assumido igual ao entorno imediato.' }
     : { confidence: 'ESTIMATED', sourceIds: ['terrain-tiles'], method: 'DEM de ~30 m (SRTM via Terrain Tiles) reamostrado a 8 m; nível 0 = mediana do terreno a 15–45 m da envoltória; estádio aplainado até 10 m fora da envoltória com transição de 50 m.', uncertaintyM: 6, note: 'O nível real do gramado em relação às ruas não foi encontrado em fonte; assumido igual ao entorno imediato.' },
 };
+
+// ---- edificações e árvores do LiDAR (MDS 2020, tools/venue-build/lidar/mds_extract.py), quando houver ----
+const surfacePath = join(dir, 'sources', 'lidar-surface.json');
+const surface = existsSync(surfacePath)
+  ? (JSON.parse(readFileSync(surfacePath, 'utf8')) as {
+      attribution: string; method: string;
+      buildings: { ring: [number, number][]; heightM: number; color: string }[];
+      trees: { lat: number; lon: number; heightM: number; crownRadiusM: number; color: string }[];
+    })
+  : null;
+const geoXZ = (lat: number, lon: number): Vec2 => { const f = enuToField(geo, geoToEnu(geo, lat, lon)); return [r1(f[0]), r1(f[1])]; };
+const insidePoly = (pt: Vec2, poly: Vec2[]) => {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, zi] = poly[i]!, [xj, zj] = poly[j]!;
+    if ((zi > pt[1]) !== (zj > pt[1]) && pt[0] < ((xj - xi) * (pt[1] - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+};
+// o próprio estádio (e o que encosta nele) não entra: já é modelado
+const nearStadium = (pt: Vec2) => model.insideOuter(pt) || distanceToCurve(model.outer, pt, 256).distance < 4;
+const inGrid = (pt: Vec2) => Math.abs(pt[0]) < HALF && Math.abs(pt[1]) < HALF;
+let trees: { atXZ: Vec2; heightM: number; crownRadiusM: number; color: string }[] | undefined;
+if (surface) {
+  const lidarBuildings: ContextArea[] = [];
+  for (const b of surface.buildings) {
+    const poly = b.ring.map(([la, lo]) => geoXZ(la, lo));
+    const c = centroid(poly);
+    if (!inGrid(c) || nearStadium(c)) continue;
+    lidarBuildings.push({ kind: 'building', source: 'lidar', polygonXZ: poly, heightM: b.heightM, roofColor: b.color });
+  }
+  // prédios OSM só onde o LiDAR (2020) não tem nada: podem ser mais novos
+  const keptOsm = areas.filter((a) => a.kind === 'building' && !lidarBuildings.some((l) => insidePoly(centroid(a.polygonXZ), l.polygonXZ)));
+  const others = areas.filter((a) => a.kind !== 'building');
+  areas.length = 0;
+  areas.push(...others, ...keptOsm, ...lidarBuildings);
+  trees = surface.trees
+    .map((t) => ({ atXZ: geoXZ(t.lat, t.lon), heightM: t.heightM, crownRadiusM: t.crownRadiusM, color: t.color }))
+    .filter((t) => t.heightM >= 2 && inGrid(t.atXZ) && !nearStadium(t.atXZ) && !lidarBuildings.some((l) => insidePoly(t.atXZ, l.polygonXZ)));
+  console.log(`LiDAR: ${lidarBuildings.length} prédios, ${keptOsm.length} prédios só no OSM, ${trees.length} árvores`);
+}
 
 const ctx = VenueContext.parse({
   schemaVersion: CONTEXT_SCHEMA_VERSION,
@@ -117,6 +171,11 @@ const ctx = VenueContext.parse({
   radiusM: 520,
   evidence: { confidence: 'DOCUMENTED', sourceIds: ['osm'], method: 'Extrato OSM (Overpass) convertido para o frame do campo; alturas de prédios estimadas (6 m) quando ausentes.', uncertaintyM: 3 },
   roads, areas, labels, terrain,
+  ...(surface && trees ? {
+    trees,
+    surfaceAttribution: surface.attribution,
+    surfaceEvidence: { confidence: 'RECONSTRUCTED', sourceIds: ['geosampa-mds-2020'], method: `${surface.method} Prédios do OSM só onde o LiDAR não tem edificação (altura estimada).`, uncertaintyM: 1, note: 'Situação de 2020: obras posteriores não aparecem. Prédios geminados podem sair como um bloco só, com uma altura.' },
+  } : {}),
 });
 writeFileSync(join(dir, 'context.json'), JSON.stringify(ctx) + '\n');
-console.log(`OK venues/morumbi/context.json  ruas=${roads.length} áreas=${areas.length} rótulos=${labels.length}`);
+console.log(`OK venues/morumbi/context.json  ruas=${roads.length} áreas=${areas.length} rótulos=${labels.length} árvores=${trees?.length ?? 0}`);

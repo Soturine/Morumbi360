@@ -350,12 +350,13 @@ export interface TriMesh {
   readonly triTags: Uint8Array;
 }
 
-export const OCC_TAG = { tier: 1, frontWall: 2, slab: 3, facade: 4 } as const;
+export const OCC_TAG = { tier: 1, frontWall: 2, slab: 3, facade: 4, backWall: 5 } as const;
 export const OCC_TAG_LABEL: Record<number, string> = {
   1: 'degraus',
   2: 'parapeito frontal',
   3: 'laje do nível superior',
   4: 'fachada',
+  5: 'parede do fundo',
 };
 
 class MeshBuilder {
@@ -375,11 +376,17 @@ class MeshBuilder {
   }
 }
 
+/** Altura da parede do fundo acima da última fileira nos níveis que não são o mais alto (circulação/camarotes). */
+export const BACK_WALL_ABOVE_TOP_ROW_M = 3;
+
 /**
- * Gera a superfície em degraus de cada nível (piso + espelho), parapeitos frontais e
- * a face inferior (laje) de cada nível suspenso. Amostragem por comprimento de arco da borda interna.
+ * Gera a superfície em degraus de cada nível (piso + espelho), parapeitos frontais,
+ * a face inferior (laje) de cada nível suspenso e a parede do fundo de cada nível (do chão até
+ * BACK_WALL_ABOVE_TOP_ROW_M m acima da última fileira; no nível mais alto, até o topo da fachada), que fecha a
+ * estrutura entre os anéis. Amostragem por comprimento de arco da borda interna.
  */
 export function buildTierMesh(model: BowlModel, angularSamples = 256, slabThicknessM = 0.8): TriMesh {
+  const topLevel = model.levels.reduce((a, b) => (b.profile.startHeightM > a.profile.startHeightM ? b : a));
   const mb = new MeshBuilder();
   for (const level of model.levels) {
     const ref = model.curveFor(level.id);
@@ -417,6 +424,18 @@ export function buildTierMesh(model: BowlModel, angularSamples = 256, slabThickn
     const base = mb.p.length / 3;
     for (let i = 0; i < angularSamples; i++) {
       for (const [off, y] of prof) mb.vertex(at(i, off, y));
+    }
+    // parede do fundo (vertical em backOff)
+    const isTop = level === topLevel;
+    const wallTop = isTop ? Math.max(topY + 1, model.pack.bowl.facadeHeightM.value) : topY + BACK_WALL_ABOVE_TOP_ROW_M;
+    const wb = mb.p.length / 3;
+    for (let i = 0; i < angularSamples; i++) {
+      mb.vertex(at(i, backOff, 0));
+      mb.vertex(at(i, backOff, wallTop));
+    }
+    for (let i = 0; i < angularSamples; i++) {
+      const j = (i + 1) % angularSamples;
+      mb.quad(wb + i * 2, wb + j * 2, wb + j * 2 + 1, wb + i * 2 + 1, isTop ? OCC_TAG.facade : OCC_TAG.backWall);
     }
     const m = prof.length;
     for (let i = 0; i < angularSamples; i++) {

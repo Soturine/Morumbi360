@@ -23,6 +23,18 @@ test('carrega sem erros, com aviso de projeto não oficial e canvas 3D', async (
   expect(errors).toEqual([]);
 });
 
+test('alternar para a planta 2D e voltar ao 3D sem erro (descarte da cena com telões de vários materiais)', async ({ page }) => {
+  const errors = await open(page);
+  await expect(page.locator('canvas.gl')).toBeVisible();
+  await page.waitForTimeout(1500);
+  await page.getByRole('button', { name: 'Planta 2D' }).click();
+  await expect(page.getByRole('button', { name: 'Voltar ao 3D' })).toBeVisible();
+  await page.getByRole('button', { name: 'Voltar ao 3D' }).click();
+  await expect(page.locator('canvas.gl')).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(errors).toEqual([]);
+});
+
 test('lista e planta 2D compartilham a seleção (mesmo ID)', async ({ page }) => {
   test.skip(isMobile(page), 'minimapa oculto no celular; coberto pelo teste sem WebGL');
   await open(page);

@@ -207,7 +207,12 @@ export function segmentSphere(a: Vec3, b: Vec3, s: readonly [number, number, num
   return (u1 > 1e-6 && u1 < 1 - 1e-6) || (u2 > 1e-6 && u2 < 1 - 1e-6) || (u1 < 0 && u2 > 1);
 }
 
-/** Cabeças das pessoas nas fileiras imediatamente à frente (cenário simulado de torcida em pé/sentada). */
+/**
+ * Pessoas nas fileiras imediatamente à frente (cenário simulado de torcida em pé/sentada), como esferas:
+ * cabeça (r 0,10 m, ~8 cm acima dos olhos), ombros (r 0,20 m, 22 cm abaixo dos olhos) e peito (r 0,18 m,
+ * 60 cm abaixo dos olhos). Em arquibancada quase plana (ex.: térreo), o que tapa a visão de quem está
+ * sentado é o tronco de quem está de pé, não a cabeça.
+ */
 export function headsInFront(model: BowlModel, pos: ObservationPosition, posture: Posture, rowsAhead = 2, spanM = 3): [number, number, number, number][] {
   const level = model.levelById(pos.levelId);
   if (!level) return [];
@@ -221,13 +226,10 @@ export function headsInFront(model: BowlModel, pos: ObservationPosition, posture
       const t = pos.t + k * dsT;
       const p = evalCurve(ref.curve, t);
       const n = outwardNormal(ref.curve, t);
-      const c: [number, number, number, number] = [
-        p[0] + n[0] * g.offsetM,
-        g.floorM + posture.eyeHeightM + 0.08, // centro da cabeça ~8 cm acima dos olhos
-        p[1] + n[1] * g.offsetM,
-        0.1,
-      ];
-      out.push(c);
+      const x = p[0] + n[0] * g.offsetM, z = p[1] + n[1] * g.offsetM, eye = g.floorM + posture.eyeHeightM;
+      out.push([x, eye + 0.08, z, 0.1]); // cabeça
+      out.push([x, eye - 0.22, z, 0.2]); // ombros
+      out.push([x, eye - 0.6, z, 0.18]); // peito
     }
   }
   return out;

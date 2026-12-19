@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { BowlModel, VenueContext, VenueFeature, VenuePack, Vec2 } from '@m360/stadium-core';
-import { evalCurve, outwardNormal, tAtPolarAngle, terrainHeight } from '@m360/stadium-core';
+import { arcAt, buildArcTable, evalCurve, outwardNormal, tAtArc, tAtPolarAngle, terrainHeight } from '@m360/stadium-core';
 
 /**
  * Elementos complementares do estádio (telões, refletores, bancos, camarotes, faixas) e entorno (OSM).
@@ -180,7 +180,9 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
   const lamps = new BeamBatch(1.2, 0.7);
   const frames = new BeamBatch(0.3, 0.3);
   const benchSeats = new BeamBatch(0.5, 0.5);
-  let paintLayer = 0;
+  // pintura de piso: uma camada por cor, na ordem em que a cor aparece (polígonos da mesma cor não se sobrepõem)
+  const paintLayers = new Map<string, number>();
+  const paintMats = new Map<string, THREE.Material>();
 
   for (const f of pack.features) {
     switch (f.kind) {
@@ -258,7 +260,7 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
         // cobertura curva de vidro com nervuras vermelhas
         const canopy = new THREE.Mesh(
           // meio-tubo com eixo ao longo de Z: θ ∈ [π/2, 3π/2] após rotação em X fica acima do piso
-          new THREE.CylinderGeometry(1.5, 1.5, f.lengthM, 24, 1, true, Math.PI / 2, Math.PI),
+          new THREE.CylinderGeometry(f.depthM / 2, f.depthM / 2, f.lengthM, 24, 1, true, Math.PI / 2, Math.PI),
           new THREE.MeshPhysicalMaterial({ color: 0xbfd4e6, transparent: true, opacity: 0.35, roughness: 0.05, metalness: 0, side: THREE.DoubleSide, depthWrite: false }),
         );
         canopy.rotation.x = Math.PI / 2;
@@ -269,7 +271,7 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
         for (let k = 0; k <= ribs; k++) {
           const zz = z - f.lengthM / 2 + (k * f.lengthM) / ribs;
           // toro no plano XY (arco de 0 a π passa por +Y): já perpendicular ao eixo Z do banco
-          const arc = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.05, 6, 16, Math.PI), ribMat);
+          const arc = new THREE.Mesh(new THREE.TorusGeometry(f.depthM / 2, 0.05, 6, 16, Math.PI), ribMat);
           arc.position.set(x, 0.2, zz);
           grp.add(arc);
         }
@@ -292,6 +294,46 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
         }
         break;
       }
+      case 'tunnel-ramp': {
+        // O piso do entorno não é recortado: a boca aparece como abertura escura com rampa em degradê,
+        // muretas nas laterais e no fundo (onde o túnel segue coberto).
+        const grp = new THREE.Group();
+        grp.name = f.id;
+        const w = f.widthM, L = f.lengthM;
+        const c = document.createElement('canvas');
+        c.width = 8;
+        c.height = 64;
+        const cx = c.getContext('2d');
+        if (cx) {
+          const gr = cx.createLinearGradient(0, 0, 0, 64);
+          gr.addColorStop(0, '#6f6d68');
+          gr.addColorStop(1, '#0c0c0e');
+          cx.fillStyle = gr;
+          cx.fillRect(0, 0, 8, 64);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, L), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -3 }));
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.y = 0.04;
+        grp.add(floor);
+        const wallMat = new THREE.MeshStandardMaterial({ color: 0xb8b4aa, roughness: 0.85 });
+        const wallH = 1.0, t = 0.2;
+        for (const sx of [-1, 1]) {
+          const wall = new THREE.Mesh(new THREE.BoxGeometry(t, wallH, L), wallMat);
+          wall.position.set(sx * (w / 2 + t / 2), wallH / 2, 0);
+          wall.castShadow = true;
+          grp.add(wall);
+        }
+        const back = new THREE.Mesh(new THREE.BoxGeometry(w + 2 * t, wallH, t), wallMat);
+        back.position.set(0, wallH / 2, L / 2 + t / 2);
+        grp.add(back);
+        // a forma local desce para +Z; gira para a direção de campo headingDeg (0 = +Z)
+        grp.rotation.y = (f.headingDeg * Math.PI) / 180;
+        grp.position.set(f.centerXZ[0], 0, f.centerXZ[1]);
+        g.add(grp);
+        break;
+      }
       case 'emblem': {
         const w = f.widthM, d = f.depthM;
         const shield = emblemShape(w, d);
@@ -308,7 +350,7 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
           const top = new THREE.ShapeGeometry(shield);
           const uvA = top.getAttribute('uv') as THREE.BufferAttribute;
           const posA = top.getAttribute('position') as THREE.BufferAttribute;
-          for (let i = 0; i < posA.count; i++) uvA.setXY(i, (posA.getX(i) + w / 2) / w, (posA.getY(i) + d / 2) / d);
+          for (let i = 0; i < posA.count; i++) uvA.setXY(i, 1 - (posA.getX(i) + w / 2) / w, (posA.getY(i) + d / 2) / d); // u invertido: o grupo do campo é espelhado em Z (frame.ts)
           const face = new THREE.Mesh(top, new THREE.MeshStandardMaterial({ map: emblemTexture(), roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }));
           face.position.z = 0.41;
           grp.add(face);
@@ -345,7 +387,8 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
           tb += step;
         }
         for (let i = 0; i <= n; i++) {
-          // t decresce no sentido horário visto de cima; o texto corre da esquerda para a direita de quem olha de fora
+          // percorre o arco de tb para ta; com o espelho do frame do campo (frame.ts) o u é invertido abaixo para o
+          // texto correr da esquerda para a direita de quem olha de fora
           const t = tb - ((tb - ta) * i) / n;
           const p = evalCurve(outer, ((t % 1) + 1) % 1);
           const nn = outwardNormal(outer, ((t % 1) + 1) % 1);
@@ -355,7 +398,7 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
         const y0 = H - 2.55, y1 = H + 0.35;
         pts.forEach((q, i) => {
           pos.push(q.x, y0, q.z, q.x, y1, q.z);
-          uv.push(i / n, 0, i / n, 1);
+          uv.push(1 - i / n, 0, 1 - i / n, 1);
           if (i > 0) idx.push((i - 1) * 2, i * 2, (i - 1) * 2 + 1, i * 2, i * 2 + 1, (i - 1) * 2 + 1);
         });
         const geo = new THREE.BufferGeometry();
@@ -401,8 +444,61 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
         g.add(glass);
         break;
       }
+      case 'tribune': {
+        if (!model.levelById(f.levelId)) break;
+        const curve = model.curveFor(f.levelId).curve;
+        const table = buildArcTable(curve);
+        const sc = arcAt(table, tAtPolarAngle(curve, (f.angleDeg * Math.PI) / 180));
+        const n = 24;
+        const front: [THREE.Vector3, THREE.Vector3][] = [], back: [THREE.Vector3, THREE.Vector3][] = [];
+        for (let i = 0; i <= n; i++) {
+          const sArc = sc + f.lengthM * (i / n - 0.5);
+          const t = tAtArc(table, ((sArc % table.length) + table.length) % table.length);
+          const p = evalCurve(curve, t), nn = outwardNormal(curve, t);
+          const at = (off: number, y: number) => v3(p[0] + nn[0] * off, y, p[1] + nn[1] * off);
+          const fo = f.offsetM - f.depthM / 2, bo = f.offsetM + f.depthM / 2;
+          front.push([at(fo, f.bottomHeightM), at(fo, f.topHeightM - 0.45)]);
+          back.push([at(bo, f.bottomHeightM), at(bo, f.topHeightM)]);
+        }
+        const quads = (rows: [THREE.Vector3, THREE.Vector3][]) => {
+          const pos: number[] = [], idx: number[] = [];
+          rows.forEach(([a, b], i) => {
+            pos.push(a.x, a.y, a.z, b.x, b.y, b.z);
+            if (i > 0) idx.push((i - 1) * 2, i * 2, (i - 1) * 2 + 1, i * 2, i * 2 + 1, (i - 1) * 2 + 1);
+          });
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+          geo.setIndex(idx);
+          geo.computeVertexNormals();
+          return geo;
+        };
+        const tg = new THREE.Group();
+        tg.name = f.id;
+        // vidro frontal, laje de cobertura (da frente, com beiral, até o fundo) e fechamentos laterais
+        tg.add(new THREE.Mesh(quads(front), new THREE.MeshStandardMaterial({ color: 0x1f2730, roughness: 0.12, metalness: 0.55, side: THREE.DoubleSide })));
+        const roofMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(f.roofColor), roughness: 0.7, side: THREE.DoubleSide });
+        tg.add(new THREE.Mesh(quads(front.map(([, b], i) => {
+          const eave = b.clone().add(b.clone().sub(back[i]![1]).setY(0).normalize().multiplyScalar(1.2));
+          return [eave.setY(b.y + 0.45), back[i]![1].clone()];
+        })), roofMat));
+        for (const i of [0, n]) {
+          const wall = new THREE.BufferGeometry().setFromPoints([front[i]![0], front[i]![1], back[i]![1], front[i]![0], back[i]![1], back[i]![0]]);
+          wall.computeVertexNormals();
+          tg.add(new THREE.Mesh(wall, new THREE.MeshStandardMaterial({ color: 0xd9d6cf, roughness: 0.9, side: THREE.DoubleSide })));
+        }
+        g.add(tg);
+        break;
+      }
       case 'ground-paint': {
-        const m = flatArea(f.polygonXZ, 0.035 + paintLayer++ * 0.002, new THREE.MeshStandardMaterial({ color: new THREE.Color(f.color), roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -3 - paintLayer }));
+        const key = f.color.toLowerCase();
+        if (!paintLayers.has(key)) paintLayers.set(key, paintLayers.size);
+        const layer = paintLayers.get(key)!;
+        let mat = paintMats.get(key);
+        if (!mat) {
+          mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(f.color), roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -3 - layer });
+          paintMats.set(key, mat);
+        }
+        const m = flatArea(f.polygonXZ, 0.035 + Math.min(layer, 8) * 0.002, mat);
         m.name = f.id;
         g.add(m);
         break;
@@ -511,20 +607,98 @@ export function buildContext(ctx: VenueContext): THREE.Group {
     }
     for (const r of ctx.roads) g.add(ribbon(r.pathXZ, r.widthM, r.kind === 'path' ? 0.16 : 0.14, new THREE.MeshStandardMaterial({ color: roadColor[r.kind]!, roughness: 0.95 })));
   }
-  const buildingMat = new THREE.MeshStandardMaterial({ color: 0xb9b2a6, roughness: 0.9 });
+  g.add(buildBuildings(ctx, H));
+  if (ctx.trees?.length) g.add(buildTrees(ctx.trees, H));
+  for (const l of ctx.labels) g.add(textSprite(l.text, l.atXZ, H(l.atXZ[0], l.atXZ[1]) + (l.kind === 'road' ? 10 : 18)));
+  return g;
+}
+
+/**
+ * Todas as edificações numa malha só, com cor por vértice: paredes neutras, telhado na cor média medida no
+ * LiDAR quando houver. A base acompanha o ponto mais baixo do terreno sob o contorno.
+ */
+function buildBuildings(ctx: VenueContext, H: (x: number, z: number) => number): THREE.Mesh {
+  const wall = new THREE.Color('#c9c2b5');
+  const defaultRoof = new THREE.Color('#a9a297');
+  const parts: THREE.BufferGeometry[] = [];
   for (const a of ctx.areas) {
     if (a.kind !== 'building') continue;
     const hs = a.polygonXZ.map(([x, z]) => H(x, z));
     const base = Math.min(...hs), top = Math.max(...hs);
-    const geo = new THREE.ExtrudeGeometry(shapeFromXZ(a.polygonXZ), { depth: (a.heightM ?? 6) + (top - base), bevelEnabled: false });
-    const m = new THREE.Mesh(geo, buildingMat);
-    m.rotation.x = -Math.PI / 2;
-    m.position.y = base - 0.1;
-    m.castShadow = true;
-    m.receiveShadow = true;
-    g.add(m);
+    const ex = new THREE.ExtrudeGeometry(shapeFromXZ(a.polygonXZ), { depth: (a.heightM ?? 6) + (top - base), bevelEnabled: false });
+    ex.rotateX(-Math.PI / 2);
+    ex.translate(0, base - 0.1, 0);
+    const geo = ex.toNonIndexed();
+    ex.dispose();
+    // cor medida (aérea, lavada): devolve um pouco de saturação (telhas cerâmicas saem acinzentadas)
+    const roof = a.roofColor ? new THREE.Color(a.roofColor).offsetHSL(0, 0.12, -0.03) : defaultRoof;
+    // grupo 0 = tampas (topo e base), grupo 1 = paredes
+    const n = geo.getAttribute('position').count;
+    const col = new Float32Array(n * 3);
+    for (const gr of geo.groups) {
+      const c = gr.materialIndex === 0 ? roof : wall;
+      for (let i = gr.start; i < gr.start + gr.count; i++) col.set([c.r, c.g, c.b], i * 3);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    geo.clearGroups();
+    parts.push(geo);
   }
-  for (const l of ctx.labels) g.add(textSprite(l.text, l.atXZ, H(l.atXZ[0], l.atXZ[1]) + (l.kind === 'road' ? 10 : 18)));
+  const merged = mergeNonIndexed(parts);
+  parts.forEach((p) => p.dispose());
+  const m = new THREE.Mesh(merged, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+  m.name = 'buildings';
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+
+function mergeNonIndexed(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
+  const total = parts.reduce((n, p) => n + p.getAttribute('position').count, 0);
+  const out = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal', 'color'] as const) {
+    const arr = new Float32Array(total * 3);
+    let off = 0;
+    for (const p of parts) {
+      const at = p.getAttribute(name) as THREE.BufferAttribute;
+      arr.set(at.array as Float32Array, off);
+      off += at.count * 3;
+    }
+    out.setAttribute(name, new THREE.BufferAttribute(arr, 3));
+  }
+  out.computeBoundingSphere();
+  return out;
+}
+
+/** Árvores medidas no LiDAR: tronco e copa instanciados; copa com o raio e a cor medidos. */
+function buildTrees(trees: NonNullable<VenueContext['trees']>, H: (x: number, z: number) => number): THREE.Group {
+  const g = new THREE.Group();
+  g.name = 'trees';
+  const crownGeo = new THREE.IcosahedronGeometry(1, 1);
+  const trunkGeo = new THREE.CylinderGeometry(0.12, 0.18, 1, 6);
+  trunkGeo.translate(0, 0.5, 0);
+  const crowns = new THREE.InstancedMesh(crownGeo, new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), trees.length);
+  const trunks = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 1 }), trees.length);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3();
+  const c = new THREE.Color(), fallback = new THREE.Color('#3f6b35');
+  trees.forEach((t, i) => {
+    const y0 = H(t.atXZ[0], t.atXZ[1]);
+    const r = t.crownRadiusM;
+    // copa: elipsoide com raio medido; altura vertical até o topo medido (mín. 1,2 m de tronco)
+    const crownH = Math.max(1.2, Math.min(t.heightM - 1.2, r * 1.6)) / 2;
+    pos.set(t.atXZ[0], y0 + t.heightM - crownH, t.atXZ[1]);
+    m.compose(pos, q, sc.set(r, crownH, r));
+    crowns.setMatrixAt(i, m);
+    // cor medida (aérea, lavada): escurece e satura um pouco para não parecer cinza
+    if (t.color) c.set(t.color).offsetHSL(0, 0.15, -0.08); else c.copy(fallback);
+    crowns.setColorAt(i, c);
+    pos.set(t.atXZ[0], y0, t.atXZ[1]);
+    m.compose(pos, q, sc.set(1, Math.max(0.5, t.heightM - 2 * crownH + 0.3), 1));
+    trunks.setMatrixAt(i, m);
+  });
+  crowns.castShadow = true;
+  crowns.receiveShadow = true;
+  trunks.castShadow = true;
+  g.add(trunks, crowns);
   return g;
 }
 

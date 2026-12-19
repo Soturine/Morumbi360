@@ -5,11 +5,12 @@ import {
 import type { LoadedVenue } from '../data/venues.ts';
 import { CameraController } from './controls.ts';
 import { pickRay, type PickResult } from './picking.ts';
+import { createFieldRoot, fieldToWorld, worldToField } from './frame.ts';
 import { buildPitch, buildTrack } from './build/pitch.ts';
 import { buildFacade, buildGround, buildTiers, sectorOutline } from './build/structure.ts';
 import { CrowdLayer, SeatLayer } from './build/seats.ts';
 import { buildContext, buildFeatures, type FeatureGroup } from './build/features.ts';
-import type { VenueContext } from '@m360/stadium-core';
+import { terrainHeight, type VenueContext } from '@m360/stadium-core';
 import { FlagLayer, MatchSim } from './build/match.ts';
 
 export type QualityLevel = 'baixa' | 'media' | 'alta';
@@ -33,6 +34,8 @@ const QUALITY: Record<QualityLevel, { dpr: number; shadows: number; seatStride: 
 export class StadiumRenderer {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
+  /** Conteúdo no frame do campo (espelho em Z para orientação real; ver frame.ts). */
+  readonly world = createFieldRoot();
   readonly camera = new THREE.PerspectiveCamera(50, 1, 0.1, 3000);
   readonly controls: CameraController;
   private readonly sun = new THREE.DirectionalLight(0xffffff, 2.2);
@@ -70,12 +73,12 @@ export class StadiumRenderer {
     this.scene.fog = new THREE.Fog('#9cc3e6', 700, 2200);
     this.controls = new CameraController(this.camera, canvas);
     this.controls.onChange = () => this.invalidate();
-    this.scene.add(this.hemi, this.sun, this.sun.target, this.nightLight, this.nightLight.target);
+    this.scene.add(this.hemi, this.sun, this.sun.target, this.nightLight, this.nightLight.target, this.world);
     this.marker = new THREE.Mesh(new THREE.ConeGeometry(1.2, 3, 16), new THREE.MeshBasicMaterial({ color: '#ffd23f', depthTest: false }));
     this.marker.rotation.x = Math.PI;
     this.marker.renderOrder = 20;
     this.marker.visible = false;
-    this.scene.add(this.marker);
+    this.world.add(this.marker);
     this.buildStatic();
     this.setQuality(quality);
     canvas.addEventListener('webglcontextlost', this.onLost, false);
@@ -87,15 +90,15 @@ export class StadiumRenderer {
 
   private buildStatic() {
     const { pack, model, tierMesh } = this.venue;
-    this.scene.add(buildGround(model));
-    if (pack.bowl.track) this.scene.add(buildTrack({ coeffs: pack.bowl.track.inner.coeffs }, { coeffs: pack.bowl.track.outer.coeffs }));
-    this.scene.add(buildPitch(pack.field.lengthM, pack.field.widthM, this.renderer.capabilities.getMaxAnisotropy()));
-    this.scene.add(buildTiers(tierMesh));
-    this.scene.add(buildFacade(model, pack.bowl.facadeHeightM.value));
+    this.world.add(buildGround(model));
+    if (pack.bowl.track) this.world.add(buildTrack({ coeffs: pack.bowl.track.inner.coeffs }, { coeffs: pack.bowl.track.outer.coeffs }));
+    this.world.add(buildPitch(pack.field.lengthM, pack.field.widthM, this.renderer.capabilities.getMaxAnisotropy()));
+    this.world.add(buildTiers(tierMesh));
+    this.world.add(buildFacade(model, pack.bowl.facadeHeightM.value));
     this.features = buildFeatures(pack, model);
-    this.scene.add(this.features.group);
+    this.world.add(this.features.group);
     this.match = new MatchSim(pack.field.lengthM, pack.field.widthM);
-    this.scene.add(this.match.group);
+    this.world.add(this.match.group);
     // bandeiras ilustrativas no nível superior atrás dos gols
     const spots: { x: number; y: number; z: number; yaw: number; color: string }[] = [];
     const sup = [...model.levels].sort((a, b) => b.order - a.order)[0];
@@ -111,23 +114,28 @@ export class StadiumRenderer {
       });
     }
     this.flags = new FlagLayer(spots);
-    this.scene.add(this.flags.group);
+    this.world.add(this.flags.group);
   }
 
   /** Entorno (OSM) carregado sob demanda; não afeta métricas. */
   setContext(ctx: VenueContext | null) {
     if (this.contextGroup) {
-      this.scene.remove(this.contextGroup);
-      this.contextGroup.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.Sprite) { o.geometry.dispose(); const m = o.material as THREE.Material & { map?: THREE.Texture }; m.map?.dispose(); m.dispose(); } });
+      this.world.remove(this.contextGroup);
+      this.contextGroup.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.Sprite) { o.geometry.dispose(); disposeMaterial(o.material); } });
       this.contextGroup = null;
     }
     const plain = this.scene.getObjectByName('ground-outside');
     if (ctx) {
       this.contextGroup = buildContext(ctx);
-      this.scene.add(this.contextGroup);
+      this.world.add(this.contextGroup);
       // com relevo, a planície de fundo desce abaixo do ponto mais baixo da grade (vira só o horizonte)
       if (plain && ctx.terrain) plain.position.y = Math.min(...ctx.terrain.heightsDm) / 10 - 1.5;
-    } else if (plain) plain.position.y = -0.1;
+      const ter = ctx.terrain;
+      this.controls.groundAt = ter ? (x, z) => terrainHeight(ter, x, z) : null;
+    } else {
+      if (plain) plain.position.y = -0.1;
+      this.controls.groundAt = null;
+    }
     this.invalidate();
   }
 
@@ -149,12 +157,12 @@ export class StadiumRenderer {
     }
     // reconstruir assentos (stride depende da qualidade)
     if (this.seats) {
-      this.scene.remove(this.seats.group);
+      this.world.remove(this.seats.group);
       this.seats.dispose();
     }
     this.seats = new SeatLayer(this.venue.seats, this.venue.model.levels.length, cfg.seatStride);
-    this.scene.add(this.seats.group);
-    this.scene.traverse((o) => { if (o instanceof THREE.Mesh) (o.material as THREE.Material).needsUpdate = true; });
+    this.world.add(this.seats.group);
+    this.scene.traverse((o) => { if (o instanceof THREE.Mesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.needsUpdate = true; });
     this.invalidate();
   }
 
@@ -178,7 +186,7 @@ export class StadiumRenderer {
     const d = enuUpToField(pack.geo, sunDirectionEnu(sp));
     const el = sp.elevationDeg;
     const day = THREE.MathUtils.smoothstep(el, -4, 8);
-    this.sun.position.set(d[0] * 500, d[1] * 500, d[2] * 500);
+    this.sun.position.copy(fieldToWorld([d[0] * 500, d[1] * 500, d[2] * 500]));
     this.sun.target.position.set(0, 0, 0);
     this.sun.intensity = 2.6 * day;
     const warm = THREE.MathUtils.smoothstep(el, 0, 20);
@@ -190,7 +198,7 @@ export class StadiumRenderer {
     // iluminação de jogo noturna ilustrativa (disposição real dos refletores não modelada)
     this.nightLight.intensity = 1.6 * (1 - day);
     this.features?.setNight(day < 0.3);
-    this.nightLight.position.set(0, 300, 60);
+    this.nightLight.position.copy(fieldToWorld([0, 300, 60]));
     this.renderer.toneMappingExposure = 0.9 + 0.25 * (1 - day);
     this.invalidate();
     return sp;
@@ -199,7 +207,7 @@ export class StadiumRenderer {
   setScenario(opts: { crowdDensity: number; standing: boolean; match: boolean; flags: boolean; hiddenLevels: Set<number>; excludeNear?: Vec3 | null }) {
     if (!this.crowd) {
       this.crowd = new CrowdLayer(this.venue.seats);
-      this.scene.add(this.crowd.group);
+      this.world.add(this.crowd.group);
     }
     this.crowd.update(opts.crowdDensity, opts.standing, QUALITY[this.quality].crowdMax, opts.hiddenLevels, opts.excludeNear ? { x: opts.excludeNear[0], y: opts.excludeNear[1], z: opts.excludeNear[2], r: 0.75 } : null);
     if (this.match) this.match.group.visible = opts.match;
@@ -225,7 +233,7 @@ export class StadiumRenderer {
 
   highlightSector(sectorId: string | null) {
     if (this.outline) {
-      this.scene.remove(this.outline);
+      this.world.remove(this.outline);
       this.outline.geometry.dispose();
       (this.outline.material as THREE.Material).dispose();
       this.outline = null;
@@ -235,7 +243,7 @@ export class StadiumRenderer {
       const r = sectorTRange(this.venue.model, s);
       if (r) {
         this.outline = sectorOutline(this.venue.model, s.levelId, r, 0xffd23f);
-        this.scene.add(this.outline);
+        this.world.add(this.outline);
       }
     }
     this.invalidate();
@@ -259,7 +267,8 @@ export class StadiumRenderer {
     const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     const ray = new THREE.Raycaster();
     ray.setFromCamera(ndc, this.camera);
-    return { o: [ray.ray.origin.x, ray.ray.origin.y, ray.ray.origin.z], d: [ray.ray.direction.x, ray.ray.direction.y, ray.ray.direction.z] };
+    // raio no mundo → frame do campo (a BVH do core está no frame do campo)
+    return { o: worldToField(ray.ray.origin), d: worldToField(ray.ray.direction) };
   }
 
   private onPointerUp = (e: PointerEvent) => {
@@ -282,9 +291,9 @@ export class StadiumRenderer {
   /** Renderiza uma pose arbitrária para imagem (miniaturas do comparador), sem alterar a câmera principal. */
   renderPoseToDataUrl(pose: CameraPose, width = 480, height = 300): string {
     const cam = new THREE.PerspectiveCamera(pose.vFovDeg, width / height, 0.1, 3000);
-    cam.position.set(pose.eye[0], pose.eye[1], pose.eye[2]);
+    cam.position.copy(fieldToWorld(pose.eye));
     const f = [Math.sin(pose.yaw) * Math.cos(pose.pitch), Math.sin(pose.pitch), Math.cos(pose.yaw) * Math.cos(pose.pitch)];
-    cam.lookAt(pose.eye[0] + f[0]!, pose.eye[1] + f[1]!, pose.eye[2] + f[2]!);
+    cam.lookAt(fieldToWorld([pose.eye[0] + f[0]!, pose.eye[1] + f[1]!, pose.eye[2] + f[2]!]));
     const marker = this.marker.visible;
     this.marker.visible = false;
     const size = new THREE.Vector2();
@@ -358,12 +367,18 @@ export class StadiumRenderer {
     this.scene.traverse((o) => {
       if (o instanceof THREE.Mesh || o instanceof THREE.Line) {
         o.geometry.dispose();
-        const m = o.material as THREE.Material & { map?: THREE.Texture };
-        m.map?.dispose();
-        m.dispose();
+        disposeMaterial(o.material);
       }
     });
     this.renderer.dispose();
+  }
+}
+
+/** Libera material (ou lista de materiais, como a do telão) e a textura `map`, se houver. */
+export function disposeMaterial(material: THREE.Material | THREE.Material[]) {
+  for (const m of Array.isArray(material) ? material : [material]) {
+    (m as THREE.Material & { map?: THREE.Texture | null }).map?.dispose();
+    m.dispose();
   }
 }
 

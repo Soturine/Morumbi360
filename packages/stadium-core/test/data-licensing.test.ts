@@ -4,8 +4,8 @@ import { join } from 'node:path';
 
 // Guarda de licença dos dados versionados (auditoria de 2026-12-19, item 9; ADR-022).
 // Todo dado gerado que vai para o repositório só pode citar fontes com licença conhecida.
-// Se este teste falhar depois de ingerir o MDT do GeoSampa localmente, o context.json atual é derivado
-// de dado sem licença explícita: não faça commit dele (rode `npm run venue:build` sem o terrain-mdt.json).
+// Os dados GeoSampa (MDT/MDS 2020) têm licença conhecida (CC BY-SA, ADR-028); uma fonte nova sem licença
+// explícita faz este teste falhar até ser resolvida.
 const root = join(__dirname, '..', '..', '..');
 const venues = ['morumbi'];
 

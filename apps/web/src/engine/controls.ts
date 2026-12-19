@@ -1,17 +1,26 @@
 import * as THREE from 'three';
 import { type CameraPose, constrainLook, easeInOutCubic, forwardFromYawPitch, lerpPose } from '@m360/stadium-core';
+import { fieldToWorld, worldToField } from './frame.ts';
 
 /**
  * Controle de câmera próprio (sem OrbitControls) com dois modos:
  *  - órbita: esferas em torno de um alvo, com amortecimento, pinça e teclado;
  *  - assento: posição fixa no olho, olhar livre limitado em torno da direção base.
+ * Todo o estado (θ, alvo, poses) fica no FRAME DO CAMPO; só ao aplicar na câmera converte para o mundo
+ * (frame.ts). Como o mundo deixou de ser espelhado, os sinais de arraste/teclado foram invertidos para manter
+ * o mesmo comportamento na tela.
  * Transições interpoladas por pose; uma nova transição cancela a anterior.
  */
 export interface OrbitState { radius: number; theta: number; phi: number; target: THREE.Vector3 }
 
 export const ORBIT_LIMITS = { minRadius: 25, maxRadius: 650, minPhi: 0.08, maxPhi: 1.45 } as const;
 
+/** Folga mínima da câmera de órbita sobre o terreno, em metros. */
+export const ORBIT_GROUND_CLEARANCE_M = 3;
+
 export class CameraController {
+  /** Altura do terreno no frame do campo (x, z); definida quando o entorno com relevo é carregado. */
+  groundAt: ((x: number, z: number) => number) | null = null;
   mode: 'orbit' | 'seat' = 'orbit';
   orbit: OrbitState = { radius: 360, theta: 0.6, phi: 0.95, target: new THREE.Vector3(0, 0, 0) };
   private orbitGoal: OrbitState = { radius: 360, theta: 0.6, phi: 0.95, target: new THREE.Vector3() };
@@ -55,9 +64,10 @@ export class CameraController {
   }
 
   currentPose(): CameraPose {
-    const f = new THREE.Vector3();
-    this.camera.getWorldDirection(f);
-    return { eye: [this.camera.position.x, this.camera.position.y, this.camera.position.z], yaw: Math.atan2(f.x, f.z), pitch: Math.asin(THREE.MathUtils.clamp(f.y, -1, 1)), vFovDeg: this.camera.fov };
+    const w = new THREE.Vector3();
+    this.camera.getWorldDirection(w);
+    const f = worldToField(w);
+    return { eye: worldToField(this.camera.position), yaw: Math.atan2(f[0], f[2]), pitch: Math.asin(THREE.MathUtils.clamp(f[1], -1, 1)), vFovDeg: this.camera.fov };
   }
 
   enterSeat(pose: CameraPose, now: number) {
@@ -82,8 +92,9 @@ export class CameraController {
     this.seatBase = null;
     this.transition = null;
     // volta para uma vista elevada do mesmo lado em que a pessoa estava (contexto preservado)
-    const p = this.camera.position;
-    const r = Math.min(ORBIT_LIMITS.maxRadius, Math.max(80, p.length()));
+    const [px, py, pz] = worldToField(this.camera.position);
+    const p = { x: px, y: py, z: pz };
+    const r = Math.min(ORBIT_LIMITS.maxRadius, Math.max(80, Math.hypot(px, py, pz)));
     this.orbit = { radius: r, theta: Math.atan2(p.x, p.z), phi: Math.min(ORBIT_LIMITS.maxPhi, Math.max(ORBIT_LIMITS.minPhi, Math.acos(THREE.MathUtils.clamp(p.y / r, -1, 1)))), target: new THREE.Vector3() };
     this.orbitGoal = { radius: 330, theta: this.orbit.theta, phi: 0.85, target: new THREE.Vector3() };
     this.onChange();
@@ -114,17 +125,19 @@ export class CameraController {
     o.phi += (g.phi - o.phi) * k;
     o.target.lerp(g.target, k);
     const sp = new THREE.Vector3().setFromSphericalCoords(o.radius, o.phi, o.theta).add(o.target);
-    this.camera.position.copy(sp);
+    // com relevo real, uma órbita baixa pode entrar no morro: a câmera fica sempre acima do chão
+    if (this.groundAt) sp.y = Math.max(sp.y, this.groundAt(sp.x, sp.z) + ORBIT_GROUND_CLEARANCE_M);
+    this.camera.position.copy(fieldToWorld([sp.x, sp.y, sp.z]));
     this.camera.up.set(0, 1, 0);
-    this.camera.lookAt(o.target);
+    this.camera.lookAt(fieldToWorld([o.target.x, o.target.y, o.target.z]));
     return this.isAnimating(now);
   }
 
   private applyPose(p: CameraPose) {
-    this.camera.position.set(p.eye[0], p.eye[1], p.eye[2]);
+    this.camera.position.copy(fieldToWorld(p.eye));
     const f = forwardFromYawPitch(p.yaw, p.pitch);
     this.camera.up.set(0, 1, 0);
-    this.camera.lookAt(p.eye[0] + f[0], p.eye[1] + f[1], p.eye[2] + f[2]);
+    this.camera.lookAt(fieldToWorld([p.eye[0] + f[0], p.eye[1] + f[1], p.eye[2] + f[2]]));
     if (Math.abs(this.camera.fov - p.vFovDeg) > 1e-3) {
       this.camera.fov = p.vFovDeg;
       this.camera.updateProjectionMatrix();
@@ -154,13 +167,13 @@ export class CameraController {
     const s = 0.005;
     if (this.mode === 'seat' && this.seatBase) {
       const fovK = this.camera.fov / 60;
-      const c = constrainLook(this.seatBase, this.seatLook.yaw + dx * s * fovK, this.seatLook.pitch + dy * s * fovK);
+      const c = constrainLook(this.seatBase, this.seatLook.yaw - dx * s * fovK, this.seatLook.pitch + dy * s * fovK);
       this.seatLook = c;
       this.transition = null;
     } else if (e.shiftKey || e.buttons === 2) {
       this.pan(dx, dy);
     } else {
-      this.orbitGoal.theta -= dx * s;
+      this.orbitGoal.theta += dx * s;
       this.orbitGoal.phi = THREE.MathUtils.clamp(this.orbitGoal.phi - dy * s, ORBIT_LIMITS.minPhi, ORBIT_LIMITS.maxPhi);
     }
     this.onChange();
@@ -185,7 +198,8 @@ export class CameraController {
   private pan(dx: number, dy: number) {
     const k = this.orbit.radius * 0.0015;
     const t = this.orbitGoal.theta;
-    const right = new THREE.Vector3(Math.cos(t), 0, -Math.sin(t));
+    // direita da tela, no frame do campo (câmera no ângulo de campo t olhando para o alvo)
+    const right = new THREE.Vector3(-Math.cos(t), 0, Math.sin(t));
     const fwd = new THREE.Vector3(Math.sin(t), 0, Math.cos(t));
     this.orbitGoal.target.addScaledVector(right, -dx * k).addScaledVector(fwd, -dy * k);
     this.orbitGoal.target.clampLength(0, 160);
@@ -196,15 +210,15 @@ export class CameraController {
     let handled = true;
     if (this.mode === 'seat' && this.seatBase) {
       const look = { ...this.seatLook };
-      if (e.key === 'ArrowLeft') look.yaw += step;
-      else if (e.key === 'ArrowRight') look.yaw -= step;
+      if (e.key === 'ArrowLeft') look.yaw -= step;
+      else if (e.key === 'ArrowRight') look.yaw += step;
       else if (e.key === 'ArrowUp') look.pitch += step;
       else if (e.key === 'ArrowDown') look.pitch -= step;
       else handled = false;
       if (handled) this.seatLook = constrainLook(this.seatBase, look.yaw, look.pitch);
     } else {
-      if (e.key === 'ArrowLeft') this.orbitGoal.theta += step;
-      else if (e.key === 'ArrowRight') this.orbitGoal.theta -= step;
+      if (e.key === 'ArrowLeft') this.orbitGoal.theta -= step;
+      else if (e.key === 'ArrowRight') this.orbitGoal.theta += step;
       else if (e.key === 'ArrowUp') this.orbitGoal.phi = Math.max(ORBIT_LIMITS.minPhi, this.orbitGoal.phi - step);
       else if (e.key === 'ArrowDown') this.orbitGoal.phi = Math.min(ORBIT_LIMITS.maxPhi, this.orbitGoal.phi + step);
       else if (e.key === '+' || e.key === '=') this.zoomBy(0.85);

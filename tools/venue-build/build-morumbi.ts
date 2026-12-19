@@ -5,7 +5,7 @@
  * Determinístico: mesma entrada → mesma saída (sem relógio, sem aleatoriedade).
  * Uso: node tools/venue-build/build-morumbi.ts
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import {
@@ -88,7 +88,7 @@ function fitWithStats(name: string, coords: [number, number][], evidence: unknow
 const osmEv = (what: string, extra: Record<string, unknown> = {}) => ({
   confidence: 'RECONSTRUCTED',
   sourceIds: ['osm'],
-  method: `${what}: polígono OSM projetado (equiretangular local) no frame do campo e ajustado por série de Fourier com ${HARMONICS} harmônicos.`,
+  method: `${what}: polígono OSM projetado (ENU elipsoidal WGS84, ADR-023) no frame do campo e ajustado por série de Fourier com ${HARMONICS} harmônicos.`,
   uncertaintyM: 2,
   ...extra,
 });
@@ -103,7 +103,8 @@ const trackOuter = fitWithStats('pista externa', osm.trackOuter.coords, osmEv('P
 
 const superior = cur.levels.find((l: { id: string }) => l.id === 'superior');
 const p = superior.profile;
-const facadeTop = p.startHeightM + (p.rows - 1) * p.riserM + 1.2;
+// medido quando houver (LiDAR); senão derivado do topo do perfil superior + parapeito
+const facadeTop = cur.facadeHeight.valueM ?? p.startHeightM + (p.rows - 1) * p.riserM + 1.2;
 
 const gateByRef = new Map<string, { coord: [number, number]; osm: string }>(osm.gates.map((g: { ref: string; coord: [number, number]; osm: string }) => [g.ref, g]));
 const gates = cur.gates.map((g: { id: string; label: string; osmRef: string | null; notes?: string }) => {
@@ -239,14 +240,27 @@ function buildFeatures(p: typeof pack): unknown[] {
       existenceEvidence: fs.lightRigEvidence.existence, geometryEvidence: fs.lightRigEvidence.geometry,
     });
   }
-  // Bancos: entre a linha lateral e a pista no lado indicado.
+  // Bancos: posição medida (xM) quando houver; senão entre a linha lateral e a pista no lado indicado.
   const halfW = pre.pack.field.widthM / 2;
   for (const b of fs.benches) {
     out.push({
-      kind: 'bench', id: b.id, label: b.label, description: `${b.seats} assentos, cobertura de vidro (ficha). Posição estimada.`,
-      centerXZ: [r2(fs.benchSideX * (halfW + 3.5)), b.zM], lengthM: b.lengthM, depthM: 2.4, seats: b.seats,
+      kind: 'bench', id: b.id, label: b.label,
+      description: b.description ?? `${b.seats} assentos, cobertura de vidro (ficha). Posição medida no LiDAR de 2020.`,
+      centerXZ: [r2(b.xM ?? fs.benchSideX * (halfW + 3.5)), b.zM], lengthM: b.lengthM, depthM: b.depthM ?? 2.4, ...(b.seats ? { seats: b.seats } : {}),
       existenceEvidence: fs.benchEvidence.existence, geometryEvidence: fs.benchEvidence.geometry,
     });
+  }
+  // Rampas dos túneis (medidas no LiDAR): todas com o mesmo trecho em z.
+  if (fs.tunnelRamps) {
+    const g = fs.tunnelRampGeometry;
+    for (const t of fs.tunnelRamps) {
+      out.push({
+        kind: 'tunnel-ramp', id: t.id, label: t.label,
+        description: `Rampa aberta de ~${t.widthM} m de largura que desce ~${g.dropM} m do nível do gramado até a entrada coberta do túnel, atrás do gol norte.`,
+        centerXZ: [t.xM, r2((g.zStartM + g.zEndM) / 2)], widthM: t.widthM, lengthM: r2(g.zEndM - g.zStartM), dropM: g.dropM, headingDeg: g.headingDeg,
+        existenceEvidence: fs.tunnelEvidence.existence, geometryEvidence: fs.tunnelEvidence.geometry,
+      });
+    }
   }
   const e = fs.emblem;
   out.push({
@@ -279,13 +293,98 @@ function buildFeatures(p: typeof pack): unknown[] {
       existenceEvidence: fs.hospitalityEvidence.existence, geometryEvidence: fs.hospitalityEvidence.geometry,
     });
   }
+  // Tribunas: ocupam o fundo do nível (últimos `depthM` metros), cobertas, sob a laje do superior.
+  for (const tb of fs.tribunes) {
+    const lv = model.levelById(tb.levelId)!.profile;
+    const back = lv.startOffsetM + lv.rows * lv.treadM;
+    const front = back - tb.depthM;
+    const rowAtFront = Math.max(0, (front - lv.startOffsetM) / lv.treadM);
+    const bottom = lv.startHeightM + rowAtFront * lv.riserM;
+    const rowsIn = Math.max(0, (back - superior.startOffsetM) / superior.treadM);
+    const top = superior.startHeightM + rowsIn * superior.riserM - 0.8 - 0.3;
+    out.push({
+      kind: 'tribune', id: tb.id, label: tb.label, purpose: tb.purpose,
+      description: tb.purpose === 'press' ? 'Tribuna de imprensa (documentada no lado leste do intermediário). Posição ao longo da lateral e tamanho estimados.' : 'Tribunas não comercializáveis do setor vermelho (alvará), com cobertura vermelha vista na foto aérea. Tamanho estimado.',
+      levelId: tb.levelId, angleDeg: tb.angleDeg, lengthM: tb.lengthM, depthM: tb.depthM, offsetM: r2(back - tb.depthM / 2),
+      bottomHeightM: r2(bottom), topHeightM: r2(Math.max(bottom + 2.5, Math.min(top, bottom + tb.heightM))), roofColor: tb.roofColor, ...(tb.places ? { places: tb.places } : {}),
+      existenceEvidence: tb.existence, geometryEvidence: tb.geometry,
+    });
+  }
+  // Raias: linhas a k·laneWidth da borda interna onde a largura local (até a borda externa OSM) comporta a raia.
+  {
+    const tl = fs.trackLanes;
+    const ti = pre.pack.bowl.track!.inner, to = pre.pack.bowl.track!.outer;
+    const arc = buildArcTable(ti);
+    const N = 720;
+    const samples = Array.from({ length: N }, (_, i) => {
+      const t = tAtArc(arc, (i / N) * arc.length);
+      return { q: evalCurve(ti, t), n: outwardNormal(ti, t), w: distanceToCurve(to, evalCurve(ti, t), 1024).distance };
+    });
+    // Trecho da reta principal: largura ≥ 8 raias. Fecha lacunas < 12 m (oscilação do ajuste da borda externa)
+    // e descarta trechos < 25 m; o mesmo trecho vale para as linhas 5–8.
+    const wideNeed = tl.mainStraightLanes * tl.laneWidthM - 1.0; // tolera a ondulação do ajuste da borda externa (±0,4 m)
+    const step = arc.length / N;
+    const wide = samples.map((x) => x.w >= wideNeed);
+    const runs = (mask: boolean[]) => {
+      const r: [number, number][] = []; // [início, comprimento] circulares
+      if (mask.every(Boolean)) return [[0, N] as [number, number]];
+      const s0 = mask.findIndex((v, i) => !v && mask[(i + 1) % N]);
+      if (s0 < 0) return r;
+      let cur = -1;
+      for (let j = 1; j <= N; j++) {
+        const i = (s0 + j) % N;
+        if (mask[i] && cur < 0) cur = j;
+        if ((!mask[i] || j === N) && cur >= 0) { r.push([(s0 + cur) % N, j - cur + (mask[i] ? 1 : 0)]); cur = -1; }
+      }
+      return r;
+    };
+    for (const [st, len] of runs(wide.map((v) => !v))) if (len * step < 12) for (let j = 0; j < len; j++) wide[(st + j) % N] = true;
+    const mainRuns = runs(wide).filter(([, len]) => len * step >= 25);
+    console.log(`raias: reta principal ${mainRuns.map(([, len]) => (len * step).toFixed(0) + ' m').join(', ') || 'não encontrada'}; lado x≈${mainRuns.map(([st, len]) => samples[(st + (len >> 1)) % N]!.q[0].toFixed(0)).join(',')}`);
+    const line = (id: string, label: string, desc: string, k: number, st: number, len: number) => {
+      const off = k * tl.laneWidthM;
+      const pts: Vec2[] = [];
+      for (let j = 0; j <= len; j++) { const { q, n } = samples[(st + j) % N]!; pts.push([r2(q[0] + n[0] * off), r2(q[1] + n[1] * off)]); }
+      out.push({ kind: 'track-decoration', id, label, description: desc, pathXZ: pts, widthM: tl.lineWidthM, colors: [tl.color], existenceEvidence: tl.existence, geometryEvidence: tl.geometry });
+    };
+    for (let k = 1; k <= tl.continuousLanes; k++) line(`raia-${k}`, `Linha da raia ${k}`, 'Linha de raia contínua (4 raias contínuas, ficha).', k, 0, N);
+    mainRuns.forEach(([st, len], r) => {
+      for (let k = tl.continuousLanes + 1; k <= tl.mainStraightLanes; k++) line(`raia-${k}${r ? `-${r + 1}` : ''}`, `Linha da raia ${k}`, 'Linha de raia só na reta principal (8 raias, ficha), onde a pista OSM é mais larga.', k, st, len);
+    });
+  }
   const td = fs.trackDecorations;
   const trackIn = pre.pack.bowl.track!.inner;
   const halfL = pre.pack.field.lengthM / 2;
   const tiArc0 = buildArcTable(trackIn);
   // Áreas pintadas atrás dos gols (camadas: a última desenhada fica por cima).
   // Cada camada vai da borda interna da pista até uma curva ondulada a profundidade d(x) para dentro.
-  for (const zs of td.zSign) {
+  // Pintura e fosso medidos no LiDAR MDS 2020 (tools/venue-build/lidar/infield_paint.py), quando houver;
+  // senão, ondas aproximadas lidas na foto aérea de 2022.
+  const infieldPath = join(venueDir, 'sources', 'lidar-infield.json');
+  const infield = existsSync(infieldPath) ? JSON.parse(readFileSync(infieldPath, 'utf8')) : null;
+  if (infield) {
+    const ev = fs.infieldPaintEvidence;
+    // tom canônico por classe (a cor da imagem aérea de 2020 vem lavada); a forma e a classe são medidas
+    const tone: Record<string, string> = fs.infieldPaintTones;
+    const ring = (poly: number[][]) => poly.map(([x, z]) => [r2(x!), r2(z!)] as Vec2);
+    infield.base.forEach((b: { polygon: number[][] }, k: number) => out.push({
+      kind: 'ground-paint', id: `faixa-grama-${k}`, label: 'Grama entre a pista e o fosso',
+      description: 'Faixa de grama fora da pista e nas cabeceiras, medida no LiDAR de 2020.',
+      polygonXZ: ring(b.polygon), color: tone.grass!, existenceEvidence: ev.existence, geometryEvidence: ev.geometry,
+    }));
+    const label: Record<string, string> = { white: 'Pintura branca', black: 'Pintura preta', red: 'Pintura vermelha', concrete: 'Piso de concreto' };
+    infield.paints.forEach((q: { cls: string; polygon: number[][] }, k: number) => out.push({
+      kind: 'ground-paint', id: `pintura-${q.cls}-${k}`, label: label[q.cls] ?? q.cls,
+      description: 'Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.',
+      polygonXZ: ring(q.polygon), color: tone[q.cls] ?? '#888888', existenceEvidence: ev.existence, geometryEvidence: ev.geometry,
+    }));
+    infield.moat.parts.forEach((poly: number[][], k: number) => out.push({
+      kind: 'ground-paint', id: `fosso-${k}`, label: 'Fosso',
+      description: `Fosso junto à arquibancada, ~${Math.abs(infield.moat.depthM).toFixed(1)} m abaixo do gramado (medido no LiDAR de 2020; desenhado como faixa escura).`,
+      polygonXZ: ring(poly), color: tone.moat!, existenceEvidence: ev.existence, geometryEvidence: ev.geometry,
+    }));
+  }
+  if (!infield) for (const zs of td.zSign) {
     const endName = zs > 0 ? 'norte' : 'sul';
     const goalZ = zs * (halfL + 1.2);
     // trecho da borda interna da pista além da linha de fundo
