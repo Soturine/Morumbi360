@@ -22,7 +22,7 @@ Nenhum marco é "concluído": todos ainda têm gates sem evidência, como GPU re
 | M6 | Ambiente: luz, sol, sombra, torcida, áudio | Parcial | Sol ≤ 0,05° contra SunCalc; sombra geométrica | Torcida e jogadores ilustrativos; orçamento de performance em GPU real (B06) |
 | M7 | Planejamento: preços com fonte, favoritos, links, canal oficial | Parcial | Favoritos e links (E2E); preços só do usuário (ADR-016) | Partidas e preços com fonte autorizada; acessos sem posição |
 | M8 | Grupos | Parcial | B10 PASS em inventário sintético | Sem inventário real (só região no Morumbi) |
-| M9 | Qualificação | Parcial | npm audit 0; axe 0; auditoria externa respondida; benchmarks em árvore limpa | B01–B04 e B06–B09 em GPU real; usabilidade (B12); revisão de segurança completa |
+| M9 | Qualificação | Parcial | npm audit 0; axe 0; auditoria externa respondida; benchmarks em árvore limpa; PR #2 (rascunho) | B01–B04 e B06–B09 em GPU real; usabilidade (B12); revisão de segurança completa |
 | M10 | Versão pública | Pendente | — | Decisão do dono, revisão de direitos (marca, ODbL, GeoSampa) e gates do M9 |
 | M11 | Comunidade | Pendente | — | Backend, moderação e LGPD |
 | M12 | Editor/CLI de venue packs | Pendente | `tools/venue-build` (scripts por estádio) | CLI genérica de validação, importação e exportação |

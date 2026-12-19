@@ -14,7 +14,7 @@ Atualizado em 2026-12-19 (ciclo 6, depois da auditoria externa). Branch de traba
 3. Elementos ainda ausentes: cabines de imprensa e tribuna (posição UNKNOWN), placas de publicidade, portões sem posição. Só com fonte.
 4. Editor/CLI de venue pack (M12) e segundo estádio real (M13).
 5. Auditorias: `npm audit` e axe estão feitos (0 achados depois da correção; ver ledger, ciclo 5b). Faltam revisão de segurança das entradas (links compartilháveis, preços) e teste com leitor de tela real.
-6. Abrir a PR de `feat/integral-run` para `main` com relatório, riscos e pendências. Só integrar depois dos gates aplicáveis e da revisão do dono.
+6. PR #2 (rascunho) aberta de `feat/integral-run` para `main`, com relatório, riscos e checklist. Não integrar sem a revisão do dono.
 7. CI remoto (GitHub Actions): precisa de decisão do dono por causa de possível custo em repo privado.
 
 ## Como ingerir o MDT do GeoSampa (manual)
