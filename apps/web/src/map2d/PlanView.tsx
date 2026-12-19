@@ -52,7 +52,7 @@ export function PlanView({ compact = false, onActivateSector }: { compact?: bool
   };
 
   return (
-    <div className="plan" style={{ height: '100%', display: 'grid', gridTemplateRows: 'auto 1fr', gap: 6 }}>
+    <div className="plan" style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)', gap: 6 }}>
       <div className="row" role="group" aria-label="Nível exibido na planta">
         {levels.map((l) => (
           <button key={l.id} className="btn small" aria-pressed={activeLevel === l.id} onClick={() => { setLevelId(l.id); useApp.setState({ selectedLevelId: l.id }); }}>

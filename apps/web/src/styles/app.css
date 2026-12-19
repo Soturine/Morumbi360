@@ -125,7 +125,7 @@ th { color: var(--muted); font-weight: 600; }
 .loading { display: grid; place-items: center; height: 100%; color: var(--muted); text-align: center; padding: 24px; }
 .spinner { width: 36px; height: 36px; border: 3px solid #333; border-top-color: var(--red); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 12px; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.plan2d-full { position: absolute; inset: 0; padding: 12px; display: grid; grid-template-rows: auto 1fr; gap: 8px; }
+.plan2d-full { position: absolute; inset: 0; padding: 12px; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
 .thumbs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .thumbs img { width: 100%; border-radius: 8px; border: 1px solid var(--line); aspect-ratio: 16 / 10; object-fit: cover; background: #000; }
 .sheet-handle { display: none; }

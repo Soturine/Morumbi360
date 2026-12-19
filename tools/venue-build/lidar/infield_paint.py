@@ -36,6 +36,10 @@ from pyproj import Transformer
 from scipy import ndimage
 import shapely
 from shapely.geometry import Polygon
+from shapely.ops import unary_union
+
+ISOLATED_MAX_M2 = 12.0  # mancha preta/cinza menor que isso só vale se encostar numa onda
+TOUCH_M = 0.75
 
 A_WGS84 = 6378137.0
 F_WGS84 = 1 / 298.257223563
@@ -223,15 +227,22 @@ def extract(top, rgb, clip, half, res, min_area=3.0, simplify=0.25, debug_png=No
         img[moat_mask] = (0, 60, 160)
         Image.fromarray(np.concatenate([np.clip(sm, 0, 255).astype(np.uint8), img], axis=1)).save(debug_png)
     names = order
-    paints = []
+    polys: dict[str, list[Polygon]] = {}
     for k, name in enumerate(names):
         if name == "grass":
             continue
         # preto pega sombra da arquibancada em manchas pequenas: abertura mais forte
         mask = ndimage.binary_opening(cls_img == k, iterations=3 if name == "black" else 1)
-        for p in cell_polygons(mask, half, res, simplify):
-            if p.area >= min_area:
-                paints.append({"cls": name, "color": "#%02x%02x%02x" % tuple(int(round(c)) for c in centers[k]), "areaM2": round(p.area, 1), "polygon": ring(p)})
+        polys[name] = [p for p in cell_polygons(mask, half, res, simplify) if p.area >= min_area]
+    # Mancha pequena preta ou cinza solta na grama é sombra, câmera ou gente, não pintura:
+    # só fica se encostar numa onda vermelha ou branca.
+    waves = unary_union(polys.get("red", []) + polys.get("white", []))
+    paints = []
+    for k, name in enumerate(names):
+        for p in polys.get(name, []):
+            if name in ("black", "concrete") and p.area < ISOLATED_MAX_M2 and (waves.is_empty or p.distance(waves) > TOUCH_M):
+                continue
+            paints.append({"cls": name, "color": "#%02x%02x%02x" % tuple(int(round(c)) for c in centers[k]), "areaM2": round(p.area, 1), "polygon": ring(p)})
     base_polys = [p for p in cell_polygons(ndimage.binary_closing(base_band, iterations=3) & region, half, res, simplify) if p.area > 50]
     return {
         "pitchLevelElevM": round(pitch_level, 2),
@@ -256,6 +267,8 @@ def selftest():
     rgb[(np.abs(X) < 30) & (np.abs(Z) < 30)] = (150, 70, 60)  # pista
     rgb[(X > 33) & (X < 37) & (np.abs(Z) < 4)] = CLASSES["white"]
     rgb[(X < -33) & (X > -38) & (np.abs(Z) < 6)] = CLASSES["black"]
+    rgb[(X > 33) & (X < 35.5) & (Z > 15) & (Z < 17.5)] = CLASSES["black"]  # mancha solta: sai
+    rgb[(X >= 37) & (X < 39.5) & (Z > -1) & (Z < 1.5)] = CLASSES["black"]  # encosta na onda branca: fica
     sq = lambda s: [[-s, -s], [s, -s], [s, s], [-s, s]]
     clip = {"trackOuter": sq(30), "bowlInner": [[57 * math.cos(a), 48 * math.sin(a)] for a in np.linspace(0, 2 * math.pi, 120, endpoint=False)],
             "field": {"lengthM": 40, "widthM": 30}}
@@ -264,7 +277,10 @@ def selftest():
     whites = [p for p in out["paints"] if p["cls"] == "white"]
     blacks = [p for p in out["paints"] if p["cls"] == "black"]
     assert len(whites) == 1 and abs(whites[0]["areaM2"] - 32) < 6, whites
-    assert len(blacks) == 1 and abs(blacks[0]["areaM2"] - 60) < 8, blacks
+    assert len(blacks) == 2, blacks
+    small, big = sorted(p["areaM2"] for p in blacks)
+    assert 3 < small < 7 and abs(big - 60) < 8, blacks  # ~5 m² junto da onda e ~60 m²
+    assert all(p["polygon"][0][1] < 10 for p in blacks), "mancha solta deveria sair"
     assert len(out["moat"]["parts"]) >= 1 and out["moat"]["areaM2"] > 500, out["moat"]["areaM2"]
     # conversão de coordenadas: a origem cai em (0, 0)
     x, z = to_field(np.array([-23.6]), np.array([-46.72]), {"lat": -23.6, "lon": -46.72, "fieldBearingDeg": 352.8})

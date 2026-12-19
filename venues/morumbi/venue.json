@@ -22184,56 +22184,6 @@
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
     [
-     18,
-     96
-    ],
-    [
-     17,
-     97.25
-    ],
-    [
-     17.75,
-     98
-    ],
-    [
-     18.5,
-     98
-    ],
-    [
-     19.5,
-     97
-    ],
-    [
-     18.75,
-     96
-    ]
-   ],
-   "color": "#1b1c1f",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-black-18",
-   "label": "Pintura preta",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
      -44.75,
      85.5
     ],
@@ -22363,7 +22313,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-19",
+   "id": "pintura-black-18",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -22581,7 +22531,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-20",
+   "id": "pintura-black-19",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -22683,7 +22633,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-21",
+   "id": "pintura-black-20",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -22773,7 +22723,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-22",
+   "id": "pintura-black-21",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -22899,7 +22849,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-23",
+   "id": "pintura-black-22",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -22977,7 +22927,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-24",
+   "id": "pintura-black-23",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -23031,123 +22981,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-25",
-   "label": "Pintura preta",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     -29.75,
-     60.5
-    ],
-    [
-     -30.5,
-     61.25
-    ],
-    [
-     -30.5,
-     62.5
-    ],
-    [
-     -29.75,
-     63.25
-    ],
-    [
-     -28.75,
-     63.25
-    ],
-    [
-     -28,
-     62.5
-    ],
-    [
-     -28.25,
-     61.5
-    ],
-    [
-     -29.25,
-     60.5
-    ]
-   ],
-   "color": "#1b1c1f",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-black-26",
-   "label": "Pintura preta",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     -6,
-     60.75
-    ],
-    [
-     -6,
-     62.5
-    ],
-    [
-     -5.25,
-     63.25
-    ],
-    [
-     -4,
-     63.25
-    ],
-    [
-     -3.25,
-     62.5
-    ],
-    [
-     -3.25,
-     61
-    ],
-    [
-     -4,
-     60.25
-    ],
-    [
-     -5.25,
-     60
-    ]
-   ],
-   "color": "#1b1c1f",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-black-27",
+   "id": "pintura-black-24",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -23213,7 +23047,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-28",
+   "id": "pintura-black-25",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -23387,7 +23221,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-29",
+   "id": "pintura-black-26",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -23529,7 +23363,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-30",
+   "id": "pintura-black-27",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -23627,103 +23461,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-31",
-   "label": "Pintura preta",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     -60.81,
-     2.62
-    ],
-    [
-     -60.81,
-     -14.31
-    ],
-    [
-     -61,
-     -14.5
-    ],
-    [
-     -61.06,
-     -14.69
-    ],
-    [
-     -61.06,
-     3.12
-    ]
-   ],
-   "color": "#1b1c1f",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-black-32",
-   "label": "Pintura preta",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     -60.75,
-     2.5
-    ],
-    [
-     -60.56,
-     2.35
-    ],
-    [
-     -60.56,
-     -14.06
-    ],
-    [
-     -60.75,
-     -14.25
-    ],
-    [
-     -60.81,
-     -14.31
-    ],
-    [
-     -60.81,
-     2.62
-    ]
-   ],
-   "color": "#1b1c1f",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-black-33",
+   "id": "pintura-black-28",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -23869,7 +23607,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-34",
+   "id": "pintura-black-29",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -23999,7 +23737,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-35",
+   "id": "pintura-black-30",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -24233,7 +23971,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-36",
+   "id": "pintura-black-31",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -24355,57 +24093,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-37",
-   "label": "Pintura preta",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     36.25,
-     -57.25
-    ],
-    [
-     35.5,
-     -56
-    ],
-    [
-     37,
-     -54.75
-    ],
-    [
-     37.5,
-     -54.75
-    ],
-    [
-     38.25,
-     -55.5
-    ],
-    [
-     37,
-     -57.25
-    ]
-   ],
-   "color": "#1b1c1f",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-black-38",
+   "id": "pintura-black-32",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -24491,107 +24179,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-39",
-   "label": "Pintura preta",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     7.75,
-     -58.5
-    ],
-    [
-     7,
-     -57.75
-    ],
-    [
-     7.75,
-     -56.75
-    ],
-    [
-     8.75,
-     -56.75
-    ],
-    [
-     9.75,
-     -57.75
-    ],
-    [
-     9,
-     -58.75
-    ]
-   ],
-   "color": "#1b1c1f",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-black-40",
-   "label": "Pintura preta",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     20,
-     -59
-    ],
-    [
-     19,
-     -57.75
-    ],
-    [
-     19.75,
-     -57
-    ],
-    [
-     20.5,
-     -57
-    ],
-    [
-     21.5,
-     -58
-    ],
-    [
-     20.75,
-     -59
-    ]
-   ],
-   "color": "#1b1c1f",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-black-41",
+   "id": "pintura-black-33",
    "label": "Pintura preta",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -24789,263 +24377,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-black-42",
-   "label": "Pintura preta",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     5,
-     -62.75
-    ],
-    [
-     4,
-     -61
-    ],
-    [
-     4.75,
-     -60.25
-    ],
-    [
-     5.75,
-     -60.5
-    ],
-    [
-     6.5,
-     -61.25
-    ],
-    [
-     6.5,
-     -61.75
-    ],
-    [
-     5.5,
-     -62.75
-    ]
-   ],
-   "color": "#1b1c1f",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-black-43",
-   "label": "Pintura preta",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     29.75,
-     -64.75
-    ],
-    [
-     28.5,
-     -63.25
-    ],
-    [
-     30,
-     -62
-    ],
-    [
-     29.25,
-     -61
-    ],
-    [
-     30.25,
-     -60.25
-    ],
-    [
-     31.25,
-     -61.25
-    ],
-    [
-     30.5,
-     -62
-    ],
-    [
-     30.5,
-     -62.5
-    ],
-    [
-     31,
-     -62.75
-    ],
-    [
-     31,
-     -63.25
-    ],
-    [
-     30.5,
-     -63.5
-    ],
-    [
-     30.75,
-     -64
-    ]
-   ],
-   "color": "#1b1c1f",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-black-44",
-   "label": "Pintura preta",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     7.75,
-     -65.25
-    ],
-    [
-     6.75,
-     -63.75
-    ],
-    [
-     7.75,
-     -62.75
-    ],
-    [
-     8.25,
-     -63
-    ],
-    [
-     8.5,
-     -62.5
-    ],
-    [
-     9.25,
-     -62.5
-    ],
-    [
-     9.5,
-     -63
-    ],
-    [
-     10,
-     -62.75
-    ],
-    [
-     10.75,
-     -63.5
-    ],
-    [
-     10,
-     -64.5
-    ],
-    [
-     8.5,
-     -65.25
-    ]
-   ],
-   "color": "#1b1c1f",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-black-45",
-   "label": "Pintura preta",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     16.5,
-     -69
-    ],
-    [
-     15.25,
-     -68.25
-    ],
-    [
-     15,
-     -67.5
-    ],
-    [
-     17.25,
-     -65.75
-    ],
-    [
-     18.5,
-     -67
-    ],
-    [
-     18.5,
-     -67.75
-    ],
-    [
-     17.75,
-     -68.5
-    ],
-    [
-     17.25,
-     -68.25
-    ]
-   ],
-   "color": "#1b1c1f",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-red-46",
+   "id": "pintura-red-34",
    "label": "Pintura vermelha",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -25163,7 +24495,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-red-47",
+   "id": "pintura-red-35",
    "label": "Pintura vermelha",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -25253,7 +24585,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-red-48",
+   "id": "pintura-red-36",
    "label": "Pintura vermelha",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -25347,7 +24679,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-red-49",
+   "id": "pintura-red-37",
    "label": "Pintura vermelha",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -25405,7 +24737,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-red-50",
+   "id": "pintura-red-38",
    "label": "Pintura vermelha",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -25467,7 +24799,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-red-51",
+   "id": "pintura-red-39",
    "label": "Pintura vermelha",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -25733,7 +25065,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-red-52",
+   "id": "pintura-red-40",
    "label": "Pintura vermelha",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -25791,7 +25123,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-red-53",
+   "id": "pintura-red-41",
    "label": "Pintura vermelha",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -25909,7 +25241,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-red-54",
+   "id": "pintura-red-42",
    "label": "Pintura vermelha",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -25963,7 +25295,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-red-55",
+   "id": "pintura-red-43",
    "label": "Pintura vermelha",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -26157,7 +25489,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-red-56",
+   "id": "pintura-red-44",
    "label": "Pintura vermelha",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -26295,7 +25627,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-red-57",
+   "id": "pintura-red-45",
    "label": "Pintura vermelha",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -26345,7 +25677,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-red-58",
+   "id": "pintura-red-46",
    "label": "Pintura vermelha",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -26567,7 +25899,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-red-59",
+   "id": "pintura-red-47",
    "label": "Pintura vermelha",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -26621,7 +25953,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-red-60",
+   "id": "pintura-red-48",
    "label": "Pintura vermelha",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -26699,65 +26031,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-61",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     16,
-     94.5
-    ],
-    [
-     15.25,
-     95.25
-    ],
-    [
-     16.5,
-     95.75
-    ],
-    [
-     16.75,
-     96.25
-    ],
-    [
-     19,
-     96
-    ],
-    [
-     21,
-     93
-    ],
-    [
-     20.5,
-     92.75
-    ],
-    [
-     18,
-     94
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-62",
+   "id": "pintura-concrete-49",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -26923,237 +26197,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-63",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     -11.5,
-     89.75
-    ],
-    [
-     -11,
-     90.5
-    ],
-    [
-     -8,
-     90.5
-    ],
-    [
-     -7.75,
-     91
-    ],
-    [
-     -5.75,
-     91.25
-    ],
-    [
-     -1.25,
-     91
-    ],
-    [
-     -1.5,
-     90.5
-    ],
-    [
-     -3.5,
-     90
-    ],
-    [
-     -4.75,
-     90.25
-    ],
-    [
-     -8.5,
-     89.5
-    ],
-    [
-     -9.25,
-     89.75
-    ],
-    [
-     -10.25,
-     89.25
-    ],
-    [
-     -11,
-     89.25
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-64",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     6,
-     89.25
-    ],
-    [
-     1.75,
-     90.25
-    ],
-    [
-     1.5,
-     91
-    ],
-    [
-     2,
-     91.25
-    ],
-    [
-     8.75,
-     90.25
-    ],
-    [
-     9.5,
-     90
-    ],
-    [
-     9.75,
-     89.25
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-65",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     -22,
-     86.75
-    ],
-    [
-     -18.75,
-     88.25
-    ],
-    [
-     -18,
-     88
-    ],
-    [
-     -17.75,
-     88.5
-    ],
-    [
-     -15.75,
-     89.25
-    ],
-    [
-     -14.75,
-     89.25
-    ],
-    [
-     -13,
-     90
-    ],
-    [
-     -11.75,
-     89.75
-    ],
-    [
-     -12.75,
-     88.75
-    ],
-    [
-     -14.25,
-     88.75
-    ],
-    [
-     -15.5,
-     88
-    ],
-    [
-     -16.75,
-     88
-    ],
-    [
-     -17.5,
-     87.5
-    ],
-    [
-     -18.25,
-     87.75
-    ],
-    [
-     -18.5,
-     86.75
-    ],
-    [
-     -20,
-     86.75
-    ],
-    [
-     -21.5,
-     86
-    ],
-    [
-     -22,
-     86.25
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-66",
+   "id": "pintura-concrete-50",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -27227,65 +26271,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-67",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     -27.25,
-     83
-    ],
-    [
-     -27,
-     84.25
-    ],
-    [
-     -25.5,
-     84.75
-    ],
-    [
-     -24.25,
-     85.75
-    ],
-    [
-     -23.25,
-     85.5
-    ],
-    [
-     -23.75,
-     84.75
-    ],
-    [
-     -24.75,
-     84.5
-    ],
-    [
-     -26,
-     83.25
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-68",
+   "id": "pintura-concrete-51",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -27363,7 +26349,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-69",
+   "id": "pintura-concrete-52",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -27445,61 +26431,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-70",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     -47.25,
-     76.25
-    ],
-    [
-     -46.5,
-     76.75
-    ],
-    [
-     -45.5,
-     79
-    ],
-    [
-     -44,
-     78.25
-    ],
-    [
-     -46.25,
-     76
-    ],
-    [
-     -46.5,
-     75.25
-    ],
-    [
-     -47.25,
-     75.5
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-71",
+   "id": "pintura-concrete-53",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -27569,7 +26501,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-72",
+   "id": "pintura-concrete-54",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -27655,73 +26587,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-73",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     50,
-     69.25
-    ],
-    [
-     48.5,
-     71.75
-    ],
-    [
-     49,
-     72.5
-    ],
-    [
-     50.75,
-     70.5
-    ],
-    [
-     52.25,
-     69.75
-    ],
-    [
-     51.75,
-     69
-    ],
-    [
-     52.25,
-     68
-    ],
-    [
-     51.75,
-     67.5
-    ],
-    [
-     51,
-     67.75
-    ],
-    [
-     51,
-     68.5
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-74",
+   "id": "pintura-concrete-55",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -28015,7 +26881,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-75",
+   "id": "pintura-concrete-56",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -28109,105 +26975,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-76",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     -60.75,
-     62.5
-    ],
-    [
-     -60.25,
-     64.25
-    ],
-    [
-     -59.75,
-     64.5
-    ],
-    [
-     -59.75,
-     65.25
-    ],
-    [
-     -59,
-     65.75
-    ],
-    [
-     -57.75,
-     68.5
-    ],
-    [
-     -56.75,
-     69.75
-    ],
-    [
-     -56.25,
-     69.75
-    ],
-    [
-     -56.25,
-     68.75
-    ],
-    [
-     -55.5,
-     68
-    ],
-    [
-     -56.5,
-     67.5
-    ],
-    [
-     -57,
-     66.75
-    ],
-    [
-     -56.75,
-     66.25
-    ],
-    [
-     -57.75,
-     66
-    ],
-    [
-     -58,
-     65.25
-    ],
-    [
-     -59,
-     64.5
-    ],
-    [
-     -59,
-     63.25
-    ],
-    [
-     -59.75,
-     62.25
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-77",
+   "id": "pintura-concrete-57",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -28269,7 +27037,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-78",
+   "id": "pintura-concrete-58",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -28375,115 +27143,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-79",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     -28.25,
-     61.25
-    ],
-    [
-     -27.75,
-     63.5
-    ],
-    [
-     -28,
-     65.5
-    ],
-    [
-     -26.75,
-     65.75
-    ],
-    [
-     -26.5,
-     61
-    ],
-    [
-     -27.5,
-     60.5
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-80",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     -43.5,
-     54.5
-    ],
-    [
-     -43.5,
-     60.25
-    ],
-    [
-     -42.75,
-     64
-    ],
-    [
-     -42,
-     65
-    ],
-    [
-     -41.75,
-     64
-    ],
-    [
-     -42.25,
-     63.25
-    ],
-    [
-     -42.75,
-     59.75
-    ],
-    [
-     -42.75,
-     54.75
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-81",
+   "id": "pintura-concrete-59",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -28533,7 +27193,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-82",
+   "id": "pintura-concrete-60",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -28727,7 +27387,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-83",
+   "id": "pintura-concrete-61",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -28953,7 +27613,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-84",
+   "id": "pintura-concrete-62",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -29099,57 +27759,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-85",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     -60.75,
-     33.75
-    ],
-    [
-     -60.75,
-     35
-    ],
-    [
-     -60.25,
-     35.5
-    ],
-    [
-     -58.5,
-     34
-    ],
-    [
-     -59.5,
-     32.75
-    ],
-    [
-     -60,
-     32.75
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-86",
+   "id": "pintura-concrete-63",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -29199,7 +27809,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-87",
+   "id": "pintura-concrete-64",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -29257,7 +27867,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-88",
+   "id": "pintura-concrete-65",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -29363,7 +27973,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-89",
+   "id": "pintura-concrete-66",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -29429,7 +28039,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-90",
+   "id": "pintura-concrete-67",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -29547,7 +28157,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-91",
+   "id": "pintura-concrete-68",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -29609,7 +28219,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-92",
+   "id": "pintura-concrete-69",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -29707,7 +28317,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-93",
+   "id": "pintura-concrete-70",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -29837,7 +28447,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-94",
+   "id": "pintura-concrete-71",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -29899,189 +28509,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-95",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     -55,
-     -13
-    ],
-    [
-     -55.25,
-     -12
-    ],
-    [
-     -54.25,
-     -11.5
-    ],
-    [
-     -54.25,
-     -10.75
-    ],
-    [
-     -55.25,
-     -9.75
-    ],
-    [
-     -54.5,
-     -9.5
-    ],
-    [
-     -53.75,
-     -10
-    ],
-    [
-     -53.5,
-     -11
-    ],
-    [
-     -53.75,
-     -14.75
-    ],
-    [
-     -54.25,
-     -14.5
-    ],
-    [
-     -54.25,
-     -13.5
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-96",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     45.5,
-     -15.75
-    ],
-    [
-     45.5,
-     -10.75
-    ],
-    [
-     46.25,
-     -10.5
-    ],
-    [
-     46.5,
-     -13.25
-    ],
-    [
-     47,
-     -14.5
-    ],
-    [
-     46.5,
-     -14.75
-    ],
-    [
-     46.75,
-     -15.25
-    ],
-    [
-     46.25,
-     -15.75
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-97",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     45.5,
-     -21.75
-    ],
-    [
-     45.5,
-     -19.5
-    ],
-    [
-     46.25,
-     -19.25
-    ],
-    [
-     45.5,
-     -18.75
-    ],
-    [
-     45.5,
-     -16.5
-    ],
-    [
-     46.5,
-     -16.25
-    ],
-    [
-     46.5,
-     -22.25
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-98",
+   "id": "pintura-concrete-72",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -30259,7 +28687,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-99",
+   "id": "pintura-concrete-73",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -30429,127 +28857,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-100",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     47.75,
-     -30.75
-    ],
-    [
-     48.75,
-     -32.75
-    ],
-    [
-     48.75,
-     -34.25
-    ],
-    [
-     48.25,
-     -34.75
-    ],
-    [
-     47.5,
-     -34.75
-    ],
-    [
-     47.31,
-     -34.56
-    ],
-    [
-     47.31,
-     -30.66
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-101",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     47.75,
-     -44.5
-    ],
-    [
-     48,
-     -45
-    ],
-    [
-     48.5,
-     -44.75
-    ],
-    [
-     50.25,
-     -46
-    ],
-    [
-     50.25,
-     -47
-    ],
-    [
-     49.75,
-     -47.5
-    ],
-    [
-     49.25,
-     -47
-    ],
-    [
-     48.25,
-     -47.25
-    ],
-    [
-     47.31,
-     -48.66
-    ],
-    [
-     47.31,
-     -44.72
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-102",
+   "id": "pintura-concrete-74",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -30643,7 +28951,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-103",
+   "id": "pintura-concrete-75",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -30709,7 +29017,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-104",
+   "id": "pintura-concrete-76",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -30823,89 +29131,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-105",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     45.5,
-     -56
-    ],
-    [
-     45.5,
-     -55
-    ],
-    [
-     46.25,
-     -54.75
-    ],
-    [
-     46.25,
-     -52.75
-    ],
-    [
-     45.5,
-     -52.5
-    ],
-    [
-     45.5,
-     -50.75
-    ],
-    [
-     46.25,
-     -50.5
-    ],
-    [
-     46.25,
-     -50
-    ],
-    [
-     46.75,
-     -49.75
-    ],
-    [
-     47.75,
-     -50.75
-    ],
-    [
-     47.75,
-     -51.25
-    ],
-    [
-     47.25,
-     -51.75
-    ],
-    [
-     46.75,
-     -51.5
-    ],
-    [
-     46.75,
-     -56
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-106",
+   "id": "pintura-concrete-77",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -31011,147 +29237,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-107",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     51,
-     -54.75
-    ],
-    [
-     50.75,
-     -53
-    ],
-    [
-     51.25,
-     -52.5
-    ],
-    [
-     52,
-     -52.5
-    ],
-    [
-     52.75,
-     -53.25
-    ],
-    [
-     52.5,
-     -54.5
-    ],
-    [
-     52,
-     -54.25
-    ],
-    [
-     51.75,
-     -54.75
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-108",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     -61,
-     -54.75
-    ],
-    [
-     -61.75,
-     -54
-    ],
-    [
-     -61.5,
-     -53.25
-    ],
-    [
-     -60.75,
-     -53.5
-    ],
-    [
-     -59.75,
-     -55.5
-    ],
-    [
-     -59.25,
-     -55
-    ],
-    [
-     -58.25,
-     -55.25
-    ],
-    [
-     -58.25,
-     -58
-    ],
-    [
-     -58.75,
-     -57.75
-    ],
-    [
-     -59,
-     -56.5
-    ],
-    [
-     -59.5,
-     -57.25
-    ],
-    [
-     -60,
-     -57
-    ],
-    [
-     -60,
-     -56.25
-    ],
-    [
-     -61,
-     -55.25
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-109",
+   "id": "pintura-concrete-78",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -31205,7 +29291,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-110",
+   "id": "pintura-concrete-79",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -31295,97 +29381,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-111",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     48,
-     -64.75
-    ],
-    [
-     48.5,
-     -64.5
-    ],
-    [
-     48.25,
-     -64
-    ],
-    [
-     49,
-     -63.25
-    ],
-    [
-     49.75,
-     -63.5
-    ],
-    [
-     50.5,
-     -63
-    ],
-    [
-     50.25,
-     -61.75
-    ],
-    [
-     51.25,
-     -61.25
-    ],
-    [
-     51.75,
-     -62.5
-    ],
-    [
-     51.25,
-     -62.75
-    ],
-    [
-     51.25,
-     -63.5
-    ],
-    [
-     50.75,
-     -63.75
-    ],
-    [
-     50.25,
-     -65
-    ],
-    [
-     49.25,
-     -65.75
-    ],
-    [
-     49,
-     -65.25
-    ],
-    [
-     48.25,
-     -65.5
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-112",
+   "id": "pintura-concrete-80",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -31715,7 +29711,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-113",
+   "id": "pintura-concrete-81",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -31781,7 +29777,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-114",
+   "id": "pintura-concrete-82",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -32047,7 +30043,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-115",
+   "id": "pintura-concrete-83",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -32165,7 +30161,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-116",
+   "id": "pintura-concrete-84",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -32231,7 +30227,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-117",
+   "id": "pintura-concrete-85",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
@@ -32429,93 +30425,7 @@
   },
   {
    "kind": "ground-paint",
-   "id": "pintura-concrete-118",
-   "label": "Piso de concreto",
-   "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
-   "polygonXZ": [
-    [
-     -26.25,
-     -88
-    ],
-    [
-     -24.75,
-     -88
-    ],
-    [
-     -24.56,
-     -88.25
-    ],
-    [
-     -24.56,
-     -88.81
-    ],
-    [
-     -24.75,
-     -89
-    ],
-    [
-     -24.56,
-     -89
-    ],
-    [
-     -24.56,
-     -91.44
-    ],
-    [
-     -24.75,
-     -91.5
-    ],
-    [
-     -26,
-     -90.75
-    ],
-    [
-     -26.81,
-     -90.75
-    ],
-    [
-     -26.81,
-     -88.25
-    ],
-    [
-     -26.75,
-     -88.25
-    ],
-    [
-     -26.75,
-     -88
-    ],
-    [
-     -26.81,
-     -88.06
-    ],
-    [
-     -26.81,
-     -87.44
-    ]
-   ],
-   "color": "#9a958c",
-   "existenceEvidence": {
-    "confidence": "DOCUMENTED",
-    "sourceIds": [
-     "geosampa-mds-2020",
-     "commons-aerial-2022"
-    ],
-    "method": "Ondas pintadas em preto, branco e vermelho e fosso junto à arquibancada visíveis na nuvem LiDAR colorida de 2020 e na foto aérea de 2022."
-   },
-   "geometryEvidence": {
-    "confidence": "RECONSTRUCTED",
-    "sourceIds": [
-     "geosampa-mds-2020"
-    ],
-    "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
-    "uncertaintyM": 0.5,
-    "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
-   }
-  },
-  {
-   "kind": "ground-paint",
-   "id": "pintura-concrete-119",
+   "id": "pintura-concrete-86",
    "label": "Piso de concreto",
    "description": "Área pintada (ondas em preto, branco e vermelho) ou piso, medida pela cor da nuvem LiDAR de 2020.",
    "polygonXZ": [
