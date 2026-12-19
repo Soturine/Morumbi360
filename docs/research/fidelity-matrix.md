@@ -50,6 +50,7 @@ Nenhum destes elementos participa do cálculo de visibilidade (`occludes=false`)
 | Elemento | Classe | Fonte | Observação |
 |---|---|---|---|
 | Relevo do entorno (±600 m) | ESTIMATED | Terrain Tiles / SRTM (~30 m) | Varia de −17,7 a +59,1 m em relação ao nível do estádio. O nível 0 é a mediana do terreno a 15–45 m da fachada (753,9 m). O modelo de superfície inclui árvores e prédios, com erro vertical de alguns metros |
+| Relevo com MDT LiDAR 2017 (GeoSampa) | BLOCKED (aguarda download manual) | GeoSampa, Prefeitura de SP | Pipeline pronto: `tools/venue-build/lidar/mdt_to_grid.py` lê LAZ/ZIP em EPSG:31983 e o build passa a usar o LiDAR onde há cobertura, com SRTM deslocado pela mediana da diferença no resto (evidência vira DOCUMENTED, incerteza 1 m com cobertura >95%). Bloqueios: o portal de download exige CAPTCHA (não contornado) e não há licença explícita dos dados |
 | Nível do gramado em relação às ruas | UNKNOWN | — | Assumido igual ao entorno imediato. O DEM sugere o centro ~5 m abaixo, mas esse valor é contaminado pela estrutura |
 
 Uma fonte melhor seria o MDT da Prefeitura (GeoSampa), derivado de LiDAR. A licença e o acesso ainda precisam ser verificados.

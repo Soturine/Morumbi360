@@ -886,6 +886,17 @@
    "notes": "Indica que não houve reforma estrutural recente: fotos 2018–2023 seguem representativas."
   },
   {
+   "id": "geosampa-mdt-2017",
+   "title": "GeoSampa — MDT do levantamento LiDAR 2017 (Prefeitura de São Paulo)",
+   "url": "https://geosampa.prefeitura.sp.gov.br/",
+   "publisher": "Prefeitura de São Paulo / SMUL (GeoSampa)",
+   "official": true,
+   "accessedAt": "2026-12-19",
+   "license": "unknown",
+   "licenseNote": "A Prefeitura diz que o formato aberto 'permite sua reutilização', mas nenhuma licença explícita nem regra de atribuição foi encontrada (2026-12-19). Uso privado e não comercial; revisar antes de publicar.",
+   "notes": "LAZ em SIRGAS 2000 / UTM 23S (EPSG:31983), ~10 pts/m², precisão ~10 cm, voo maio–jul/2017 (MundoGEO 2019). O download passa por CAPTCHA (Prodam-SP): é manual e nunca automatizado. Ingestão: tools/venue-build/lidar/mdt_to_grid.py."
+  },
+  {
    "id": "terrain-tiles",
    "title": "Terrain Tiles (formato Terrarium) — elevação",
    "url": "https://registry.opendata.aws/terrain-tiles/",

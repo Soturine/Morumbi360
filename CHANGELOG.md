@@ -25,6 +25,7 @@ Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi
 - Documentação: AGENTS.md, matriz de fidelidade, registro de ADRs, HANDOFF e BUILD_LEDGER.
 
 - **Relevo** do entorno (SRTM via Terrain Tiles), com ruas e áreas acompanhando o terreno e prédios apoiados nele.
+- Ingestão opcional do **MDT LiDAR 2017 do GeoSampa** (`tools/venue-build/lidar/`): converte quadrículas LAZ baixadas manualmente e combina com o SRTM (ADR-022). Ainda sem dados ingeridos.
 - **Escudo** na placa junto à pista e **letreiro** da fachada: desenho próprio, autorizado pelo dono para uso não comercial e privado (ADR-021).
 - Pintura atrás dos gols refeita como áreas em camadas, a partir da foto aérea.
 

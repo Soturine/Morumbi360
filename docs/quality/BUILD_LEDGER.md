@@ -57,3 +57,22 @@ Cada entrada registra o que foi executado, o resultado real e o que **não** foi
 - Pintura atrás dos gols: áreas em camadas, como na foto aérea. Teste confirma que não invadem a área de jogo.
 - vitest: 87/87 em 5 execuções seguidas (após a falha intermitente descrita acima).
 - Capturas revisadas: relevo, escudo, letreiro e fundo sul.
+
+## 2026-12-19 — ciclo 5 (GeoSampa MDT)
+- Pesquisa:
+  - MDT do voo LiDAR de maio a julho de 2017, em LAZ, SIRGAS 2000 / UTM 23S (EPSG:31983), ~10 pts/m², precisão de ~10 cm (MundoGEO 2019).
+  - Índice de quadrículas: shapefile "Articulação MDT", 5362 folhas, campo `qmdt_cod` (fonte: blog de terceiros).
+  - Licença: nenhuma explícita. A Prefeitura só diz que o formato aberto "permite sua reutilização".
+- Acesso:
+  - `download.geosampa.prefeitura.sp.gov.br` não resolve no DNS daqui.
+  - O mesmo caminho em `geosampa.prefeitura.sp.gov.br` devolve uma página de desafio CAPTCHA, que não foi contornada.
+  - Status: BLOCKED para download automático.
+- Implementado:
+  - `tools/venue-build/lidar/mdt_to_grid.py`, com selftest: gera um LAZ sintético dentro de um ZIP e recupera os gradientes de 5% e 2%.
+  - `tools/venue-build/dem.ts`: amostragem com lacunas e combinação fina sobre grossa, com 5 testes.
+  - `build-context.ts` usa `sources/terrain-mdt.json` quando ele existe, e a grade passa a ter passo de 4 m.
+- Verificado:
+  - Sem MDT, o `context.json` sai idêntico byte a byte.
+  - Com um MDT falso (SRTM + 2,5 m em parte da área), o deslocamento detectado foi de 2,50 m, a evidência virou DOCUMENTED e o relevo relativo ficou igual. O arquivo falso foi removido.
+- Corrigidos 2 erros de tipo antigos em `build-context.ts` (`toXZ` devolvia `Vec2` readonly).
+- Testes: 92/92 unitários.

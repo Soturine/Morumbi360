@@ -1,21 +1,34 @@
 # HANDOFF — estado para retomada
 
-Atualizado em 2026-12-19 (ciclo 4). Branch de trabalho: `feat/integral-run`, enviada ao remoto privado. `main` contém a documentação M0 e a PR #1.
+Atualizado em 2026-12-19 (ciclo 5). Branch de trabalho: `feat/integral-run`, enviada ao remoto privado. `main` contém a documentação M0 e a PR #1.
 
 ## Estado atual
 - O core, os venue packs (Morumbi 0.3.0 e sintético), o app web, os elementos do estádio e o entorno OSM estão implementados e testados.
-- Unitários: 86. E2E funcionais: 20 + 2 pulados. Benchmarks do core gravados.
+- Unitários: 92. E2E funcionais: 20 + 2 pulados. Benchmarks do core gravados.
 - Leia primeiro, nesta ordem: [AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md).
 
 ## Próximos passos (em ordem)
-1. Relevo melhor: verificar a licença e o acesso ao MDT LiDAR do GeoSampa, para substituir o SRTM de ~30 m.
+1. Relevo LiDAR: o pipeline está pronto (ADR-022), faltam os dados. Veja "Como ingerir o MDT do GeoSampa" abaixo.
 2. Benchmarks de navegador em GPU real: precisam da máquina do dono (B01–B04, B06–B09).
 3. Elementos ainda ausentes: cabines de imprensa e tribuna (posição UNKNOWN), placas de publicidade, portões sem posição. Só com fonte.
 4. Editor/CLI de venue pack (M12) e segundo estádio real (M13).
 5. Auditorias: `npm audit`, acessibilidade (axe) e segurança (CSP, entradas).
 6. Investigar a falha intermitente do vitest (ver BUILD_LEDGER).
 
+## Como ingerir o MDT do GeoSampa (manual)
+1. Baixar os arquivos no navegador, em geosampa.prefeitura.sp.gov.br:
+   - Download de dados → Imagens/MDC → MDT 2017;
+   - as quadrículas que cobrem o estádio e uns 600 m em volta, provavelmente 2 a 4 folhas;
+   - o portal pede um CAPTCHA, que o dono resolve.
+2. Instalar as dependências num venv: `pip install -r tools/venue-build/lidar/requirements.txt`.
+3. Converter, com os .zip ou .laz baixados:
+   `python -I tools/venue-build/lidar/mdt_to_grid.py --venue venues/morumbi/venue.json --out venues/morumbi/sources/terrain-mdt.json <arquivos>`.
+4. Rodar `npm run venue:build` e conferir no log a sobreposição e o deslocamento em relação ao SRTM.
+5. Licença: não há licença explícita. Para uso privado é aceitável, mas antes de publicar é preciso confirmar com a Prefeitura.
+   - O `terrain-mdt.json` gerado é dado derivado. Decidir com o dono se ele entra no repositório.
+
 ## Decisões pendentes do dono
+- MDT GeoSampa: baixar as quadrículas (só o dono passa pelo CAPTCHA) e decidir se o dado derivado é versionado.
 - Licença do código e publicação: o repositório segue privado e nada foi publicado.
 - Escudo e letreiro: autorizados pelo dono só para uso não comercial e privado (ADR-021). Qualquer publicação pública exige revisão de direitos.
 - Fonte de preços: hoje só o usuário informa.
