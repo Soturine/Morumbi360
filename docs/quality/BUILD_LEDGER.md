@@ -95,3 +95,29 @@ Cada entrada registra o que foi executado, o resultado real e o que **não** foi
   - `npm test` agora normaliza o cwd.
 - Guarda de licença dos dados versionados (teste `data-licensing`) e `.gitignore` para o MDT.
 - Testes: 124/124 unitários (eram 92). Typecheck OK.
+
+## 2026-12-19 — ciclo 7 (prioridade 2: fidelidade)
+- Fontes novas: alvará reproduzido na ficha SPFCpédia (capacidade por setor e por cor, tribunas, cabines, pista) e a página de credenciamento do SPFC de 2025 (imprensa na ala leste do intermediário). Só fatos foram registrados.
+- Venue pack 0.4.0:
+  - `documentedCapacity` por setor, com o superior somando 37.539, conferido em teste;
+  - tribunas de autoridades (oeste) e de imprensa (leste);
+  - raias: 4 contínuas e 8 na reta oeste, com a região derivada da largura OSM;
+  - aliases das cores.
+- Cruzamento entre fontes (`fidelity-crosscheck.test.ts`): perímetro de 449,9 m contra 450 m; largura da pista a oeste e a leste coerente com 8 e 4 raias.
+- **Achado grave: a cena 3D era espelhada** desde o início.
+  - Identificado ao comparar a captura com a foto aérea de 2022.
+  - Corrigido pela ADR-026, com teste de orientação.
+  - O escudo e o letreiro, que compensavam o espelho, foram ajustados (u invertido).
+  - Métricas e planta 2D não mudam.
+- Evidência conflitante registrada, não resolvida: posição das treliças de refletores; faixa preta lateral em 2022.
+- Túnel: UNKNOWN; não modelado.
+- Mídia do README gerada por `apps/web/e2e/media.spec.ts` (só roda com `MEDIA_DIR`).
+
+## 2026-12-19 — ciclo 8 (LiDAR do GeoSampa)
+- Dados: o dono baixou 16 folhas MDT 2020 e 16 MDS 2020 (CC BY-SA, diálogo de download). Folhas brutas fora do Git; derivados versionados (ADR-028).
+- Relevo: MDT com nível 0 no gramado medido. Interior e entorno: MDS com cor, medido em raster de 0,25 m no frame do campo.
+- Perfis recalibrados (ADR-029): fosso, térreo, superior e fachada medidos; intermediário restrito. Malha de oclusão com parede do fundo; torcida com tronco.
+- Elementos medidos: escudo, bancos, rampas dos túneis (`tunnel-ramp`), fosso, pintura. Entorno: 1.467 prédios e 2.380 árvores.
+- Verificação: `npm test` 140/140; typecheck limpo; autotestes Python (mdt_to_grid, mds_extract, infield_paint) OK; E2E completo (desktop + celular) 27 aprovados e 5 pulados (testes só de desktop e a captura de mídia, que exige `MEDIA_DIR`); capturas conferidas contra a planta LiDAR e as fotos de 2010/2014/2022.
+- Não feito: placas de publicidade e faixa de LED (sem fonte com dimensão e data), portões sem posição, função de cada rampa de túnel.
+

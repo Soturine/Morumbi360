@@ -4,6 +4,24 @@ Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi
 
 ## [Não lançado] — branch `feat/integral-run`
 
+### Adicionado (fidelidade, ciclo 8: LiDAR do GeoSampa)
+- Relevo real (MDT 2020): o gramado (741,67 m) é o nível 0; o terreno encosta na fachada onde é mais alto (até ~14 m a oeste) e desce em rampa onde é mais baixo. A câmera não entra mais no morro.
+- Prédios e árvores reais do entorno (MDS 2020): 1.467 contornos com altura e cor do telhado medidas e 2.380 árvores com altura e copa medidas. Prédios só no OSM ficam onde o LiDAR não tem nada.
+- Interior medido na nuvem colorida: escudo (lado leste, meio-campo), 4 coberturas de banco, 3 rampas dos túneis atrás do gol norte (novo elemento `tunnel-ramp`), fosso e pintura em ondas entre a pista e o fosso.
+- Ferramentas `tools/venue-build/lidar/mds_extract.py`, `infield_paint.py` e `export-infield-clip.ts`, com autoteste. Venue pack 0.5.0.
+
+### Corrigido (fidelidade, ciclo 8)
+- O térreo começava 2 m depois da pista; na realidade começa depois do fosso, ~20 m mais longe nas laterais. O anel superior e a fachada estavam ~4–5 m altos demais (ADR-029).
+- O escudo estava 40 m deslocado e em cima da pista.
+- A malha de oclusão deixava passar luz entre os anéis; agora tem a parede do fundo de cada nível. A torcida em pé tem ombros e peito, não só cabeça.
+- Licença dos dados GeoSampa registrada: CC BY-SA, com atribuição a SMUL-PMSP-PRODAM (ADR-028).
+
+### Corrigido (fidelidade, ciclo 7)
+- A cena 3D era a imagem espelhada do estádio real: o sul aparecia à direita para quem olhava do leste. As métricas e a planta 2D já estavam certas (ADR-026).
+
+### Adicionado (fidelidade, ciclo 7)
+- Capacidade documentada por setor (alvará), tribunas de autoridades e de imprensa, raias da pista (4 contínuas e 8 na reta principal). Venue pack 0.4.0.
+
 ### Corrigido (auditoria externa de 2026-12-19)
 - BVH: consulta numa malha vazia entrava em laço infinito (GAP-01).
 - Referenciais: projeção esférica esticava 0,51% no eixo N-S; agora ENU exato via ECEF. Dados do Morumbi regenerados: gramado 105,55 × 67,47 m (GAP-02).

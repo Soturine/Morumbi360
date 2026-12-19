@@ -1,36 +1,41 @@
 # HANDOFF — estado para retomada
 
-Atualizado em 2026-12-19 (ciclo 6, depois da auditoria externa). Branch de trabalho: `feat/integral-run`, enviada ao remoto privado. `main` contém a documentação M0 e a PR #1.
+Atualizado em 2026-12-19 (ciclo 8, LiDAR do GeoSampa). Branch de trabalho: `feat/integral-run`, enviada ao remoto privado. `main` contém a documentação M0 e a PR #1.
 
 ## Estado atual
-- O core, os venue packs (Morumbi 0.3.0 e sintético), o app web, os elementos do estádio e o entorno OSM estão implementados e testados.
-- Unitários: 124 (`npm test`; não use `npx vitest` direto de um cwd `c:\`). E2E: 20 funcionais e 2 de acessibilidade aprovados, 2 pulados no celular. Benchmarks em árvore limpa: `docs/quality/benchmarks/core-2026-12-19-28dcbc8.json`.
+- O core, os venue packs (Morumbi 0.5.0 e sintético), o app web, os elementos do estádio e o entorno estão implementados e testados. O relevo, os perfis, o interior (escudo, bancos, túneis, fosso, pintura) e os prédios e árvores do entorno foram medidos na nuvem LiDAR 2020 do GeoSampa (ADR-028, ADR-029).
+- Unitários: 140 (`npm test`; não use `npx vitest` direto de um cwd `c:\`). E2E: 27 aprovados e 5 pulados (ciclo 8). Benchmarks em árvore limpa: `docs/quality/benchmarks/core-2026-12-19-28dcbc8.json`.
 - A auditoria externa de 2026-12-19 foi respondida item a item em [audit-2026-12-19-response.md](audit-2026-12-19-response.md). Os documentos de estado foram sincronizados: README, roadmap, rastreabilidade e arquitetura implementada. Benchmarks do core gravados.
 - Leia primeiro, nesta ordem: [AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md).
 
 ## Próximos passos (em ordem)
-1. Relevo LiDAR: o pipeline está pronto (ADR-022), faltam os dados. Veja "Como ingerir o MDT do GeoSampa" abaixo.
+1. Imagens do README (capturas e GIF): `apps/web/e2e/media.spec.ts` com `MEDIA_DIR`.
 2. Benchmarks de navegador em GPU real: precisam da máquina do dono (B01–B04, B06–B09).
-3. Elementos ainda ausentes: cabines de imprensa e tribuna (posição UNKNOWN), placas de publicidade, portões sem posição. Só com fonte.
+3. Fidelidade:
+   - Já medidos no LiDAR: perfis, escudo, bancos, túneis, fosso, pintura, prédios e árvores. A faixa preta lateral foi resolvida (são ondas sobre grama).
+   - Faltam: placas de publicidade e faixa de LED do anel superior (sem fonte com dimensão), portões sem posição (o LiDAR pode ajudar a achar as entradas na fachada) e a posição das treliças de refletores (o LiDAR mostra estruturas altas a ~106–110 m do centro nos lados leste e oeste: conferir).
+   - Só avançar com fonte.
 4. Editor/CLI de venue pack (M12) e segundo estádio real (M13).
 5. Auditorias: `npm audit` e axe estão feitos (0 achados depois da correção; ver ledger, ciclo 5b). Faltam revisão de segurança das entradas (links compartilháveis, preços) e teste com leitor de tela real.
 6. PR #2 (rascunho) aberta de `feat/integral-run` para `main`, com relatório, riscos e checklist. Não integrar sem a revisão do dono.
 7. CI remoto (GitHub Actions): precisa de decisão do dono por causa de possível custo em repo privado.
 
-## Como ingerir o MDT do GeoSampa (manual)
-1. Baixar os arquivos no navegador, em geosampa.prefeitura.sp.gov.br:
-   - Download de dados → Imagens/MDC → MDT 2017;
-   - as quadrículas que cobrem o estádio e uns 600 m em volta, provavelmente 2 a 4 folhas;
-   - o portal pede um CAPTCHA, que o dono resolve.
+## Como reprocessar o LiDAR do GeoSampa (manual)
+Os derivados já estão no repositório (ADR-028). Só é preciso refazer se mudar o método ou a área.
+1. Baixar no navegador, em geosampa.prefeitura.sp.gov.br (o portal pede CAPTCHA, que só o dono resolve):
+   - Camadas → 2.01 Articulação de Imagens → **MDT 2020 Articulação** e **MDS 2020 Articulação**;
+   - as 16 folhas usadas: 3315-133, 134, 161, 162, 163, 164 (estádio), 213, 214, 241, 242, 243, 244, 331, 332, 411, 412;
+   - salvar em `venues/morumbi/sources/geosampa/` (MDT) e `venues/morumbi/sources/geosampa/mds/` (MDS); a pasta é ignorada pelo Git.
 2. Instalar as dependências num venv: `pip install -r tools/venue-build/lidar/requirements.txt`.
-3. Converter, com os .zip ou .laz baixados:
-   `python -I tools/venue-build/lidar/mdt_to_grid.py --venue venues/morumbi/venue.json --out venues/morumbi/sources/terrain-mdt.json <arquivos>`.
-4. Rodar `npm run venue:build` e conferir no log a sobreposição e o deslocamento em relação ao SRTM.
-5. Licença: não há licença explícita. Para uso privado é aceitável, mas antes de publicar é preciso confirmar com a Prefeitura.
-   - O `terrain-mdt.json` gerado é dado derivado. Decidir com o dono se ele entra no repositório.
+3. Converter (rode com `python -I`):
+   - relevo: `mdt_to_grid.py --venue venues/morumbi/venue.json --out venues/morumbi/sources/terrain-mdt.json venues/morumbi/sources/geosampa/3315-*.zip`;
+   - prédios e árvores: `mds_extract.py --venue venues/morumbi/venue.json --out venues/morumbi/sources/lidar-surface.json venues/morumbi/sources/geosampa/mds/*.zip`;
+   - fosso e pintura: `node tools/venue-build/lidar/export-infield-clip.ts venues/morumbi/venue.json clip.json` e depois `infield_paint.py --clip clip.json --out venues/morumbi/sources/lidar-infield.json <folhas 161–164 do MDS>` (`--debug-png` grava a classificação para conferir).
+4. Rodar `npm run venue:build` e conferir no log: gramado medido, número de prédios e árvores.
+5. Licença: CC BY-SA, "© Produzido por SMUL-PMSP-PRODAM - CC-BY-SA". Antes de publicar, ver a condição da ADR-028.
 
 ## Decisões pendentes do dono
-- MDT GeoSampa: baixar as quadrículas (só o dono passa pelo CAPTCHA) e decidir se o dado derivado é versionado.
+- Publicação de dados GeoSampa (CC BY-SA) junto com o OSM (ODbL) no mesmo arquivo: revisar antes de publicar (ADR-028).
 - Licença do código e publicação: o repositório segue privado e nada foi publicado.
 - Escudo e letreiro: autorizados pelo dono só para uso não comercial e privado (ADR-021). Qualquer publicação pública exige revisão de direitos.
 - Fonte de preços: hoje só o usuário informa.
