@@ -1,0 +1,401 @@
+{
+ "schema": "m360-bench-1",
+ "commit": "28dcbc8cd2c3ee9d8bcd19edea866ee9c68cc771",
+ "dirty": false,
+ "venueVersion": "0.3.0",
+ "environment": {
+  "node": "v24.11.1",
+  "platform": "win32 10.0.19045",
+  "cpu": "AMD Ryzen 5 7535HS with Radeon Graphics        ",
+  "cores": 12,
+  "memGiB": 31.2,
+  "date": "2026-12-19T19:20:16.055Z",
+  "quick": false
+ },
+ "results": [
+  {
+   "benchmarkId": "B05-prep",
+   "title": "Construção da malha de oclusão e da BVH (Morumbi, 256 amostras angulares)",
+   "status": "INCONCLUSIVE",
+   "unit": "ms",
+   "triangles": 66048,
+   "samples": {
+    "mesh": [
+     31.2537,
+     21.7503,
+     22.4253,
+     21.6561,
+     11.9714,
+     17.2818,
+     19.6767
+    ],
+    "bvh": [
+     117.1472,
+     44.2868,
+     36.7251,
+     31.1,
+     32.6007,
+     31.2091,
+     33.0707
+    ]
+   },
+   "mesh": {
+    "p50": 21.6561,
+    "p95": 31.2537,
+    "p99": 31.2537,
+    "mean": 20.8593,
+    "sd": 5.8469,
+    "n": 7
+   },
+   "bvh": {
+    "p50": 33.0707,
+    "p95": 117.1472,
+    "p99": 117.1472,
+    "mean": 46.5914,
+    "sd": 31.4535,
+    "n": 7
+   },
+   "threshold": null,
+   "limitations": [
+    "Sem meta acordada: baseline."
+   ]
+  },
+  {
+   "benchmarkId": "B05",
+   "title": "Raycasting: BVH própria × força bruta (segmentos olho→gramado de posições aleatórias)",
+   "status": "PASS",
+   "criterion": "mesmo resultado (ocluído/livre) em 100% dos segmentos",
+   "segments": 1000,
+   "mismatches": 0,
+   "unit": "µs/segmento",
+   "samples": {
+    "bvh": [
+     14.433,
+     18.3,
+     14.572,
+     11.433,
+     14.588,
+     14.564,
+     14.856
+    ],
+    "brute": [
+     1572.185,
+     1573.971,
+     1527.541
+    ]
+   },
+   "bvh": {
+    "p50": 14.572,
+    "p95": 18.3,
+    "p99": 18.3,
+    "mean": 14.678,
+    "sd": 1.9905,
+    "n": 7
+   },
+   "brute": {
+    "p50": 1572.185,
+    "p95": 1573.971,
+    "p99": 1573.971,
+    "mean": 1557.899,
+    "sd": 26.306,
+    "n": 3
+   },
+   "speedupP50": 107.9,
+   "seed": 20261219,
+   "limitations": [
+    "Corretude PASS; tempos são baseline (INCONCLUSIVE como gate).",
+    "Node na CPU; o worker do navegador pode diferir."
+   ]
+  },
+  {
+   "benchmarkId": "B05-vis",
+   "title": "Visibilidade física por posição (grade 24×16 + convergência)",
+   "status": "INCONCLUSIVE",
+   "unit": "ms",
+   "positions": [
+    {
+     "position": "v.superior.f15.t25000",
+     "visibleFraction": 1,
+     "convergenceDelta": 0,
+     "samples": [
+      3.0127,
+      3.8511,
+      3.9891,
+      2.9475,
+      2.2927,
+      3.4373,
+      2.8736
+     ],
+     "p50": 3.0127,
+     "p95": 3.9891,
+     "p99": 3.9891,
+     "mean": 3.2006,
+     "sd": 0.596,
+     "n": 7
+    },
+    {
+     "position": "v.intermediario.f9.t75000",
+     "visibleFraction": 1,
+     "convergenceDelta": 0,
+     "samples": [
+      2.2294,
+      2.3458,
+      1.7023,
+      1.2002,
+      1.3346,
+      2.1954,
+      1.9387
+     ],
+     "p50": 1.9387,
+     "p95": 2.3458,
+     "p99": 2.3458,
+     "mean": 1.8495,
+     "sd": 0.4521,
+     "n": 7
+    },
+    {
+     "position": "v.terreo.f6.t50000",
+     "visibleFraction": 1,
+     "convergenceDelta": 0,
+     "samples": [
+      1.1067,
+      1.7313,
+      1.7653,
+      1.7045,
+      2.1102,
+      1.3938,
+      0.8972
+     ],
+     "p50": 1.7045,
+     "p95": 2.1102,
+     "p99": 2.1102,
+     "mean": 1.5299,
+     "sd": 0.4205,
+     "n": 7
+    },
+    {
+     "position": "v.superior.f28.t0",
+     "visibleFraction": 1,
+     "convergenceDelta": 0,
+     "samples": [
+      3.6131,
+      1.764,
+      1.7864,
+      3.3161,
+      3.3774,
+      3.6137,
+      3.6301
+     ],
+     "p50": 3.3774,
+     "p95": 3.6301,
+     "p99": 3.6301,
+     "mean": 3.0144,
+     "sd": 0.8555,
+     "n": 7
+    }
+   ],
+   "threshold": null,
+   "limitations": [
+    "Sem meta acordada."
+   ]
+  },
+  {
+   "benchmarkId": "B10",
+   "title": "Busca de grupos em 72.091 posições (inventário SINTÉTICO) e recomendação com 5.000 candidatos",
+   "status": "PASS",
+   "criterion": "invariantes de contiguidade/disponibilidade/tamanho; tempos como baseline",
+   "unit": "ms",
+   "groups": [
+    {
+     "request": {
+      "size": 2
+     },
+     "status": "found",
+     "options": 5,
+     "invariantsOk": true,
+     "samples": [
+      4.5711,
+      2.4796,
+      3.3351,
+      2.0085,
+      1.6502,
+      1.8544,
+      1.8019
+     ],
+     "p50": 2.0085,
+     "p95": 4.5711,
+     "p99": 4.5711,
+     "mean": 2.5287,
+     "sd": 1.0684,
+     "n": 7
+    },
+    {
+     "request": {
+      "size": 6,
+      "budgetPerPersonMinor": 12000
+     },
+     "status": "found",
+     "options": 5,
+     "invariantsOk": true,
+     "samples": [
+      3.8362,
+      3.1653,
+      2.8591,
+      2.2491,
+      2.0404,
+      2.0203,
+      2.156
+     ],
+     "p50": 2.2491,
+     "p95": 3.8362,
+     "p99": 3.8362,
+     "mean": 2.6181,
+     "sd": 0.6931,
+     "n": 7
+    },
+    {
+     "request": {
+      "size": 12,
+      "accessibleNeeded": 1,
+      "allowSplitAdjacentRows": true
+     },
+     "status": "found",
+     "options": 5,
+     "invariantsOk": true,
+     "samples": [
+      2.9925,
+      1.8118,
+      2.1254,
+      3.4297,
+      2.1176,
+      2.2317,
+      2.1638
+     ],
+     "p50": 2.1638,
+     "p95": 3.4297,
+     "p99": 3.4297,
+     "mean": 2.4104,
+     "sd": 0.5767,
+     "n": 7
+    }
+   ],
+   "recommend": {
+    "samples": [
+     6.5583,
+     6.6879,
+     7.9983,
+     13.7418,
+     3.5212,
+     5.908,
+     5.3896
+    ],
+    "p50": 6.5583,
+    "p95": 13.7418,
+    "p99": 13.7418,
+    "mean": 7.115,
+    "sd": 3.2284,
+    "n": 7
+   },
+   "limitations": [
+    "Inventário de assentos é sintético (não há inventário real do Morumbi).",
+    "Tempos sem meta: baseline."
+   ]
+  },
+  {
+   "benchmarkId": "B14",
+   "title": "Tamanho de dados e do build (não há GLB: geometria é procedural)",
+   "status": "NOT_APPLICABLE",
+   "note": "O protocolo B14 mede GLB cru × comprimido; o produto não usa GLB. Registro de bytes apenas como baseline.",
+   "data": {
+    "venues/morumbi/venue.json": 124835,
+    "venues/morumbi/context.json": 139930
+   },
+   "distAssets": [
+    {
+     "file": "three-CKdDkmO7.js",
+     "bytes": 586348
+    },
+    {
+     "file": "index-3ADQK1aW.js",
+     "bytes": 442624
+    },
+    {
+     "file": "context-DJ3wZ1r6.js",
+     "bytes": 137371
+    },
+    {
+     "file": "analysis.worker-Be0JIymu.js",
+     "bytes": 119166
+    },
+    {
+     "file": "venue-CjNdC4HF.js",
+     "bytes": 70677
+    },
+    {
+     "file": "index-B-p5PtaQ.css",
+     "bytes": 7964
+    },
+    {
+     "file": "venue-TnyhlVfQ.js",
+     "bytes": 4520
+    }
+   ],
+   "distBuiltFromCommit": "28dcbc8cd2c3ee9d8bcd19edea866ee9c68cc771"
+  },
+  {
+   "benchmarkId": "B01",
+   "status": "NOT_RUN",
+   "reason": "Exige navegador com GPU real/dispositivo; headless usa SwiftShader (software) e seria INCONCLUSIVE."
+  },
+  {
+   "benchmarkId": "B02",
+   "status": "NOT_RUN",
+   "reason": "Exige navegador com GPU real/dispositivo; headless usa SwiftShader (software) e seria INCONCLUSIVE."
+  },
+  {
+   "benchmarkId": "B03",
+   "status": "NOT_RUN",
+   "reason": "Exige navegador com GPU real/dispositivo; headless usa SwiftShader (software) e seria INCONCLUSIVE."
+  },
+  {
+   "benchmarkId": "B04",
+   "status": "NOT_RUN",
+   "reason": "Exige navegador com GPU real/dispositivo; headless usa SwiftShader (software) e seria INCONCLUSIVE."
+  },
+  {
+   "benchmarkId": "B06",
+   "status": "NOT_RUN",
+   "reason": "Exige navegador com GPU real/dispositivo; headless usa SwiftShader (software) e seria INCONCLUSIVE."
+  },
+  {
+   "benchmarkId": "B07",
+   "status": "NOT_RUN",
+   "reason": "Exige navegador com GPU real/dispositivo; headless usa SwiftShader (software) e seria INCONCLUSIVE."
+  },
+  {
+   "benchmarkId": "B08",
+   "status": "NOT_RUN",
+   "reason": "Exige navegador com GPU real/dispositivo; headless usa SwiftShader (software) e seria INCONCLUSIVE."
+  },
+  {
+   "benchmarkId": "B09",
+   "status": "NOT_RUN",
+   "reason": "Exige navegador com GPU real/dispositivo; headless usa SwiftShader (software) e seria INCONCLUSIVE."
+  },
+  {
+   "benchmarkId": "B11",
+   "status": "BLOCKED",
+   "reason": "Não há fotos calibradas nem medidas verificadas autorizadas."
+  },
+  {
+   "benchmarkId": "B12",
+   "status": "NOT_RUN",
+   "reason": "Exige estudo com participantes consentidos."
+  },
+  {
+   "benchmarkId": "B13",
+   "status": "NOT_APPLICABLE",
+   "reason": "Não existe sandbox de bilheteria."
+  }
+ ]
+}

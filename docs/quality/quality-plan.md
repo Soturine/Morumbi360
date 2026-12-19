@@ -1,5 +1,7 @@
 # Qualidade, evidências e dogfood
 
+> **Estado (2026-12-19):** plano do M0. A execução real está no [BUILD_LEDGER](BUILD_LEDGER.md) e na [rastreabilidade](traceability.md).
+
 ## Fluxo
 PBD (discovery, PRD e arquitetura) → FTD (rastreabilidade e casos) → implementação → FTE (execução) → Assertiva (auditoria código/testes, mutation quando aplicável) → Derivanta (evals, baseline/diff, regressões, gates) → VozNativa (documentação PT-BR) → release. Verificar versões, capacidades e disponibilidade efetiva das skills antes de executar; não afirmar uso/resultado sem logs. Avaliar lacunas de testes gráficos e devolver melhorias aos respectivos projetos.
 

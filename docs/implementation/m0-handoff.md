@@ -1,4 +1,6 @@
 # Handoff para agente de desenvolvimento
+
+> **Estado (2026-12-19):** handoff do M0, histórico. O handoff atual é [docs/quality/HANDOFF.md](../quality/HANDOFF.md).
 Status do repositório: somente documentação. Não iniciar implementação de todos os módulos de uma vez. Fonte de verdade: README, PRD, decisões e roadmap M0–M15; catálogo de features complementa RF; diagramas e TDD são candidatos.
 
 ## Missão M0

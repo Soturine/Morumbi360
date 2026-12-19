@@ -1,10 +1,11 @@
 # HANDOFF — estado para retomada
 
-Atualizado em 2026-12-19 (ciclo 5). Branch de trabalho: `feat/integral-run`, enviada ao remoto privado. `main` contém a documentação M0 e a PR #1.
+Atualizado em 2026-12-19 (ciclo 6, depois da auditoria externa). Branch de trabalho: `feat/integral-run`, enviada ao remoto privado. `main` contém a documentação M0 e a PR #1.
 
 ## Estado atual
 - O core, os venue packs (Morumbi 0.3.0 e sintético), o app web, os elementos do estádio e o entorno OSM estão implementados e testados.
-- Unitários: 92. E2E funcionais: 20 + 2 pulados, mais a auditoria axe (2). Benchmarks do core gravados.
+- Unitários: 124 (`npm test`; não use `npx vitest` direto de um cwd `c:\`). E2E: 20 funcionais e 2 de acessibilidade aprovados, 2 pulados no celular. Benchmarks em árvore limpa: `docs/quality/benchmarks/core-2026-12-19-28dcbc8.json`.
+- A auditoria externa de 2026-12-19 foi respondida item a item em [audit-2026-12-19-response.md](audit-2026-12-19-response.md). Os documentos de estado foram sincronizados: README, roadmap, rastreabilidade e arquitetura implementada. Benchmarks do core gravados.
 - Leia primeiro, nesta ordem: [AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md).
 
 ## Próximos passos (em ordem)
@@ -13,7 +14,8 @@ Atualizado em 2026-12-19 (ciclo 5). Branch de trabalho: `feat/integral-run`, env
 3. Elementos ainda ausentes: cabines de imprensa e tribuna (posição UNKNOWN), placas de publicidade, portões sem posição. Só com fonte.
 4. Editor/CLI de venue pack (M12) e segundo estádio real (M13).
 5. Auditorias: `npm audit` e axe estão feitos (0 achados depois da correção; ver ledger, ciclo 5b). Faltam revisão de segurança das entradas (links compartilháveis, preços) e teste com leitor de tela real.
-6. Investigar a falha intermitente do vitest (ver BUILD_LEDGER).
+6. Abrir a PR de `feat/integral-run` para `main` com relatório, riscos e pendências. Só integrar depois dos gates aplicáveis e da revisão do dono.
+7. CI remoto (GitHub Actions): precisa de decisão do dono por causa de possível custo em repo privado.
 
 ## Como ingerir o MDT do GeoSampa (manual)
 1. Baixar os arquivos no navegador, em geosampa.prefeitura.sp.gov.br:
@@ -35,6 +37,6 @@ Atualizado em 2026-12-19 (ciclo 5). Branch de trabalho: `feat/integral-run`, env
 - Pedido de plantas à FAU-USP ou ao clube para validar os perfis (B11).
 
 ## Armadilhas conhecidas
-- O vitest precisa de no máximo 4 workers nesta máquina (ver `vitest.config.ts`).
+- Rode os testes com `npm test`. Com cwd `c:\` (letra minúscula), o `npx vitest` direto falha em todos os arquivos com "reading 'config'" (GAP-06).
 - O Overpass público pode retornar 502 por falta de capacidade. O script tenta 3 vezes com espera exponencial.
 - O CSP de produção só é injetado no build, então o `vite dev` não o aplica.

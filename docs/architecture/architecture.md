@@ -1,5 +1,7 @@
 # Arquitetura proposta
 
+> **Estado (2026-12-19):** arquitetura PROPOSTA no M0. O código seguiu outro caminho em vários pontos (npm, three.js direto, BVH própria, geometria procedural sem GLB). Veja a [arquitetura implementada](current-architecture.md).
+
 ## Decisão
 Monorepo TypeScript/pnpm, React + Vite + Three.js, R3F seletivo, GSAP, Tailwind, Zustand, Zod, Web Workers, Blender, glTF/GLB, Meshopt e KTX2. PWA/IndexedDB, hospedagem estática inicialmente; Capacitor opcional; Django/PostgreSQL quando comunidade/dados dinâmicos justificarem. Redis somente por requisito medido (ex. holds); não copiar stack Kizua por moda.
 
