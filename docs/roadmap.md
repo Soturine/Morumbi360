@@ -14,11 +14,11 @@ Nenhum marco é "concluído": todos ainda têm gates sem evidência, como GPU re
 | Marco | Escopo | Situação | Evidência | Falta para o gate |
 |---|---|---|---|---|
 | M0 | Discovery, fontes, PRD, ADRs, riscos | Avançado | `docs/research`, `docs/specifications`, PR #1 e PR #2 integradas | Licença do código; plantas oficiais (pedido à FAU-USP/clube) |
-| M1 | Fundação: workspace, contratos, fixture sintética, testes matemáticos | Avançado | Contratos Zod 1.1.0, venue sintético, 153 unitários | CI remoto não configurado |
+| M1 | Fundação: workspace, contratos, fixture sintética, testes matemáticos | Avançado | Contratos Zod 1.1.0, venue sintético, 158 unitários | CI remoto não configurado |
 | M2 | Modelo do Morumbi: perfis, campo, exterior/interior, níveis | Avançado | Contornos OSM (RMSE 0,2 m); relevo, perfis do térreo e do superior, interior, treliças, telões, postes, prédios e árvores medidos no LiDAR 2020 do GeoSampa (ADR-028/029) | Perfil do intermediário estimado; B11 (comparação com fotos calibradas) BLOCKED |
 | M3 | Setores, fileiras, posições, câmeras, ocupação | Parcial | IDs virtuais estáveis, invariantes testados | Limites angulares dos setores estimados; sem numeração real de assentos |
 | M4 | UX: órbita, 2D, toque, transições, acessibilidade, fallback | Avançado | E2E em desktop e celular, axe, órbita pelo teclado e perda de contexto WebGL testadas | Leitor de tela real; gestos de toque em E2E; dispositivos físicos |
-| M5 | Comparador, métricas, raycasting, heatmaps, recomendação | Avançado, com lacunas | B05 PASS, oráculos analíticos, GAP-03 corrigido, incerteza por métrica na tela | Validação das métricas com fotos reais autorizadas; sensibilidade interativa |
+| M5 | Comparador, métricas, raycasting, heatmaps, recomendação | Avançado, com lacunas | B05 PASS, oráculos analíticos, GAP-03 corrigido, incerteza por métrica na tela | Validação das métricas com fotos reais autorizadas |
 | M6 | Ambiente: luz, sol, sombra, torcida, áudio | Avançado | Sol ≤ 0,05° contra SunCalc; sombra geométrica; linha do tempo de sol e sombra; jogo noturno e nuvens ilustrativos | Torcida e jogadores ilustrativos; orçamento de performance em GPU real (B06) |
 | M7 | Planejamento: preços com fonte, favoritos, links, canal oficial | Parcial | Favoritos, histórico opcional e links (E2E); preços só do usuário (ADR-016); portões com logradouro | Partidas e preços com fonte autorizada; posição de 4 portões |
 | M8 | Grupos | Parcial | B10 PASS em inventário sintético | Sem inventário real (só região no Morumbi) |

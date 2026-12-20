@@ -74,7 +74,7 @@ O SRTM ficou 5,9 m acima do MDT na área (mediana): ele mede o topo de árvores 
 | Elemento | Classe | Fonte | Observação |
 |---|---|---|---|
 | Ruas, praças, clube social, piscinas, estacionamentos, quadras | DOCUMENTED | OSM (ODbL), extrato de 2026-12-19 | Raio de 520 m. Ruas com largura típica por categoria, sobre o relevo |
-| Edificações | RECONSTRUCTED | MDS 2020 (nuvem LiDAR classificada, CC BY-SA) | 1.467 contornos medidos (classe 6), separados onde a altura salta > 2,5 m; altura = p75 do topo − solo; cor média do telhado. Casas geminadas de mesma altura saem como um bloco. 6 prédios que só existem no OSM (podem ser posteriores a 2020) ficam com altura estimada |
+| Edificações | RECONSTRUCTED | MDS 2020 (nuvem LiDAR classificada, CC BY-SA) | 1.467 contornos medidos (classe 6), separados onde a altura salta > 2,5 m; altura = p75 do topo − solo; cor média do telhado. Casas geminadas de mesma altura saem como um bloco. 6 prédios que só existem no OSM (podem ser posteriores a 2020) ficam com altura estimada. Seis contornos encostam na fachada (oeste, sudoeste e norte): 95–100% da área de cada um fica fora do estádio, então são estruturas vizinhas reais (até 22 m), não restos da fachada; a sobreposição de 1–2 m vem da grade de 0,25 m |
 | Árvores | RECONSTRUCTED | MDS 2020 (classes 4 e 5) | 2.380 copas: máximos locais da altura da vegetação; raio pela área da copa; altura e cor medidas |
 
 A orientação foi conferida de forma independente: a Av. Jules Rimet passa a 118 m do centro, no lado leste, e as piscinas do clube ficam a 155 m ao sul. Isso confirma a leitura da foto aérea, que foi feita do lado leste.

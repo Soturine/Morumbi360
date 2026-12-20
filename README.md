@@ -146,3 +146,7 @@ Capturas do app rodando no navegador (desktop, 1440×900). O escudo e o letreiro
 **Planta 2D**, que também funciona sem WebGL:
 
 ![Planta 2D](docs/media/05-planta-2d.png)
+
+**Jogo noturno**, com refletores, telões, anel de LED e placas acesos. O conteúdo das telas é ilustrativo:
+
+![Jogo noturno](docs/media/06-jogo-noturno.png)

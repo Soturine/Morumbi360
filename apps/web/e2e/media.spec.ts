@@ -67,7 +67,16 @@ test('mídia do README', async ({ page }) => {
   await page.getByRole('button', { name: 'Voltar ao 3D' }).click();
   await page.waitForTimeout(1500);
 
-  // 6. quadros da órbita para o GIF (só o canvas)
+  // 6. jogo noturno: refletores, telões, anel de LED e placas acesos (conteúdo ilustrativo)
+  await page.getByRole('tab', { name: 'Ajustes' }).click();
+  await page.getByRole('button', { name: 'Jogo noturno (21:30)' }).click();
+  await orbitTo(page, Math.PI / 2 - 0.25, 1.12, 250, true);
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: `${dir}/06-jogo-noturno.png` });
+  await page.getByRole('button', { name: 'Jogo à tarde (16:00)' }).click();
+  await page.waitForTimeout(1500);
+
+  // 7. quadros da órbita para o GIF (só o canvas)
   const N = 36;
   for (let i = 0; i < N; i++) {
     await orbitTo(page, Math.PI / 2 - 0.25 + (2 * Math.PI * i) / N, 0.95, 360, true);

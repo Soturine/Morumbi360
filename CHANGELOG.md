@@ -13,6 +13,8 @@ Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi
 - Telões com placar genérico ("CASA 0 × 0 VISITANTE", conteúdo ilustrativo). À noite, telões, anel de LED e placas ficam mais fortes.
 - Nuvens ilustrativas (desligadas por padrão) e atalhos "Jogo noturno (21:30)" e "Jogo à tarde (16:00)". As nuvens não entram no cálculo de sol e sombra.
 - E2E de órbita pelo teclado e de perda e recuperação do contexto WebGL.
+- RF08: a aba Recomendar diz se o 1º lugar continua o mesmo quando cada peso muda ±50% ou é zerado, e avisa quando os dados que faltam ainda podem inverter o 1º e o 2º.
+- Imagens do README refeitas, com uma nova captura de jogo noturno.
 
 ### Adicionado (fidelidade, ciclo 9b: medidas no LiDAR)
 - Treliças de refletores medidas: centradas nas laterais leste e oeste, ~100 m de comprimento, topo a ~51 m. Resolve a evidência conflitante das fotos.

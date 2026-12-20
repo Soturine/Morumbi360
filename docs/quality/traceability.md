@@ -9,7 +9,7 @@ Valores de "Situação":
 - **BLOCKED:** depende de algo externo.
 - **N/A:** fora do escopo atual.
 
-"Unit" = `npm test` (153 aprovados) e "E2E" = Playwright em desktop e celular (resultado do ciclo 10 no [BUILD_LEDGER](BUILD_LEDGER.md)).
+"Unit" = `npm test` (158 aprovados) e "E2E" = Playwright em desktop e celular (resultado do ciclo 10 no [BUILD_LEDGER](BUILD_LEDGER.md)).
 
 | Requisito | Caso | Evidência (arquivo › teste) | Situação | Lacuna |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@ Valores de "Situação":
 | RF05 primeira pessoa, FOV, postura | TC-CAM-01 | `analysis.test.ts` › câmera (pose, FOV, postura); `app.spec.ts` › modo assento e Esc | PASS | Comparação com foto real do lugar: NOT_RUN |
 | RF06 comparador e métricas | TC-COMP-01 | `analysis.test.ts` › distâncias e ângulos; `app.spec.ts` › link abre a mesma posição; ver de um setor (texto de incerteza) | PASS (distâncias e altura) | Visibilidade e C-value não têm margem calculada (declarado na tela) |
 | RF07 / RN08 BVH, obstrução, C-value, heatmaps | TC-VIS-01 | `analysis.test.ts` › C-value com oráculo, visibilidade com oráculos; `audit-gaps.test.ts` › BVH = força bruta (inclui malha vazia); B05 PASS | PASS (geometria do modelo) | B11 BLOCKED: validar contra o estádio real |
-| RF08 / RN06 recomendação | TC-REC-01 | `environment-planning.test.ts` › recomendação; `audit-gaps.test.ts` › GAP-03 (metamórficos e propriedades); `app.spec.ts` › recomendação | PASS | Análise de sensibilidade interativa não exposta na UI |
+| RF08 / RN06 recomendação | TC-REC-01 | `environment-planning.test.ts` › recomendação; `audit-gaps.test.ts` › GAP-03 (metamórficos e propriedades); `sensitivity.test.ts` (robustez do 1º lugar, com propriedade); `app.spec.ts` › recomendação (nota de robustez) | PASS | — |
 | RF09 / RN07 grupos | TC-GROUP-01 | `environment-planning.test.ts` › grupos contíguos (exaustivo); B10 PASS; `app.spec.ts` › venue sintético: grupos | PASS (inventário sintético) | Inventário real inexistente |
 | RF10 / RN05 favoritos, histórico e links | TC-LINK-01 | `environment-planning.test.ts` › links; `audit-gaps.test.ts` › GAP-05; `local.test.ts` › RF10 histórico; `app.spec.ts` › favorito persiste; histórico opcional; link inválido informa erro | PASS | — |
 | RF11 sol e sombra | TC-SUN-01 | `environment-planning.test.ts` › posição solar vs SunCalc (≤ 0,05°), sombra geométrica; `app.spec.ts` › linha do tempo de sol e sombra (RF11.2) | PASS | Sem clima real: as nuvens são ilustrativas e não entram no cálculo (declarado) |
