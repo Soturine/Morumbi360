@@ -8,6 +8,7 @@ export function PlanPanel() {
   const { pack, model } = venue;
   const s = useApp();
   const favs = s.favorites.filter((f) => f.venueId === pack.id);
+  const hist = s.history.filter((h) => h.venueId === pack.id);
   const sectorsByGate = (gid: string) => model.sectors.filter((x) => x.gateIds.includes(gid)).map((x) => x.name);
 
   const sharePlan = async () => {
@@ -77,6 +78,21 @@ export function PlanPanel() {
           </li>
         ))}
       </ul>
+      {s.settings.historyEnabled && (
+        <>
+          <h3>Vistos recentemente (neste dispositivo)</h3>
+          {hist.length === 0 && <p className="lead" style={{ fontSize: 13 }}>Nenhuma posição vista desde que o histórico foi ligado.</p>}
+          <ul className="list" aria-label="Posições vistas recentemente">
+            {hist.map((h) => (
+              <li key={h.positionId} className="spread card">
+                <span>{h.label} <small className="lead">{new Date(h.viewedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</small></span>
+                <button className="btn small" onClick={() => { s.selectPosition(h.positionId); if (!s.view2dOnly) s.setMode('seat'); }}>Ver</button>
+              </li>
+            ))}
+          </ul>
+          {hist.length > 0 && <button className="btn small ghost" onClick={() => { s.clearHistory(); s.notify('Histórico apagado.'); }}>Apagar histórico</button>}
+        </>
+      )}
       <div className="row" style={{ marginTop: 8 }}>
         <button className="btn" onClick={sharePlan}>Compartilhar plano</button>
         <button className="btn" onClick={() => window.print()}>Imprimir resumo</button>

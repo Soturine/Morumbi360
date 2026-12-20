@@ -71,6 +71,7 @@ export function Viewer3D() {
 
   // ambiente (sol) e cenário
   useEffect(() => { rendererRef.current?.setEnvironment(s.scenario.when); }, [s.scenario.when, r, rendererRef]);
+  useEffect(() => { rendererRef.current?.setClouds(s.scenario.clouds); }, [s.scenario.clouds, r, rendererRef]);
   useEffect(() => {
     const hidden = new Set(venue.model.levels.map((l, i) => (s.hiddenLevels.includes(l.id) ? i : -1)).filter((i) => i >= 0));
     const seatPos = s.mode === 'seat' && s.positionId ? resolvePosition(venue.model, s.positionId) : null;

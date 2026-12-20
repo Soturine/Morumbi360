@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as fc from 'fast-check';
-import { formatBrl, parseBrlToMinor } from './local.ts';
+import { formatBrl, HISTORY_MAX, isHistoryList, parseBrlToMinor, pushHistory } from './local.ts';
 
 describe('GAP-04 — preços em reais', () => {
   it('casos da auditoria: ambíguos e inválidos são rejeitados, não reinterpretados', () => {
@@ -26,5 +26,25 @@ describe('GAP-04 — preços em reais', () => {
       const s = formatBrl(minor).replace(/\u00a0/g, ' ');
       return parseBrlToMinor(s) === minor;
     }));
+  });
+});
+
+describe('RF10 — histórico opcional', () => {
+  const e = (id: string, t = '2026-12-20T10:00:00Z') => ({ positionId: id, venueId: 'morumbi', label: id, viewedAt: t });
+  it('põe no topo, não repete a mesma posição e corta em HISTORY_MAX', () => {
+    let h: ReturnType<typeof pushHistory> = [];
+    for (let i = 0; i < HISTORY_MAX + 5; i++) h = pushHistory(h, e(`p${i}`));
+    expect(h).toHaveLength(HISTORY_MAX);
+    expect(h[0]!.positionId).toBe(`p${HISTORY_MAX + 4}`);
+    h = pushHistory(h, e('p10', '2026-12-20T11:00:00Z'));
+    expect(h).toHaveLength(HISTORY_MAX);
+    expect(h[0]!.positionId).toBe('p10');
+    expect(h.filter((x) => x.positionId === 'p10')).toHaveLength(1);
+    expect(isHistoryList(h)).toBe(true);
+  });
+  it('rejeita listas malformadas ou longas demais', () => {
+    expect(isHistoryList([{ positionId: 1 }])).toBe(false);
+    expect(isHistoryList(Array.from({ length: HISTORY_MAX + 1 }, (_, i) => e(`p${i}`)))).toBe(false);
+    expect(isHistoryList('x')).toBe(false);
   });
 });

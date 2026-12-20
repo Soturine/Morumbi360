@@ -59,6 +59,12 @@ test('ver de um setor: modo assento, métricas e saída com Esc', async ({ page 
   await tab(page, 'Lugar');
   await expect(page.getByText('Campo fisicamente visível')).toBeVisible();
   await expect(page.locator('.metric .v').first()).toHaveText(/%$/, { timeout: 30000 });
+  // RF11.2: sol e sombra ao longo do jogo, com texto para leitor de tela
+  const tl = page.getByRole('figure', { name: 'Sol e sombra ao longo do jogo' });
+  await expect(tl).toBeVisible();
+  await expect(tl.locator('.tl-cell')).toHaveCount(11 + 3);
+  await expect(tl.locator('.sr-only')).toHaveText(/\d\d:\d\d.*: (sol|sombra|noite)/);
+  await expect(page.getByText(/Incerteza: o perfil/)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(bar).toBeHidden();
 });
@@ -80,6 +86,79 @@ test('favorito persiste após recarregar (armazenamento local)', async ({ page }
   await page.reload();
   await tab(page, 'Planejar');
   await expect(page.getByText(/fileira 5/)).toBeVisible();
+});
+
+test('histórico opcional: desligado por padrão, guarda ao ligar, persiste e some ao desligar', async ({ page }) => {
+  await open(page, './#v=1&venue=morumbi&pack=0.2.0&layout=futebol-2024&pos=v.intermediario.f5.t75000');
+  await tab(page, 'Planejar');
+  await expect(page.getByRole('list', { name: 'Posições vistas recentemente' })).toHaveCount(0);
+  await tab(page, 'Ajustes');
+  const toggle = page.getByRole('button', { name: 'Guardar histórico de posições vistas' });
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await tab(page, 'Lugar'); // abrir o painel da posição registra a visita
+  await expect(page.getByText('Campo fisicamente visível')).toBeVisible();
+  await page.reload();
+  await tab(page, 'Planejar');
+  const list = page.getByRole('list', { name: 'Posições vistas recentemente' });
+  await expect(list.locator('li')).toHaveCount(1);
+  await expect(list).toContainText('fileira 5');
+  await tab(page, 'Ajustes');
+  await page.getByRole('button', { name: 'Guardar histórico de posições vistas' }).click();
+  await tab(page, 'Planejar');
+  await expect(page.getByRole('list', { name: 'Posições vistas recentemente' })).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('m360:v1:history'))).toBe('[]');
+});
+
+type Orbit = { theta: number; phi: number; radius: number };
+const orbitGoal = (page: Page) => page.evaluate(() => {
+  const g = (window as unknown as { __m360: { renderer: { controls: { orbitGoal: Orbit } } } }).__m360.renderer.controls.orbitGoal;
+  return { theta: g.theta, phi: g.phi, radius: g.radius };
+});
+
+test('órbita pelo teclado: setas giram e inclinam, + e − aproximam e afastam', async ({ page }) => {
+  await open(page);
+  await page.waitForFunction(() => !!(window as unknown as { __m360?: unknown }).__m360);
+  const canvas = page.locator('canvas.gl');
+  await canvas.focus();
+  const a = await orbitGoal(page);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  const b = await orbitGoal(page);
+  expect(b.theta - a.theta).toBeCloseTo(0.16, 5);
+  await page.keyboard.press('ArrowUp');
+  const c = await orbitGoal(page);
+  expect(c.phi).toBeLessThan(b.phi);
+  await page.keyboard.press('+');
+  const d = await orbitGoal(page);
+  expect(d.radius).toBeLessThan(c.radius);
+  await page.keyboard.press('-');
+  expect((await orbitGoal(page)).radius).toBeGreaterThan(d.radius);
+});
+
+test('perda do contexto WebGL: aviso aparece e some quando o contexto volta, sem erro', async ({ page }) => {
+  const errors = await open(page);
+  await page.waitForFunction(() => !!(window as unknown as { __m360?: unknown }).__m360);
+  await page.waitForTimeout(1500);
+  const lose = (what: 'loseContext' | 'restoreContext') => page.evaluate((w) => {
+    // com o contexto perdido, getExtension devolve null: guarda a extensão da primeira chamada
+    const win = window as unknown as { __loseExt?: WEBGL_lose_context | null };
+    if (!win.__loseExt) {
+      const c = document.querySelector('canvas.gl') as HTMLCanvasElement;
+      const gl = (c.getContext('webgl2') ?? c.getContext('webgl')) as WebGLRenderingContext;
+      win.__loseExt = gl.getExtension('WEBGL_lose_context');
+    }
+    if (!win.__loseExt) return false;
+    win.__loseExt[w]();
+    return true;
+  }, what);
+  test.skip(!(await lose('loseContext')), 'navegador sem WEBGL_lose_context');
+  await expect(page.getByText('O contexto gráfico (WebGL) foi perdido')).toBeVisible();
+  await lose('restoreContext');
+  await expect(page.getByText('O contexto gráfico (WebGL) foi perdido')).toBeHidden({ timeout: 15000 });
+  await page.waitForTimeout(1500);
+  expect(errors.filter((e) => !/WebGL|context/i.test(e))).toEqual([]);
 });
 
 test('sem WebGL: planta 2D funcional, seleção por teclado e métricas', async ({ page }) => {

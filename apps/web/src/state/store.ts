@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { DEFAULT_VFOV_DEG, clampFov } from '@m360/stadium-core';
-import { type Favorite, isFavoriteList, isUserPriceList, readJson, type UserPrice, writeJson } from '../storage/local.ts';
+import { type Favorite, type HistoryEntry, isFavoriteList, isHistoryList, isUserPriceList, pushHistory, readJson, type UserPrice, writeJson } from '../storage/local.ts';
 
 export type ViewMode = 'orbit' | 'seat';
 export type PanelTab = 'explorar' | 'lugar' | 'comparar' | 'recomendar' | 'planejar' | 'fontes' | 'ajustes';
@@ -13,6 +13,8 @@ export interface Settings {
   readonly audioEnabled: boolean;
   readonly volume: number;
   readonly highContrast: boolean;
+  /** Histórico de posições vistas neste dispositivo (opt-in; ausente = desligado). */
+  readonly historyEnabled?: boolean;
 }
 const isSettings = (x: unknown): x is Settings =>
   !!x && typeof x === 'object' && ['baixa', 'media', 'alta'].includes((x as Settings).quality) && typeof (x as Settings).reducedMotion === 'boolean';
@@ -27,6 +29,8 @@ export interface Scenario {
   readonly crowdStanding: boolean;
   readonly simulateMatch: boolean;
   readonly flags: boolean;
+  /** Nuvens ilustrativas no céu (não é previsão do tempo). */
+  readonly clouds: boolean;
 }
 
 export interface AppState {
@@ -48,6 +52,7 @@ export interface AppState {
   readonly settings: Settings;
   readonly favorites: readonly Favorite[];
   readonly userPrices: readonly UserPrice[];
+  readonly history: readonly HistoryEntry[];
   readonly webglAvailable: boolean;
   readonly view2dOnly: boolean;
   readonly sheetOpen: boolean;
@@ -66,6 +71,9 @@ export interface AppState {
   setCompare(slot: 0 | 1, id: string | null): void;
   toggleFavorite(f: Omit<Favorite, 'savedAt'>): void;
   setUserPrice(sectorId: string, amountMinor: number | null, note?: string): void;
+  recordHistory(e: Omit<HistoryEntry, 'viewedAt'>): void;
+  setHistoryEnabled(on: boolean): void;
+  clearHistory(): void;
   setWebgl(ok: boolean): void;
   setView2dOnly(v: boolean): void;
   setSheetOpen(v: boolean): void;
@@ -103,11 +111,12 @@ export const useApp = create<AppState>((set, get) => ({
   fovDeg: DEFAULT_VFOV_DEG,
   heat: 'none',
   heatRange: null,
-  scenario: { when: defaultWhen(), crowdDensity: 0.6, crowdStanding: false, simulateMatch: true, flags: true },
+  scenario: { when: defaultWhen(), crowdDensity: 0.6, crowdStanding: false, simulateMatch: true, flags: true, clouds: false },
   // áudio nunca reinicia sozinho: exige novo gesto do usuário
   settings: { ...readJson('settings', isSettings, defaultSettings), audioEnabled: false },
   favorites: readJson('favorites', isFavoriteList, []),
   userPrices: readJson('prices', isUserPriceList, []),
+  history: readJson('history', isHistoryList, []),
   webglAvailable: true,
   view2dOnly: false,
   sheetOpen: true,
@@ -152,9 +161,24 @@ export const useApp = create<AppState>((set, get) => ({
     writeJson('prices', userPrices);
     set({ userPrices });
   },
+  recordHistory: (e) => {
+    if (!get().settings.historyEnabled) return;
+    const history = pushHistory(get().history, { ...e, viewedAt: new Date().toISOString() });
+    writeJson('history', history);
+    set({ history });
+  },
+  setHistoryEnabled: (on) => {
+    get().setSettings({ historyEnabled: on });
+    // desligar também apaga o que havia sido guardado
+    if (!on) get().clearHistory();
+  },
+  clearHistory: () => {
+    writeJson('history', []);
+    set({ history: [] });
+  },
   setWebgl: (webglAvailable) => set({ webglAvailable, ...(webglAvailable ? {} : { view2dOnly: true }) }),
   setView2dOnly: (view2dOnly) => set({ view2dOnly, ...(view2dOnly ? { mode: 'orbit' as const } : {}) }),
   setSheetOpen: (sheetOpen) => set({ sheetOpen }),
   notify: (toast) => set({ toast }),
-  resetLocalData: () => set({ favorites: [], userPrices: [], settings: defaultSettings }),
+  resetLocalData: () => set({ favorites: [], userPrices: [], history: [], settings: defaultSettings }),
 }));

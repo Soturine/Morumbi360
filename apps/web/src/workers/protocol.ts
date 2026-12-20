@@ -10,6 +10,8 @@ export interface PositionMetrics {
   readonly cValueM: number | null;
   readonly shade: 'sun' | 'shade' | 'night' | null;
   readonly sunElevationDeg: number | null;
+  /** Sol/sombra ao longo do jogo: minutos em relação ao horário escolhido (−30 a +120, de 15 em 15). */
+  readonly shadeTimeline: readonly { readonly minute: number; readonly state: 'sun' | 'shade' | 'night' }[] | null;
   readonly computeMs: number;
 }
 

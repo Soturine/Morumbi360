@@ -21,12 +21,47 @@ export function usePositionMetrics(positionId: string | null, posture: 'seated' 
   return { metrics: m, error: err };
 }
 
+const STATE_LABEL = { sun: 'sol', shade: 'sombra', night: 'noite' } as const;
+
+/** Sol e sombra ao longo do jogo (de 15 em 15 min), com texto para leitor de tela. */
+export function ShadeTimeline({ when, items }: { when: string; items: NonNullable<PositionMetrics['shadeTimeline']> }) {
+  const base = new Date(`${when}:00Z`); // só para somar minutos ao horário local exibido
+  const hhmm = (m: number) => new Date(base.getTime() + m * 60000).toISOString().slice(11, 16);
+  // trechos contínuos no mesmo estado: "16:30–17:15: sol"
+  const spans: { from: number; to: number; state: keyof typeof STATE_LABEL }[] = [];
+  for (const it of items) {
+    const last = spans[spans.length - 1];
+    if (last && last.state === it.state) last.to = it.minute;
+    else spans.push({ from: it.minute, to: it.minute, state: it.state });
+  }
+  const runs = spans.map((r) => `${r.from === r.to ? hhmm(r.from) : `${hhmm(r.from)}–${hhmm(r.to)}`}: ${STATE_LABEL[r.state]}`);
+  return (
+    <figure className="shade-timeline" aria-label="Sol e sombra ao longo do jogo">
+      <figcaption>Sol e sombra ao longo do jogo (sem clima; nuvens não contam)</figcaption>
+      <div className="tl-row" aria-hidden="true">
+        {items.map((it) => (
+          <span key={it.minute} className={`tl-cell tl-${it.state}`} title={`${hhmm(it.minute)}: ${STATE_LABEL[it.state]}`}>
+            <span className="tl-time">{it.minute % 30 === 0 ? hhmm(it.minute) : ''}</span>
+          </span>
+        ))}
+      </div>
+      <p className="sr-only">{runs.join('; ')}.</p>
+      <div className="tl-legend" aria-hidden="true"><span className="tl-cell tl-sun" /> sol <span className="tl-cell tl-shade" /> sombra <span className="tl-cell tl-night" /> noite · início do jogo em {hhmm(0)}</div>
+    </figure>
+  );
+}
+
 export function PositionPanel() {
   const { venue } = useVenue();
   const { model, pack } = venue;
   const s = useApp();
   const pos = s.positionId ? resolvePosition(model, s.positionId) : null;
   const { metrics, error } = usePositionMetrics(pos?.id ?? null, s.posture, s.scenario.when);
+  const histLabel = pos ? `${(pos.sectorId ? model.sectorById(pos.sectorId)?.name : undefined) ?? model.levelById(pos.levelId)?.name ?? pos.id} · fileira ${pos.row}` : null;
+  const { recordHistory } = s;
+  useEffect(() => {
+    if (pos && histLabel) recordHistory({ positionId: pos.id, venueId: pack.id, label: histLabel });
+  }, [pos?.id, pack.id, histLabel, recordHistory]);
 
   if (!pos) {
     return (
@@ -38,6 +73,9 @@ export function PositionPanel() {
   }
   const sector = pos.sectorId ? model.sectorById(pos.sectorId) : undefined;
   const level = model.levelById(pos.levelId)!;
+  const profileEv = level.profile.evidence;
+  const unc = profileEv.uncertaintyM ?? null;
+  const pm = unc !== null ? ` ±${unc.toFixed(1)}` : '';
   const isFav = s.favorites.some((f) => f.positionId === pos.id && f.venueId === pack.id);
   const ticket = pack.officialLinks.find((l) => l.id === 'ingressos');
 
@@ -89,13 +127,19 @@ export function PositionPanel() {
           <div className="metric-grid">
             <Metric k="Campo fisicamente visível" v={fmtPct(metrics.visibility.physicalVisibility)} h={`sem torcida; ${metrics.visibility.samples} amostras${metrics.visibility.convergenceDelta !== null ? `, ±${(metrics.visibility.convergenceDelta * 100).toFixed(1)} p.p.` : ''}`} />
             <Metric k="Com torcida em pé à frente" v={fmtPct(metrics.visibilityCrowdStanding)} h="cenário simulado (2 fileiras)" />
-            <Metric k="Distância ao centro do campo" v={fmtM(metrics.distances.toCenterM)} h={`horizontal ${fmtM(metrics.distances.toCenterHorizontalM)}`} />
-            <Metric k="Ao ponto mais próximo do gramado" v={fmtM(metrics.distances.toNearestFieldM)} h={`horizontal ${fmtM(metrics.distances.toNearestFieldHorizontalM)}`} />
-            <Metric k="Ao gol mais próximo / distante" v={`${fmtM(metrics.distances.toNearGoalM)} / ${fmtM(metrics.distances.toFarGoalM)}`} />
-            <Metric k="Altura dos olhos" v={fmtM(metrics.distances.eyeHeightM)} h={`olhando ${fmtDeg(metrics.distances.depressionToCenterDeg)} para baixo até o centro`} />
+            <Metric k="Distância ao centro do campo" v={`${fmtM(metrics.distances.toCenterM)}${pm}`} h={`horizontal ${fmtM(metrics.distances.toCenterHorizontalM)}`} />
+            <Metric k="Ao ponto mais próximo do gramado" v={`${fmtM(metrics.distances.toNearestFieldM)}${pm}`} h={`horizontal ${fmtM(metrics.distances.toNearestFieldHorizontalM)}`} />
+            <Metric k="Ao gol mais próximo / distante" v={`${fmtM(metrics.distances.toNearGoalM)} / ${fmtM(metrics.distances.toFarGoalM)}`} h={unc !== null ? `cada uma ±${unc.toFixed(1)} m` : undefined} />
+            <Metric k="Altura dos olhos" v={`${fmtM(metrics.distances.eyeHeightM)}${pm}`} h={`olhando ${fmtDeg(metrics.distances.depressionToCenterDeg)} para baixo até o centro`} />
             <Metric k="C-value (linha de visão)" v={metrics.cValueM === null ? '—' : `${(metrics.cValueM * 100).toFixed(1)} cm`} h={metrics.cValueM === null ? 'primeira fileira: limitada pelo parapeito' : 'folga sobre os olhos de quem está à frente'} />
             <Metric k={`Sol no horário (${s.scenario.when.slice(11)})`} v={metrics.shade === 'sun' ? 'Sol direto' : metrics.shade === 'shade' ? 'Sombra' : metrics.shade === 'night' ? 'Sol abaixo do horizonte' : '—'} h={metrics.sunElevationDeg !== null ? `elevação solar ${fmtDeg(metrics.sunElevationDeg)}; sem clima` : undefined} />
           </div>
+          <p className="lead" style={{ fontSize: 12, margin: '6px 0' }}>
+            Incerteza: o perfil do {level.name.toLowerCase()} é <ConfidenceChip c={profileEv.confidence} title={profileEv.method} />
+            {unc !== null ? ` (±${unc.toFixed(1)} m), e as distâncias e a altura herdam essa margem.` : ', sem margem numérica informada.'}{' '}
+            Visibilidade e C-value dependem do mesmo perfil e não têm margem calculada.
+          </p>
+          {metrics.shadeTimeline && <ShadeTimeline when={s.scenario.when} items={metrics.shadeTimeline} />}
           {metrics.visibility.obstructions.length > 0 && (
             <div className="notice info">Obstruções estimadas: {metrics.visibility.obstructions.map((o) => `${o.label} (${fmtPct(o.areaFraction)})`).join(', ')}.</div>
           )}

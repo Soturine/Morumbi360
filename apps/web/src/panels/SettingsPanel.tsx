@@ -19,7 +19,12 @@ export function SettingsPanel() {
         <input type="range" min={6 * 60} max={23 * 60} step={15} value={+sc.when.slice(11, 13) * 60 + +sc.when.slice(14, 16)}
           onChange={(e) => { const m = +e.target.value; s.setScenario({ when: `${sc.when.slice(0, 11)}${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` }); }} />
       </label>
-      <p className="lead" style={{ fontSize: 12 }}>A posição do sol é calculada (NOAA) para o local e horário; a sombra considera só a estrutura modelada. Não é previsão do tempo.</p>
+      <div className="row">
+        <button className="btn small" onClick={() => s.setScenario({ when: `${sc.when.slice(0, 11)}21:30` })}>Jogo noturno (21:30)</button>
+        <button className="btn small" onClick={() => s.setScenario({ when: `${sc.when.slice(0, 11)}16:00` })}>Jogo à tarde (16:00)</button>
+        <button className="btn small" aria-pressed={sc.clouds} onClick={() => s.setScenario({ clouds: !sc.clouds })}>Nuvens (ilustrativo)</button>
+      </div>
+      <p className="lead" style={{ fontSize: 12 }}>A posição do sol é calculada (NOAA) para o local e horário; a sombra considera só a estrutura modelada. Não é previsão do tempo: as nuvens são só ambiente e não entram no cálculo de sol e sombra. À noite, refletores, telões, anel de LED e placas aparecem acesos com conteúdo ilustrativo (sem anúncios reais).</p>
       <label className="field">
         Torcida simulada: {Math.round(sc.crowdDensity * 100)}%
         <input type="range" min={0} max={1} step={0.05} value={sc.crowdDensity} onChange={(e) => s.setScenario({ crowdDensity: +e.target.value })} />
@@ -53,6 +58,11 @@ export function SettingsPanel() {
 
       <h3>Privacidade</h3>
       <p className="lead" style={{ fontSize: 13 }}>Sem conta, sem rastreamento. Favoritos, preços anotados e ajustes ficam só neste navegador.</p>
+      <div className="row" style={{ marginBottom: 8 }}>
+        <button className="btn small" aria-pressed={!!s.settings.historyEnabled} onClick={() => s.setHistoryEnabled(!s.settings.historyEnabled)}>Guardar histórico de posições vistas</button>
+        {s.history.length > 0 && <button className="btn small ghost" onClick={() => { s.clearHistory(); s.notify('Histórico apagado.'); }}>Apagar histórico ({s.history.length})</button>}
+      </div>
+      <p className="lead" style={{ fontSize: 12 }}>Desligado por padrão. Quando ligado, guarda até 20 posições neste navegador (nada é enviado); desligar apaga o histórico.</p>
       <button className="btn" onClick={() => { clearAll(); s.resetLocalData(); s.notify('Dados locais apagados.'); }}>Apagar meus dados locais</button>
     </div>
   );
