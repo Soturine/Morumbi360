@@ -10,7 +10,7 @@ import { buildPitch, buildTrack } from './build/pitch.ts';
 import { buildFacade, buildGround, buildTiers, sectorOutline } from './build/structure.ts';
 import { CrowdLayer, SeatLayer } from './build/seats.ts';
 import { buildContext, buildFeatures, type FeatureGroup } from './build/features.ts';
-import { terrainHeight, type VenueContext } from '@m360/stadium-core';
+import { terrainHeight, type Gate, type VenueContext } from '@m360/stadium-core';
 import { FlagLayer, MatchSim } from './build/match.ts';
 
 export type QualityLevel = 'baixa' | 'media' | 'alta';
@@ -118,7 +118,7 @@ export class StadiumRenderer {
   }
 
   /** Entorno (OSM) carregado sob demanda; não afeta métricas. */
-  setContext(ctx: VenueContext | null) {
+  setContext(ctx: VenueContext | null, gates: readonly Gate[] = []) {
     if (this.contextGroup) {
       this.world.remove(this.contextGroup);
       this.contextGroup.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.Sprite) { o.geometry.dispose(); disposeMaterial(o.material); } });
@@ -126,7 +126,7 @@ export class StadiumRenderer {
     }
     const plain = this.scene.getObjectByName('ground-outside');
     if (ctx) {
-      this.contextGroup = buildContext(ctx);
+      this.contextGroup = buildContext(ctx, gates);
       this.world.add(this.contextGroup);
       // com relevo, a planície de fundo desce abaixo do ponto mais baixo da grade (vira só o horizonte)
       if (plain && ctx.terrain) plain.position.y = Math.min(...ctx.terrain.heightsDm) / 10 - 1.5;

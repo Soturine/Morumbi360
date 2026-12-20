@@ -6,6 +6,7 @@ import { useVenue } from '../app/context.tsx';
 import { useApp } from '../state/store.ts';
 
 const path = (pts: readonly Vec2[]) => 'M' + pts.map(([x, z]) => `${x.toFixed(2)},${(-z).toFixed(2)}`).join('L') + 'Z';
+const line = (pts: readonly Vec2[]) => 'M' + pts.map(([x, z]) => `${x.toFixed(2)},${(-z).toFixed(2)}`).join('L');
 
 /**
  * Planta 2D sincronizada. Usa o frame do campo ([x, z], +Z para cima = "norte" do layout).
@@ -37,11 +38,25 @@ export function PlanView({ compact = false, onActivateSector }: { compact?: bool
   }, [model, pack, levels]);
 
   const pos = positionId ? resolvePosition(model, positionId) : null;
-  const xs = geom.outer.map((p) => p[0]);
-  const zs = geom.outer.map((p) => p[1]);
-  const pad = 8;
+  // na planta grande, o enquadramento inclui portões e trechos de rua fora da envoltória
+  const extra: Vec2[] = compact ? [] : pack.gates.flatMap((g) => (g.positionXZ ? [g.positionXZ as Vec2] : ((g.frontageXZ ?? []) as Vec2[])));
+  const xs = [...geom.outer, ...extra].map((p) => p[0]);
+  const zs = [...geom.outer, ...extra].map((p) => p[1]);
+  const pad = compact ? 8 : 14;
   const vb = `${Math.min(...xs) - pad} ${-Math.max(...zs) - pad} ${Math.max(...xs) - Math.min(...xs) + 2 * pad} ${Math.max(...zs) - Math.min(...zs) + 2 * pad}`;
   const hw = pack.field.widthM / 2, hl = pack.field.lengthM / 2;
+  // portões sem posição, agrupados pelo mesmo trecho de rua
+  const frontages = useMemo(() => {
+    const m = new Map<string, { key: string; line: [number, number][]; labels: string[]; street: string; at: [number, number] }>();
+    for (const g of pack.gates) {
+      if (g.positionXZ || !g.frontageXZ) continue;
+      const key = JSON.stringify(g.frontageXZ);
+      const f = m.get(key) ?? { key, line: g.frontageXZ as [number, number][], labels: [], street: g.street ?? '', at: g.frontageXZ[Math.floor(g.frontageXZ.length / 2)] as [number, number] };
+      f.labels.push(g.label);
+      m.set(key, f);
+    }
+    return [...m.values()];
+  }, [pack]);
 
   const onKey = (e: KeyboardEvent, id: string) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -100,6 +115,14 @@ export function PlanView({ compact = false, onActivateSector }: { compact?: bool
             </path>
           );
         })}
+        {!compact && frontages.map((f) => (
+          <g key={f.key} className="gate-frontage">
+            <path d={line(f.line)} fill="none" stroke="#5aa9e6" strokeWidth={1.2} strokeDasharray="3 2" opacity={0.8}>
+              <title>{`${f.labels.join(', ')}: ${f.street}. Posição exata desconhecida; o portão fica em algum ponto deste trecho.`}</title>
+            </path>
+            <text x={f.at[0]} y={-f.at[1] - 4} fontSize={6.5} textAnchor="middle" fill="#9fd0f5">{f.labels.map((l) => l.replace('Portão ', 'P')).join(' · ')} (trecho)</text>
+          </g>
+        ))}
         {!compact && pack.gates.filter((g) => g.positionXZ).map((g) => (
           <g key={g.id} transform={`translate(${g.positionXZ![0]},${-g.positionXZ![1]})`}>
             <circle r={3} fill="#5aa9e6" stroke="#fff" strokeWidth={0.6} />

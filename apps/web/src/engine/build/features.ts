@@ -1,6 +1,8 @@
 import * as THREE from 'three';
-import type { BowlModel, VenueContext, VenueFeature, VenuePack, Vec2 } from '@m360/stadium-core';
+import type { BowlModel, Gate, VenueContext, VenueFeature, VenuePack, Vec2 } from '@m360/stadium-core';
 import { arcAt, buildArcTable, evalCurve, outwardNormal, tAtArc, tAtPolarAngle, terrainHeight } from '@m360/stadium-core';
+
+const GATE_POST_M = 5;
 
 /**
  * Elementos complementares do estádio (telões, refletores, bancos, camarotes, faixas) e entorno (OSM).
@@ -444,6 +446,40 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
         g.add(glass);
         break;
       }
+      case 'led-ribbon': {
+        if (!model.levelById(f.levelId)) break;
+        const ref = model.curveFor(f.levelId);
+        const [a0, a1] = f.angularRangeDeg;
+        const full = Math.abs(a1 - a0) >= 360;
+        let t0 = 0, t1 = 1;
+        if (!full) {
+          t0 = tAtPolarAngle(ref.curve, (a1 * Math.PI) / 180);
+          t1 = tAtPolarAngle(ref.curve, (a0 * Math.PI) / 180);
+          if (t1 < t0) t1 += 1;
+        }
+        const n = 360;
+        const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+        const repeats = 48; // padrão repetido ao longo do anel
+        for (let i = 0; i <= n; i++) {
+          const t = (t0 + ((t1 - t0) * i) / n) % 1;
+          const p = evalCurve(ref.curve, t);
+          const nn = outwardNormal(ref.curve, t);
+          const x = p[0] + nn[0] * f.offsetM, z = p[1] + nn[1] * f.offsetM;
+          pos.push(x, f.bottomHeightM, z, x, f.topHeightM, z);
+          uv.push((i / n) * repeats, 0, (i / n) * repeats, 1);
+          if (i > 0) idx.push((i - 1) * 2, (i - 1) * 2 + 1, i * 2, i * 2, (i - 1) * 2 + 1, i * 2 + 1);
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        geo.setIndex(idx);
+        geo.computeVertexNormals();
+        const tex = ledRibbonTexture();
+        const led = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.9, roughness: 0.4, side: THREE.DoubleSide }));
+        led.name = f.id;
+        g.add(led);
+        break;
+      }
       case 'tribune': {
         if (!model.levelById(f.levelId)) break;
         const curve = model.curveFor(f.levelId).curve;
@@ -528,7 +564,7 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
  * Entorno OSM. Com relevo: malha de terreno com ruas/áreas pintadas numa textura (acompanham o relevo
  * sem z-fighting), prédios apoiados no ponto mais baixo do lote. Sem relevo: tudo no plano.
  */
-export function buildContext(ctx: VenueContext): THREE.Group {
+export function buildContext(ctx: VenueContext, gates: readonly Gate[] = []): THREE.Group {
   const g = new THREE.Group();
   g.name = 'context';
   const fill: Record<string, string> = {
@@ -610,6 +646,32 @@ export function buildContext(ctx: VenueContext): THREE.Group {
   g.add(buildBuildings(ctx, H));
   if (ctx.trees?.length) g.add(buildTrees(ctx.trees, H));
   for (const l of ctx.labels) g.add(textSprite(l.text, l.atXZ, H(l.atXZ[0], l.atXZ[1]) + (l.kind === 'road' ? 10 : 18)));
+  if (gates.some((x) => x.positionXZ)) g.add(buildGateMarkers(gates, H));
+  return g;
+}
+
+/** Portões com posição documentada: poste com placa azul e rótulo. Sem posição, nada é desenhado no 3D. */
+function buildGateMarkers(gates: readonly Gate[], H: (x: number, z: number) => number): THREE.Group {
+  const g = new THREE.Group();
+  g.name = 'gates';
+  const postGeo = new THREE.CylinderGeometry(0.12, 0.12, GATE_POST_M, 8);
+  const signGeo = new THREE.BoxGeometry(1.6, 1.0, 0.1);
+  const postMat = new THREE.MeshStandardMaterial({ color: '#d7dbe0', roughness: 0.6 });
+  const signMat = new THREE.MeshStandardMaterial({ color: '#1f6fb2', roughness: 0.5, emissive: '#0d3558' });
+  for (const gate of gates) {
+    if (!gate.positionXZ) continue;
+    const [x, z] = gate.positionXZ;
+    const y = H(x, z);
+    const post = new THREE.Mesh(postGeo, postMat);
+    post.position.set(x, y + GATE_POST_M / 2, z);
+    const sign = new THREE.Mesh(signGeo, signMat);
+    sign.position.set(x, y + GATE_POST_M - 0.5, z);
+    sign.lookAt(0, y + GATE_POST_M - 0.5, 0); // placa virada para o estádio
+    post.name = sign.name = `gate:${gate.id}`;
+    g.add(post, sign);
+    const sub = gate.subGates?.length ? ` (${gate.subGates.join(', ')})` : '';
+    g.add(textSprite(`${gate.label}${sub}`, [x, z], y + GATE_POST_M + 4, 0.5));
+  }
   return g;
 }
 
@@ -702,7 +764,32 @@ function buildTrees(trees: NonNullable<VenueContext['trees']>, H: (x: number, z:
   return g;
 }
 
-function textSprite(text: string, [x, z]: Vec2, y: number): THREE.Sprite {
+/** Padrão ilustrativo do anel de LED (faixas nas cores do clube, sem marcas nem anúncios). */
+function ledRibbonTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 16;
+  const x = c.getContext('2d');
+  if (x) {
+    const grad = x.createLinearGradient(0, 0, 256, 0);
+    grad.addColorStop(0, '#c8102e');
+    grad.addColorStop(0.45, '#c8102e');
+    grad.addColorStop(0.5, '#f2f2f2');
+    grad.addColorStop(0.6, '#f2f2f2');
+    grad.addColorStop(0.65, '#151515');
+    grad.addColorStop(1, '#c8102e');
+    x.fillStyle = grad;
+    x.fillRect(0, 0, 256, 16);
+    x.fillStyle = 'rgba(0,0,0,0.35)'; // grade de módulos
+    for (let i = 0; i < 256; i += 8) x.fillRect(i, 0, 1, 16);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  return tex;
+}
+
+function textSprite(text: string, [x, z]: Vec2, y: number, scale = 1): THREE.Sprite {
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d');
   const fs = 28;
@@ -721,7 +808,7 @@ function textSprite(text: string, [x, z]: Vec2, y: number): THREE.Sprite {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true }));
-  s.scale.set(96, 12, 1);
+  s.scale.set(96 * scale, 12 * scale, 1);
   s.position.set(x, y, z);
   s.name = `label:${text}`;
   return s;

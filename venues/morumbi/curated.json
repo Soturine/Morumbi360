@@ -533,43 +533,83 @@
   {
    "id": "portao-2",
    "label": "Portão 2",
-   "osmRef": null
+   "osmRef": null,
+   "street": "Av. Jules Rimet, 329",
+   "frontageRoad": "Avenida Jules Rimet"
   },
   {
    "id": "portao-4",
    "label": "Portão 4",
-   "osmRef": "Portão 4"
+   "osmRef": "Portão 4",
+   "street": "Av. Jules Rimet, 329"
   },
   {
    "id": "portao-5",
    "label": "Portão 5",
-   "osmRef": "Portão 5"
+   "osmRef": "Portão 5",
+   "street": "Praça Roberto Gomes Pedrosa, 1",
+   "subGates": [
+    "5-A",
+    "5-B"
+   ],
+   "notes": "O Lance dá o endereço postal do estádio (Praça Roberto Gomes Pedrosa, 1); o OSM põe o portão na Av. Jules Rimet, entre os portões 4 e 6."
   },
   {
    "id": "portao-6",
    "label": "Portão 6",
-   "osmRef": "Portão 6"
+   "osmRef": "Portão 6",
+   "street": "Av. Jules Rimet, 329",
+   "subGates": [
+    "6-A",
+    "6-B"
+   ]
+  },
+  {
+   "id": "portao-12",
+   "label": "Portão 12",
+   "osmRef": "Portão 12",
+   "servesUnknown": true,
+   "notes": "Mapeado no OSM (lado sudoeste, junto do clube); não aparece nas tabelas de setores consultadas."
   },
   {
    "id": "portao-15",
    "label": "Portão 15",
-   "osmRef": null
+   "osmRef": null,
+   "street": "Av. Giovanni Gronchi, 18.531",
+   "subGates": [
+    "15-A",
+    "15-B",
+    "15-C"
+   ],
+   "frontageRoad": "Avenida Giovanni Gronchi"
   },
   {
    "id": "portao-16",
    "label": "Portão 16",
-   "osmRef": null
+   "osmRef": null,
+   "street": "Av. Giovanni Gronchi, 18.531",
+   "subGates": [
+    "16-A",
+    "16-B"
+   ],
+   "frontageRoad": "Avenida Giovanni Gronchi"
   },
   {
    "id": "portao-17",
    "label": "Portão 17",
    "osmRef": "Portão 17",
-   "notes": "No OSM é uma via de serviço nomeada 'Portão 17'; posição aproximada."
+   "notes": "No OSM é uma via de serviço nomeada 'Portão 17'; posição aproximada.",
+   "street": "Av. Giovanni Gronchi, 18.531",
+   "subGates": [
+    "17-B"
+   ]
   },
   {
    "id": "portao-18",
    "label": "Portão 18",
-   "osmRef": null
+   "osmRef": null,
+   "street": "Av. Giovanni Gronchi, 18.531",
+   "frontageRoad": "Avenida Giovanni Gronchi"
   }
  ],
  "pois": [
@@ -1057,6 +1097,39 @@
    "accessedAt": "2026-12-19",
    "license": "facts-only",
    "notes": "'Tribuna de Imprensa do MorumBIS, localizada na ala Leste do anel intermediário'; 'cabine 7A (localizada no anel intermediário, lado Oeste)'; 'até 80 lugares para a imprensa por jogo, podendo chegar, em caráter excepcional, a 100 vagas'."
+  },
+  {
+   "id": "lance-portoes-2024",
+   "title": "Lance! — Morumbi: como chegar e onde fica cada portão",
+   "url": "https://www.lance.com.br/lancepedia/morumbi-como-chegar-portao.html",
+   "publisher": "Lance!",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "contentDate": "2024-10-31",
+   "license": "facts-only",
+   "notes": "Logradouro e anel de cada portão (02, 04, 05, 06, 15, 16, 17, 18). Não dá posição no terreno; \"Praça Roberto Gomes Pedrosa, 1\" é o endereço postal do estádio."
+  },
+  {
+   "id": "maquina-anel-led-2023",
+   "title": "Máquina do Esporte — São Paulo estreará maior anel de led em estádios da América Latina no Morumbi",
+   "url": "https://maquinadoesporte.com.br/futebol/sao-paulo-estreara-maior-anel-de-led-em-estadios-da-america-latina-no-morumbi",
+   "publisher": "Máquina do Esporte",
+   "official": false,
+   "accessedAt": "2026-12-20",
+   "contentDate": "2023-08-16",
+   "license": "facts-only",
+   "notes": "Anel de LED da Henko Produções \"que circunda toda a extensão do estádio\"; estreia em 16/08/2023 (semifinal da Copa do Brasil). Sem dimensões."
+  },
+  {
+   "id": "arqtricolor-led-anel-2023",
+   "title": "Arquibancada Tricolor — \"Painéis de LED no anel intermediário do Morumbi; confira como está ficando\"",
+   "url": "https://www.arqtricolor.com/ultimas/paineis-de-led-no-anel-intermediario-do-morumbi-confira-como-esta-ficando/",
+   "publisher": "Arquibancada Tricolor (torcida, não oficial)",
+   "official": false,
+   "accessedAt": "2026-12-20",
+   "contentDate": "2023",
+   "license": "facts-only",
+   "notes": "Só o título foi lido (o site recusa acesso automático); o título situa os painéis no anel intermediário."
   }
  ],
  "featureSpecs": {
@@ -1538,6 +1611,37 @@
     "method": "tools/venue-build/lidar/infield_paint.py: raster de 0,25 m no frame do campo; fosso = trechos abaixo de −1,25 m do gramado (profundidade ~1,6 m); pintura = regras de cor sobre a cor suavizada, na faixa entre a pista e o fosso e nas cabeceiras dentro da pista; polígonos simplificados a 0,25 m.",
     "uncertaintyM": 0.5,
     "note": "Situação de 2020. Sombras da arquibancada geram pequenas manchas espúrias (áreas < 3 m² descartadas). Tons: classe medida, cor canônica (a cor da imagem aérea vem lavada)."
+   }
+  },
+  "ledRibbon": {
+   "id": "anel-led-intermediario",
+   "label": "Anel de LED do nível intermediário",
+   "levelId": "intermediario",
+   "angularRangeDeg": [
+    0,
+    360
+   ],
+   "heightM": 1,
+   "belowParapetTopM": 0.1,
+   "frontGapM": 0.05
+  },
+  "ledRibbonEvidence": {
+   "existence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "maquina-anel-led-2023",
+     "arqtricolor-led-anel-2023"
+    ],
+    "method": "Anel de LED em volta de todo o estádio (2023), no anel intermediário segundo o título da reportagem da torcida."
+   },
+   "geometry": {
+    "confidence": "ESTIMATED",
+    "sourceIds": [
+     "maquina-anel-led-2023",
+     "geosampa-mds-2020"
+    ],
+    "method": "Altura de 1,0 m estimada (nenhuma fonte dá dimensão), na face da mureta frontal do intermediário, cuja borda fica a ~5 m de altura no LiDAR 2020. Conteúdo exibido é ilustrativo (sem anúncios).",
+    "uncertaintyM": 0.5
    }
   }
  }

@@ -2,7 +2,7 @@ import { test } from '@playwright/test';
 
 // Capturas de revisão visual dos elementos do estádio e do entorno (não é teste de pixel).
 test('capturas: elementos e entorno', async ({ page }) => {
-  test.setTimeout(240000);
+  test.setTimeout(480000);
   test.skip((page.viewportSize()?.width ?? 1000) < 880, 'só desktop');
   const dir = process.env.SHOTS_DIR ?? 'test-results/shots';
   await page.goto('./');
@@ -32,4 +32,7 @@ test('capturas: elementos e entorno', async ({ page }) => {
   await shot('tribuna-oeste', Math.PI / 2, 1.2, 90, [-70, 12, 0]);
   await shot('imprensa-leste', -Math.PI / 2, 1.2, 90, [70, 12, 0]);
   await shot('raias-oeste', Math.PI / 2 + 0.3, 0.7, 70, [-48, 0, 0]);
+  await shot('portoes-leste', Math.PI / 2 + 0.35, 0.7, 80, [122, 4, -100]);
+  await shot('gramado', -Math.PI / 2, 1.15, 95, [0, 0, 0]);
+  await shot('anel-led', -Math.PI / 2 + 0.35, 1.35, 55, [62, 5, 12]);
 });

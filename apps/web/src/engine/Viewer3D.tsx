@@ -38,7 +38,7 @@ export function Viewer3D() {
     }
     rendererRef.current = r;
     let alive = true;
-    if (venue.pack.id in VENUES) void loadContext(venue.pack.id as VenueId).then((ctx) => { if (alive && ctx) r!.setContext(ctx); });
+    if (venue.pack.id in VENUES) void loadContext(venue.pack.id as VenueId).then((ctx) => { if (alive && ctx) r!.setContext(ctx, venue.pack.gates); });
     r.controls.reducedMotion = useApp.getState().settings.reducedMotion;
     r.onPick = (p) => {
       const st = useApp.getState();

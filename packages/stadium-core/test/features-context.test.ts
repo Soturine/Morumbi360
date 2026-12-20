@@ -8,6 +8,19 @@ const errors = (x: unknown) => validateVenuePack(x).issues.filter((i) => i.level
 
 describe('elementos complementares (features)', () => {
   const pack = loadPack('morumbi');
+  it('anel de LED: um só, no intermediário, na mureta frontal e com altura marcada como estimada', () => {
+    const rs = pack.features.filter((f) => f.kind === 'led-ribbon');
+    expect(rs).toHaveLength(1);
+    const r = rs[0]!;
+    if (r.kind !== 'led-ribbon') return;
+    expect(r.levelId).toBe('intermediario');
+    expect(Math.abs(r.angularRangeDeg[1] - r.angularRangeDeg[0])).toBe(360);
+    const lv = pack.layouts[0]!.levels.find((l) => l.id === 'intermediario')!.profile;
+    expect(r.topHeightM).toBeLessThanOrEqual(lv.startHeightM + lv.frontWallM);
+    expect(r.offsetM).toBeLessThan(lv.startOffsetM);
+    expect(r.existenceEvidence.confidence).toBe('DOCUMENTED');
+    expect(r.geometryEvidence.confidence).toBe('ESTIMATED');
+  });
   it('telões usam a dimensão documentada e não participam da oclusão', () => {
     const boards = pack.features.filter((f) => f.kind === 'video-board');
     expect(boards).toHaveLength(2);

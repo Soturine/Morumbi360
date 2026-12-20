@@ -115,6 +115,16 @@ export const Gate = z.object({
   positionXZ: z.tuple([z.number(), z.number()]).optional(),
   positionEvidence: Evidence,
   servesEvidence: Evidence,
+  /** Logradouro informado pela fonte (ex.: "Av. Giovanni Gronchi, 18.531"). Não é posição. */
+  street: z.string().optional(),
+  streetEvidence: Evidence.optional(),
+  /**
+   * Trecho da rua em frente ao terreno do estádio onde o portão fica, quando só o logradouro é conhecido.
+   * Linha no plano do campo; o portão está em algum ponto dela (ou junto da fachada nesse lado).
+   */
+  frontageXZ: z.array(z.tuple([z.number(), z.number()])).min(2).optional(),
+  /** Subdivisões usadas na sinalização (ex.: 15-A, 15-B). */
+  subGates: z.array(z.string()).optional(),
   notes: z.string().optional(),
 });
 export type Gate = z.infer<typeof Gate>;
@@ -192,6 +202,19 @@ export const VenueFeature = z.discriminatedUnion('kind', [
     bottomHeightM: z.number().min(0),
     topHeightM: z.number().positive(),
     /** Deslocamento ao longo da normal a partir da curva de referência do nível. */
+    offsetM: z.number(),
+  }),
+  /**
+   * Faixa de LED contínua presa a um nível (ex.: na mureta frontal do anel intermediário).
+   * Mesma convenção de `hospitality-band`: ângulo no frame do campo e alturas/deslocamento na curva do nível.
+   */
+  z.object({
+    ...FeatureBase,
+    kind: z.literal('led-ribbon'),
+    levelId: z.string(),
+    angularRangeDeg: z.tuple([z.number(), z.number()]),
+    bottomHeightM: z.number().min(0),
+    topHeightM: z.number().positive(),
     offsetM: z.number(),
   }),
   /** Pintura de piso como área (polígono), desenhada na ordem do array. */
@@ -354,6 +377,9 @@ export function validateVenuePack(input: unknown): { pack: VenuePack | null; iss
   pack.gates.forEach((g, i) => {
     checkEvidence(g.positionEvidence, `gates.${i}.position`);
     checkEvidence(g.servesEvidence, `gates.${i}.serves`);
+    if (g.streetEvidence) checkEvidence(g.streetEvidence, `gates.${i}.street`);
+    if (g.street && !g.streetEvidence) issues.push({ level: 'error', path: `gates.${i}.street`, message: 'logradouro sem evidência' });
+    if (g.frontageXZ && !g.streetEvidence) issues.push({ level: 'error', path: `gates.${i}.frontageXZ`, message: 'trecho de rua sem logradouro documentado' });
     if (g.positionXZ && g.positionEvidence.confidence === 'UNKNOWN') {
       issues.push({ level: 'error', path: `gates.${i}`, message: 'posição informada com evidência UNKNOWN' });
     }
@@ -364,11 +390,11 @@ export function validateVenuePack(input: unknown): { pack: VenuePack | null; iss
   pack.features.forEach((f, i) => {
     checkEvidence(f.existenceEvidence, `features.${i}.existenceEvidence`);
     checkEvidence(f.geometryEvidence, `features.${i}.geometryEvidence`);
-    if ((f.kind === 'hospitality-band' || f.kind === 'tribune') && !layoutLevelIds.has(f.levelId)) issues.push({ level: 'error', path: `features.${i}.levelId`, message: `nível desconhecido: ${f.levelId}` });
+    if ((f.kind === 'hospitality-band' || f.kind === 'tribune' || f.kind === 'led-ribbon') && !layoutLevelIds.has(f.levelId)) issues.push({ level: 'error', path: `features.${i}.levelId`, message: `nível desconhecido: ${f.levelId}` });
     if ((f.kind === 'emblem' || f.kind === 'facade-lettering') && f.artwork !== 'none' && !f.artworkDecision) {
       issues.push({ level: 'error', path: `features.${i}.artworkDecision`, message: 'arte de marca exige decisão registrada (ADR)' });
     }
-    if ((f.kind === 'hospitality-band' || f.kind === 'tribune') && f.topHeightM <= f.bottomHeightM) issues.push({ level: 'error', path: `features.${i}`, message: 'topHeightM deve ser maior que bottomHeightM' });
+    if ((f.kind === 'hospitality-band' || f.kind === 'tribune' || f.kind === 'led-ribbon') && f.topHeightM <= f.bottomHeightM) issues.push({ level: 'error', path: `features.${i}`, message: 'topHeightM deve ser maior que bottomHeightM' });
   });
   pack.officialLinks.forEach((l, i) => checkEvidence(l.evidence, `officialLinks.${i}`));
 

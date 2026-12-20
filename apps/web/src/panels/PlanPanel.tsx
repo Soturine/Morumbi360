@@ -35,14 +35,18 @@ export function PlanPanel() {
         <tbody>
           {pack.gates.map((g) => (
             <tr key={g.id}>
-              <td>{g.label}</td>
+              <td>{g.label}{g.subGates?.length ? <span className="sub" style={{ display: 'block', fontSize: 12, color: 'var(--muted)' }}>{g.subGates.join(', ')}</span> : null}</td>
               <td>{sectorsByGate(g.id).join(', ') || '—'}</td>
-              <td><ConfidenceChip c={g.positionEvidence.confidence} title={g.positionEvidence.method} /></td>
+              <td>
+                {g.street && <span style={{ display: 'block', fontSize: 13 }}>{g.street}</span>}
+                <span style={{ fontSize: 12, color: 'var(--muted)' }}>{g.positionXZ ? 'no mapa' : g.frontageXZ ? 'trecho no mapa' : 'sem posição'} </span>
+                <ConfidenceChip c={g.positionEvidence.confidence} title={g.positionEvidence.method} />
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="lead" style={{ fontSize: 12 }}>Posições no mapa somente para portões mapeados no OpenStreetMap. Divergências entre fontes (ex.: 6 vs 6-A/6-B) não foram resolvidas.</p>
+      <p className="lead" style={{ fontSize: 12 }}>Ponto no mapa só para portões mapeados no OpenStreetMap. Para os outros, a fonte dá apenas a rua: a planta mostra o trecho da rua em frente ao estádio, tracejado, e o portão fica em algum ponto dele. A nuvem LiDAR não mostra os portões (são aberturas no gradil ou na fachada). Subportões (6-A, 15-B…) segundo o mapa interativo de 2024 do site comunitário.</p>
 
       <h3>Acesso, transporte e acessibilidade</h3>
       {pack.pois.map((p) => (

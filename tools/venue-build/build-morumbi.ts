@@ -107,20 +107,48 @@ const p = superior.profile;
 const facadeTop = cur.facadeHeight.valueM ?? p.startHeightM + (p.rows - 1) * p.riserM + 1.2;
 
 const gateByRef = new Map<string, { coord: [number, number]; osm: string }>(osm.gates.map((g: { ref: string; coord: [number, number]; osm: string }) => [g.ref, g]));
-const gates = cur.gates.map((g: { id: string; label: string; osmRef: string | null; notes?: string }) => {
-  const o = g.osmRef ? gateByRef.get(g.osmRef) : undefined;
-  const servesEvidence = { confidence: 'DOCUMENTED', sourceIds: ['estadiodomorumbi-setores'], method: 'Tabela setor–portão–anel de site comunitário não oficial.' };
-  if (!o) {
-    return { id: g.id, label: g.label, positionEvidence: { confidence: 'UNKNOWN', sourceIds: [], method: 'Portão sem posição mapeada em fonte aberta verificada.' }, servesEvidence, ...(g.notes ? { notes: g.notes } : {}) };
+const pointToField = (lat: number, lon: number): Vec2 => { const q = enuToField(geo, geoToEnu(geo, lat, lon)); return [round(q[0], 2), round(q[1], 2)]; };
+// Trecho de uma rua do OSM em frente ao terreno: pontos a até 60 m da envoltória, ordenados pelo ângulo em volta do campo.
+const osmContextPath = join(venueDir, 'sources', 'osm-context.json');
+const osmContext = existsSync(osmContextPath) ? JSON.parse(readFileSync(osmContextPath, 'utf8')) : { elements: [] };
+const FRONTAGE_MAX_M = 60;
+function frontage(roadName: string): Vec2[] | undefined {
+  const pts: Vec2[] = [];
+  for (const e of osmContext.elements as { tags?: { name?: string; highway?: string }; coords?: [number, number][] }[]) {
+    if (e.tags?.name !== roadName || !e.tags.highway || !e.coords) continue;
+    for (const [lat, lon] of e.coords) {
+      const q = pointToField(lat, lon);
+      if (distanceToCurve(outer, q, 512).distance <= FRONTAGE_MAX_M) pts.push(q);
+    }
   }
-  const xz = enuToField(geo, geoToEnu(geo, o.coord[0], o.coord[1]));
+  if (pts.length < 2) return undefined;
+  const uniq = [...new Map(pts.map((q) => [`${q[0]},${q[1]}`, q])).values()];
+  return uniq.sort((a, b) => Math.atan2(a[0], a[1]) - Math.atan2(b[0], b[1]));
+}
+type CuratedGate = { id: string; label: string; osmRef: string | null; notes?: string; street?: string; frontageRoad?: string; subGates?: string[]; servesUnknown?: boolean };
+const gates = cur.gates.map((g: CuratedGate) => {
+  const o = g.osmRef ? gateByRef.get(g.osmRef) : undefined;
+  const servesEvidence = g.servesUnknown
+    ? { confidence: 'UNKNOWN', sourceIds: [], method: 'Portão ausente das tabelas setor–portão consultadas.' }
+    : { confidence: 'DOCUMENTED', sourceIds: ['estadiodomorumbi-setores'], method: 'Tabela setor–portão–anel de site comunitário não oficial.' };
+  const streetEvidence = g.street ? { confidence: 'DOCUMENTED', sourceIds: ['lance-portoes-2024'], method: 'Logradouro do portão citado pela fonte; não é posição.' } : undefined;
+  const line = !o && g.frontageRoad ? frontage(g.frontageRoad) : undefined;
+  const extra = {
+    ...(g.street ? { street: g.street, streetEvidence } : {}),
+    ...(line ? { frontageXZ: line } : {}),
+    ...(g.subGates ? { subGates: g.subGates } : {}),
+    ...(g.notes ? { notes: g.notes } : {}),
+  };
+  if (!o) {
+    return { id: g.id, label: g.label, positionEvidence: { confidence: 'UNKNOWN', sourceIds: [], method: line ? `Posição exata desconhecida; fica em algum ponto da frente do terreno na ${g.frontageRoad}.` : 'Portão sem posição mapeada em fonte aberta verificada.' }, servesEvidence, ...extra };
+  }
   return {
     id: g.id,
     label: g.label,
-    positionXZ: [round(xz[0], 2), round(xz[1], 2)],
+    positionXZ: pointToField(o.coord[0], o.coord[1]),
     positionEvidence: { confidence: 'DOCUMENTED', sourceIds: ['osm'], method: `Elemento OSM ${o.osm} (entrance/ref).`, uncertaintyM: 5 },
     servesEvidence,
-    ...(g.notes ? { notes: g.notes } : {}),
+    ...extra,
   };
 });
 
@@ -291,6 +319,18 @@ function buildFeatures(p: typeof pack): unknown[] {
       description: 'Faixa envidraçada de camarotes atrás da última fileira (simplificação contínua).',
       levelId: h.levelId, angularRangeDeg: h.angularRangeDeg, bottomHeightM: r2(top + h.bottomAboveTopM), topHeightM: r2(topH), offsetM: r2(offsetM),
       existenceEvidence: fs.hospitalityEvidence.existence, geometryEvidence: fs.hospitalityEvidence.geometry,
+    });
+  }
+  // Anel de LED: na face da mureta frontal do nível, logo abaixo do topo dela.
+  if (fs.ledRibbon) {
+    const lr = fs.ledRibbon;
+    const lv = model.levelById(lr.levelId)!.profile;
+    const top = lv.startHeightM + lv.frontWallM - lr.belowParapetTopM;
+    out.push({
+      kind: 'led-ribbon', id: lr.id, label: lr.label,
+      description: 'Anel de LED em volta do estádio (2023). Posição no nível documentada; altura estimada; conteúdo ilustrativo, sem anúncios.',
+      levelId: lr.levelId, angularRangeDeg: lr.angularRangeDeg, bottomHeightM: r2(top - lr.heightM), topHeightM: r2(top), offsetM: r2(lv.startOffsetM - lr.frontGapM),
+      existenceEvidence: fs.ledRibbonEvidence.existence, geometryEvidence: fs.ledRibbonEvidence.geometry,
     });
   }
   // Tribunas: ocupam o fundo do nível (últimos `depthM` metros), cobertas, sob a laje do superior.

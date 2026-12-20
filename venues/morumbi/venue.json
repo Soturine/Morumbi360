@@ -1179,7 +1179,7 @@
    "positionEvidence": {
     "confidence": "UNKNOWN",
     "sourceIds": [],
-    "method": "Portão sem posição mapeada em fonte aberta verificada."
+    "method": "Posição exata desconhecida; fica em algum ponto da frente do terreno na Avenida Jules Rimet."
    },
    "servesEvidence": {
     "confidence": "DOCUMENTED",
@@ -1187,7 +1187,69 @@
      "estadiodomorumbi-setores"
     ],
     "method": "Tabela setor–portão–anel de site comunitário não oficial."
-   }
+   },
+   "street": "Av. Jules Rimet, 329",
+   "streetEvidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "lance-portoes-2024"
+    ],
+    "method": "Logradouro do portão citado pela fonte; não é posição."
+   },
+   "frontageXZ": [
+    [
+     62.2,
+     184.26
+    ],
+    [
+     73.08,
+     176.03
+    ],
+    [
+     82.07,
+     161.49
+    ],
+    [
+     97.84,
+     138.55
+    ],
+    [
+     104.36,
+     122.02
+    ],
+    [
+     111.27,
+     93.68
+    ],
+    [
+     114.76,
+     65.99
+    ],
+    [
+     117.4,
+     13.8
+    ],
+    [
+     119.17,
+     6.26
+    ],
+    [
+     127.94,
+     -51.48
+    ],
+    [
+     132.89,
+     -82.1
+    ],
+    [
+     135.6,
+     -97.81
+    ],
+    [
+     136.7,
+     -102.73
+    ]
+   ]
   },
   {
    "id": "portao-4",
@@ -1210,6 +1272,14 @@
      "estadiodomorumbi-setores"
     ],
     "method": "Tabela setor–portão–anel de site comunitário não oficial."
+   },
+   "street": "Av. Jules Rimet, 329",
+   "streetEvidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "lance-portoes-2024"
+    ],
+    "method": "Logradouro do portão citado pela fonte; não é posição."
    }
   },
   {
@@ -1233,7 +1303,20 @@
      "estadiodomorumbi-setores"
     ],
     "method": "Tabela setor–portão–anel de site comunitário não oficial."
-   }
+   },
+   "street": "Praça Roberto Gomes Pedrosa, 1",
+   "streetEvidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "lance-portoes-2024"
+    ],
+    "method": "Logradouro do portão citado pela fonte; não é posição."
+   },
+   "subGates": [
+    "5-A",
+    "5-B"
+   ],
+   "notes": "O Lance dá o endereço postal do estádio (Praça Roberto Gomes Pedrosa, 1); o OSM põe o portão na Av. Jules Rimet, entre os portões 4 e 6."
   },
   {
    "id": "portao-6",
@@ -1256,7 +1339,41 @@
      "estadiodomorumbi-setores"
     ],
     "method": "Tabela setor–portão–anel de site comunitário não oficial."
-   }
+   },
+   "street": "Av. Jules Rimet, 329",
+   "streetEvidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "lance-portoes-2024"
+    ],
+    "method": "Logradouro do portão citado pela fonte; não é posição."
+   },
+   "subGates": [
+    "6-A",
+    "6-B"
+   ]
+  },
+  {
+   "id": "portao-12",
+   "label": "Portão 12",
+   "positionXZ": [
+    -139.26,
+    -207.29
+   ],
+   "positionEvidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "osm"
+    ],
+    "method": "Elemento OSM node/7845765318 (entrance/ref).",
+    "uncertaintyM": 5
+   },
+   "servesEvidence": {
+    "confidence": "UNKNOWN",
+    "sourceIds": [],
+    "method": "Portão ausente das tabelas setor–portão consultadas."
+   },
+   "notes": "Mapeado no OSM (lado sudoeste, junto do clube); não aparece nas tabelas de setores consultadas."
   },
   {
    "id": "portao-15",
@@ -1264,7 +1381,7 @@
    "positionEvidence": {
     "confidence": "UNKNOWN",
     "sourceIds": [],
-    "method": "Portão sem posição mapeada em fonte aberta verificada."
+    "method": "Posição exata desconhecida; fica em algum ponto da frente do terreno na Avenida Giovanni Gronchi."
    },
    "servesEvidence": {
     "confidence": "DOCUMENTED",
@@ -1272,7 +1389,58 @@
      "estadiodomorumbi-setores"
     ],
     "method": "Tabela setor–portão–anel de site comunitário não oficial."
-   }
+   },
+   "street": "Av. Giovanni Gronchi, 18.531",
+   "streetEvidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "lance-portoes-2024"
+    ],
+    "method": "Logradouro do portão citado pela fonte; não é posição."
+   },
+   "frontageXZ": [
+    [
+     -123.12,
+     94.35
+    ],
+    [
+     -77.22,
+     123.91
+    ],
+    [
+     -64.61,
+     132.54
+    ],
+    [
+     -61.49,
+     134.58
+    ],
+    [
+     -38.23,
+     151.17
+    ],
+    [
+     -15.22,
+     167.56
+    ],
+    [
+     -3.37,
+     187.22
+    ],
+    [
+     6.39,
+     184.64
+    ],
+    [
+     16.21,
+     191.03
+    ]
+   ],
+   "subGates": [
+    "15-A",
+    "15-B",
+    "15-C"
+   ]
   },
   {
    "id": "portao-16",
@@ -1280,7 +1448,7 @@
    "positionEvidence": {
     "confidence": "UNKNOWN",
     "sourceIds": [],
-    "method": "Portão sem posição mapeada em fonte aberta verificada."
+    "method": "Posição exata desconhecida; fica em algum ponto da frente do terreno na Avenida Giovanni Gronchi."
    },
    "servesEvidence": {
     "confidence": "DOCUMENTED",
@@ -1288,7 +1456,57 @@
      "estadiodomorumbi-setores"
     ],
     "method": "Tabela setor–portão–anel de site comunitário não oficial."
-   }
+   },
+   "street": "Av. Giovanni Gronchi, 18.531",
+   "streetEvidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "lance-portoes-2024"
+    ],
+    "method": "Logradouro do portão citado pela fonte; não é posição."
+   },
+   "frontageXZ": [
+    [
+     -123.12,
+     94.35
+    ],
+    [
+     -77.22,
+     123.91
+    ],
+    [
+     -64.61,
+     132.54
+    ],
+    [
+     -61.49,
+     134.58
+    ],
+    [
+     -38.23,
+     151.17
+    ],
+    [
+     -15.22,
+     167.56
+    ],
+    [
+     -3.37,
+     187.22
+    ],
+    [
+     6.39,
+     184.64
+    ],
+    [
+     16.21,
+     191.03
+    ]
+   ],
+   "subGates": [
+    "16-A",
+    "16-B"
+   ]
   },
   {
    "id": "portao-17",
@@ -1312,6 +1530,17 @@
     ],
     "method": "Tabela setor–portão–anel de site comunitário não oficial."
    },
+   "street": "Av. Giovanni Gronchi, 18.531",
+   "streetEvidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "lance-portoes-2024"
+    ],
+    "method": "Logradouro do portão citado pela fonte; não é posição."
+   },
+   "subGates": [
+    "17-B"
+   ],
    "notes": "No OSM é uma via de serviço nomeada 'Portão 17'; posição aproximada."
   },
   {
@@ -1320,7 +1549,7 @@
    "positionEvidence": {
     "confidence": "UNKNOWN",
     "sourceIds": [],
-    "method": "Portão sem posição mapeada em fonte aberta verificada."
+    "method": "Posição exata desconhecida; fica em algum ponto da frente do terreno na Avenida Giovanni Gronchi."
    },
    "servesEvidence": {
     "confidence": "DOCUMENTED",
@@ -1328,7 +1557,53 @@
      "estadiodomorumbi-setores"
     ],
     "method": "Tabela setor–portão–anel de site comunitário não oficial."
-   }
+   },
+   "street": "Av. Giovanni Gronchi, 18.531",
+   "streetEvidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "lance-portoes-2024"
+    ],
+    "method": "Logradouro do portão citado pela fonte; não é posição."
+   },
+   "frontageXZ": [
+    [
+     -123.12,
+     94.35
+    ],
+    [
+     -77.22,
+     123.91
+    ],
+    [
+     -64.61,
+     132.54
+    ],
+    [
+     -61.49,
+     134.58
+    ],
+    [
+     -38.23,
+     151.17
+    ],
+    [
+     -15.22,
+     167.56
+    ],
+    [
+     -3.37,
+     187.22
+    ],
+    [
+     6.39,
+     184.64
+    ],
+    [
+     16.21,
+     191.03
+    ]
+   ]
   }
  ],
  "pois": [
@@ -1941,6 +2216,37 @@
     "method": "Faixa envidraçada atrás da última fileira, sob o balanço do nível superior; altura dos perfis estimados.",
     "uncertaintyM": 4,
     "note": "Distribuição angular exata dos camarotes não documentada: faixa contínua é simplificação."
+   }
+  },
+  {
+   "kind": "led-ribbon",
+   "id": "anel-led-intermediario",
+   "label": "Anel de LED do nível intermediário",
+   "description": "Anel de LED em volta do estádio (2023). Posição no nível documentada; altura estimada; conteúdo ilustrativo, sem anúncios.",
+   "levelId": "intermediario",
+   "angularRangeDeg": [
+    0,
+    360
+   ],
+   "bottomHeightM": 4.5,
+   "topHeightM": 5.5,
+   "offsetM": 2.95,
+   "existenceEvidence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "maquina-anel-led-2023",
+     "arqtricolor-led-anel-2023"
+    ],
+    "method": "Anel de LED em volta de todo o estádio (2023), no anel intermediário segundo o título da reportagem da torcida."
+   },
+   "geometryEvidence": {
+    "confidence": "ESTIMATED",
+    "sourceIds": [
+     "maquina-anel-led-2023",
+     "geosampa-mds-2020"
+    ],
+    "method": "Altura de 1,0 m estimada (nenhuma fonte dá dimensão), na face da mureta frontal do intermediário, cuja borda fica a ~5 m de altura no LiDAR 2020. Conteúdo exibido é ilustrativo (sem anúncios).",
+    "uncertaintyM": 0.5
    }
   },
   {
@@ -35785,6 +36091,39 @@
    "accessedAt": "2026-12-19",
    "license": "facts-only",
    "notes": "'Tribuna de Imprensa do MorumBIS, localizada na ala Leste do anel intermediário'; 'cabine 7A (localizada no anel intermediário, lado Oeste)'; 'até 80 lugares para a imprensa por jogo, podendo chegar, em caráter excepcional, a 100 vagas'."
+  },
+  {
+   "id": "lance-portoes-2024",
+   "title": "Lance! — Morumbi: como chegar e onde fica cada portão",
+   "url": "https://www.lance.com.br/lancepedia/morumbi-como-chegar-portao.html",
+   "publisher": "Lance!",
+   "official": false,
+   "accessedAt": "2026-12-19",
+   "contentDate": "2024-10-31",
+   "license": "facts-only",
+   "notes": "Logradouro e anel de cada portão (02, 04, 05, 06, 15, 16, 17, 18). Não dá posição no terreno; \"Praça Roberto Gomes Pedrosa, 1\" é o endereço postal do estádio."
+  },
+  {
+   "id": "maquina-anel-led-2023",
+   "title": "Máquina do Esporte — São Paulo estreará maior anel de led em estádios da América Latina no Morumbi",
+   "url": "https://maquinadoesporte.com.br/futebol/sao-paulo-estreara-maior-anel-de-led-em-estadios-da-america-latina-no-morumbi",
+   "publisher": "Máquina do Esporte",
+   "official": false,
+   "accessedAt": "2026-12-20",
+   "contentDate": "2023-08-16",
+   "license": "facts-only",
+   "notes": "Anel de LED da Henko Produções \"que circunda toda a extensão do estádio\"; estreia em 16/08/2023 (semifinal da Copa do Brasil). Sem dimensões."
+  },
+  {
+   "id": "arqtricolor-led-anel-2023",
+   "title": "Arquibancada Tricolor — \"Painéis de LED no anel intermediário do Morumbi; confira como está ficando\"",
+   "url": "https://www.arqtricolor.com/ultimas/paineis-de-led-no-anel-intermediario-do-morumbi-confira-como-esta-ficando/",
+   "publisher": "Arquibancada Tricolor (torcida, não oficial)",
+   "official": false,
+   "accessedAt": "2026-12-20",
+   "contentDate": "2023",
+   "license": "facts-only",
+   "notes": "Só o título foi lido (o site recusa acesso automático); o título situa os painéis no anel intermediário."
   }
  ]
 }
