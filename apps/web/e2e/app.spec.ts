@@ -187,6 +187,8 @@ test('recomendação: ranking, orçamento inválido e preço informado pelo usu�
   await open(page);
   await tab(page, 'Recomendar');
   await expect(page.getByRole('list', { name: 'Setores recomendados' }).locator('li').first()).toBeVisible({ timeout: 40000 });
+  // RF08: robustez do 1º lugar diante de mudanças de peso
+  await expect(page.getByRole('note', { name: 'Robustez do 1º lugar' })).toContainText(/Continua em 1º|Muda se você mexer/, { timeout: 40000 });
   await page.getByLabel('Orçamento por pessoa (R$)').fill('abc');
   await expect(page.getByText('Valor inválido')).toBeVisible();
   await page.getByLabel('Orçamento por pessoa (R$)').fill('100');

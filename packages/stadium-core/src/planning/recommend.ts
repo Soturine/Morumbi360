@@ -167,3 +167,61 @@ export function recommend(candidates: readonly Candidate[], prefs: Preferences):
   else if (totalW === 0) message = 'Todos os pesos estão em zero: a lista não está ordenada por preferência.';
   return { ranked, excluded, message, constantCriteria };
 }
+
+export interface WeightProbe {
+  readonly criterion: CriterionId;
+  /** Fator aplicado ao peso (0 = critério removido). */
+  readonly factor: number;
+  /** ID do 1º lugar com esse peso alterado (null se ninguém tiver score). */
+  readonly topId: string | null;
+}
+
+export interface Sensitivity {
+  /** 1º lugar com os pesos atuais. */
+  readonly topId: string | null;
+  readonly probes: readonly WeightProbe[];
+  /** Critérios cuja mudança de peso troca o 1º lugar. */
+  readonly flippingCriteria: readonly CriterionId[];
+  /** true quando nenhuma variação testada troca o 1º lugar. */
+  readonly stable: boolean;
+  /**
+   * true quando as faixas [pior, melhor] de score do 1º e do 2º se sobrepõem: os dados que faltam
+   * poderiam inverter a ordem, mesmo sem mexer nos pesos.
+   */
+  readonly missingDataCouldFlip: boolean;
+}
+
+/**
+ * Análise de sensibilidade do 1º lugar (RF08): refaz a recomendação com cada peso ativo multiplicado
+ * pelos fatores dados (padrão: 0, 0,5 e 1,5) e diz quais critérios trocam o vencedor.
+ * Não altera a recomendação nem esconde critérios; só informa a robustez da ordem.
+ */
+export function topSensitivity(candidates: readonly Candidate[], prefs: Preferences, factors: readonly number[] = [0, 0.5, 1.5]): Sensitivity {
+  const top = (p: Preferences) => {
+    const r = recommend(candidates, p).ranked;
+    return r[0] && r[0].score !== null ? r[0] : null;
+  };
+  const base = recommend(candidates, prefs).ranked;
+  const first = base[0] && base[0].score !== null ? base[0] : null;
+  const second = base[1] && base[1].score !== null ? base[1] : null;
+  const probes: WeightProbe[] = [];
+  const flipping = new Set<CriterionId>();
+  for (const k of Object.keys(UTILITY) as CriterionId[]) {
+    const w = prefs.weights[k] ?? 0;
+    if (w <= 0) continue;
+    for (const f of factors) {
+      const t = top({ ...prefs, weights: { ...prefs.weights, [k]: w * f } });
+      const topId = t ? t.candidate.id : null;
+      probes.push({ criterion: k, factor: f, topId });
+      if (topId !== (first?.candidate.id ?? null)) flipping.add(k);
+    }
+  }
+  const missingDataCouldFlip = !!(first?.scoreRange && second?.scoreRange && second.scoreRange[1] > first.scoreRange[0] + 1e-12);
+  return {
+    topId: first?.candidate.id ?? null,
+    probes,
+    flippingCriteria: [...flipping],
+    stable: flipping.size === 0,
+    missingDataCouldFlip,
+  };
+}
