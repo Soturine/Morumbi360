@@ -14,7 +14,7 @@ Atualizado em 2026-12-20 (ciclo 11). A `main` integrou as PRs #2 (merge `4fde687
 2. Portões 2/15/16/18: só a rua é conhecida. O LiDAR não resolve. Falta uma fonte com posição (foto de rua datada, planta do clube ou mapeamento no OSM).
 3. Benchmarks de navegador em GPU real: precisam da máquina do dono (B01–B04, B06–B09).
 4. Fidelidade: perfil do nível intermediário (o único ainda estimado), função dos 24 postes da fachada. Só avançar com fonte.
-5. PRD ainda aberto: gestos de toque em E2E (RF02), editor visual e importação/exportação de packs (M12), segundo estádio real (M13).
+5. PRD ainda aberto: editor visual e importação/exportação de packs (M12), segundo estádio real (M13).
 6. Auditorias: a revisão de segurança das entradas foi feita no ciclo 11 ([relatório](security-review-inputs-2026-12-20.md)). Falta o teste com leitor de tela real.
 7. CI remoto (GitHub Actions): precisa de decisão do dono por causa de possível custo em repo privado.
 

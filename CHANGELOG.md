@@ -12,6 +12,9 @@ Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi
 - Links de fontes e links oficiais dos venue packs só aceitam https (antes `javascript:` passaria no schema).
 - Relatório: `docs/quality/security-review-inputs-2026-12-20.md`.
 
+### Testes (ciclo 11)
+- RF02: E2E de gestos de toque no celular emulado, com eventos reais de toque: um dedo gira e inclina, a pinça aproxima e afasta sem girar a órbita.
+
 
 ### Adicionado (ciclo 10: PRD e ambientação)
 - RF11.2: linha do tempo de sol e sombra do lugar escolhido, de 30 min antes do início até o minuto 120, de 15 em 15 min, com texto para leitor de tela.

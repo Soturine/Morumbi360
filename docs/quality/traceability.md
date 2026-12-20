@@ -14,7 +14,7 @@ Valores de "Situação":
 | Requisito | Caso | Evidência (arquivo › teste) | Situação | Lacuna |
 |---|---|---|---|---|
 | RF01 exterior/interior e fontes | TC-GEO-01 | `bowl.test.ts` (fileiras monotônicas, posições dentro da envoltória), `frames.test.ts` (projeção vs Karney), `features-context.test.ts`, matriz de fidelidade | PARCIAL | Perfis ESTIMATED; B11 BLOCKED (sem medidas ou fotos calibradas) |
-| RF02 órbita, zoom, teclado, toque, níveis | TC-UI-01 | `app.spec.ts` › carrega sem erros; clique no 3D escolhe posição; órbita pelo teclado (setas e +/−) | PARCIAL | Gestos de toque (pinça) sem E2E dedicado |
+| RF02 órbita, zoom, teclado, toque, níveis | TC-UI-01 | `app.spec.ts` › carrega sem erros; clique no 3D escolhe posição; órbita pelo teclado (setas e +/−); gestos de toque com eventos reais de toque via CDP no Pixel 7 emulado (um dedo gira e inclina, pinça aproxima e afasta sem girar) | PASS | Toque emulado no Chromium; falta conferir em aparelho físico |
 | RF03 planta 2D sincronizada, sem WebGL | TC-UI-02 | `app.spec.ts` › lista e planta 2D compartilham a seleção; sem WebGL: planta 2D funcional | PASS | — |
 | RF04 / RN01–03 IDs, ocupação livre | TC-SEAT-01 | `bowl.test.ts` › ID virtual ida e volta; ID independe de setor/GPU; `app.spec.ts` › Morumbi: grupos só região | PASS (posições virtuais) | Sem numeração real de assentos (não há fonte) |
 | RF05 primeira pessoa, FOV, postura | TC-CAM-01 | `analysis.test.ts` › câmera (pose, FOV, postura); `app.spec.ts` › modo assento e Esc | PASS | Comparação com foto real do lugar: NOT_RUN |
