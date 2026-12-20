@@ -22,21 +22,22 @@ A pergunta que o projeto responde é **"como é a vista deste lugar, e qual luga
 - **Exploração 3D:**
   - órbita livre em 360° e atalhos de câmera (aérea, lados, fachada);
   - níveis térreo, intermediário e superior que podem ser ocultados;
-  - elementos do estádio: telões, anel de LED, refletores, bancos de reservas, tribunas, escudo, letreiro, pista de atletismo e raias, túneis dos jogadores, fosso, a pintura em ondas ao redor do campo e os portões de acesso;
+  - elementos do estádio: telões, anel de LED, treliças de refletores medidas no LiDAR, placas de LED à beira do campo, bancos de reservas, tribunas, escudo, letreiro, pista de atletismo e raias, túneis dos jogadores, fosso, a pintura em ondas ao redor do campo e os portões de acesso;
   - entorno com ruas, prédios, casas e árvores, sobre o relevo real do terreno.
 - **Planta 2D sincronizada:** a seleção feita no 3D aparece na planta, e a feita na planta aparece no 3D. A planta funciona sem WebGL.
 - **Visão do lugar:**
   - câmera na altura dos olhos, sentado ou em pé, com campo de visão ajustável;
   - porcentagem do gramado visível;
-  - C-value, que mede a linha de visão por cima da cabeça da fileira da frente.
-- **Sol e sombra** calculados para a data e a hora do jogo, com mapa de calor por assento.
+  - C-value, que mede a linha de visão por cima da cabeça da fileira da frente;
+  - margem de incerteza de cada medida, herdada do perfil do nível.
+- **Sol e sombra** calculados para a data e a hora do jogo, com mapa de calor por assento e uma linha do tempo do seu lugar, de 30 min antes do início até o fim do jogo.
 - **Recomendação explicável:**
   - você escolhe os critérios: vista, sombra, distância e preço que você anotou;
   - o app mostra por que sugeriu cada lugar e onde faltam dados;
   - também encontra grupos de lugares lado a lado.
 - **Comparador** de dois lugares, com a vista de cada um lado a lado.
-- **Favoritos, preços anotados e links compartilháveis** que reabrem a mesma vista. Tudo fica no navegador, sem conta e sem servidor.
-- **Ambientação:** torcida, bandeiras, jogadores, luz de dia e de noite e som de estádio. É ilustração, não simulação.
+- **Favoritos, preços anotados, histórico opcional e links compartilháveis** que reabrem a mesma vista. Tudo fica no navegador, sem conta e sem servidor. O histórico vem desligado e pode ser apagado.
+- **Ambientação:** torcida, bandeiras, jogadores, som de estádio, nuvens opcionais e jogo noturno com refletores, telões, anel de LED e placas acesos. O conteúdo das telas é genérico, sem anúncios reais. É ilustração, não simulação.
 - **Fontes à vista:** um painel mostra de onde veio cada dado e o grau de confiança dele.
 
 ## Como funciona
@@ -88,12 +89,13 @@ npm test                                          # unitários e de propriedade 
 npm run typecheck
 npm run build -w @m360/web && npm run test:e2e    # E2E no Chromium
 npm run venue:build                               # regenera os venue packs a partir das fontes salvas
+npm run venue:validate -- <arquivo|pasta>         # valida qualquer venue pack (sem argumento: todos em venues/)
 npm run bench                                     # benchmarks do motor (exige árvore limpa)
 ```
 
 ## Limites conhecidos
 
-- A fidelidade é parcial. Contornos, pista, capacidades, relevo e os perfis dos níveis térreo e superior têm fonte ou medição LiDAR. O perfil do nível intermediário, as divisas dos setores e a posição de vários elementos continuam estimativas rotuladas. As placas de publicidade junto ao campo não estão modeladas, e quatro portões (2, 15, 16, 18) só têm a rua conhecida. Veja a [matriz de fidelidade](docs/research/fidelity-matrix.md).
+- A fidelidade é parcial. Contornos, pista, capacidades, relevo e os perfis dos níveis térreo e superior têm fonte ou medição LiDAR. O perfil do nível intermediário, as divisas dos setores e a posição de vários elementos continuam estimativas rotuladas. As placas junto ao campo são móveis: posição e altura são estimadas. Quatro portões (2, 15, 16, 18) só têm a rua conhecida. Veja a [matriz de fidelidade](docs/research/fidelity-matrix.md).
 - Não há preço nem disponibilidade oficial de ingressos. O app só leva ao canal oficial.
 - O desempenho ainda não foi medido em GPUs e celulares reais.
 
