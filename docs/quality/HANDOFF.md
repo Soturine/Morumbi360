@@ -4,13 +4,13 @@ Atualizado em 2026-12-20 (ciclo 11). A `main` integrou as PRs #2 (merge `4fde687
 
 ## Estado atual
 - O core, os venue packs (Morumbi 0.6.0 e sintético), o app web, os elementos do estádio e o entorno estão implementados e testados. O relevo, os perfis, o interior (escudo, bancos, túneis, fosso, pintura), as treliças de refletores, os telões, os postes da fachada e os prédios e árvores do entorno foram medidos na nuvem LiDAR 2020 do GeoSampa (ADR-028, ADR-029).
-- Unitários: 172 (`npm test`; não use `npx vitest` direto de um cwd `c:\`). E2E: 33 aprovados e 5 pulados (ciclo 10, sem falhas). Benchmarks em árvore limpa: `docs/quality/benchmarks/core-2026-12-19-28dcbc8.json`.
+- Unitários: 180 (`npm test`; não use `npx vitest` direto de um cwd `c:\`). E2E: 36 aprovados e 6 pulados (ciclo 11, sem falhas). Benchmarks em árvore limpa: `docs/quality/benchmarks/core-2026-12-19-28dcbc8.json`.
 - Itens do PRD fechados no ciclo 10: RF06 (incerteza por métrica), RF10 (histórico opcional), RF11.2 (linha do tempo de sol e sombra), RF02/RNF03 (E2E de teclado e de perda de contexto), RF08 (robustez do 1º lugar) e a CLI genérica de validação (M12, parcial).
 - Ambientação ilustrativa: placas de LED à beira do campo (geometria estimada), placar genérico nos telões, nuvens opcionais e atalho de jogo noturno.
 - Leia primeiro, nesta ordem: [AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md).
 
 ## Próximos passos (em ordem)
-1. Branch `feat/cycle-11`: abrir a PR para a `main` depois do E2E completo.
+1. Ciclo 11 integrado na `main` (PR da `feat/cycle-11`). Próxima branch a partir da `main` atualizada.
 2. Portões 2/15/16/18: só a rua é conhecida. O LiDAR não resolve. Falta uma fonte com posição (foto de rua datada, planta do clube ou mapeamento no OSM).
 3. Benchmarks de navegador em GPU real: precisam da máquina do dono (B01–B04, B06–B09).
 4. Fidelidade: perfil do nível intermediário (o único ainda estimado), função dos 24 postes da fachada. Só avançar com fonte.
