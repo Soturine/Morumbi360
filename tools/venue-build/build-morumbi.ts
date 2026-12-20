@@ -347,6 +347,17 @@ function buildFeatures(p: typeof pack): unknown[] {
       existenceEvidence: fs.ledRibbonEvidence.existence, geometryEvidence: fs.ledRibbonEvidence.geometry,
     });
   }
+  // Placas de publicidade à beira do campo: móveis (dia de jogo); posição e altura estimadas.
+  if (fs.adBoards) {
+    const ab = fs.adBoards;
+    const total = (ab.segmentsXZ as [Vec2, Vec2][]).reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0);
+    out.push({
+      kind: 'ad-boards', id: ab.id, label: ab.label,
+      description: `Placas de LED de dia de jogo em volta do gramado (~${Math.round(total)} m). Existência documentada; posição e altura estimadas; conteúdo ilustrativo, sem anunciantes.`,
+      segmentsXZ: ab.segmentsXZ, heightM: ab.heightM, baseHeightM: ab.baseHeightM,
+      existenceEvidence: fs.adBoardsEvidence.existence, geometryEvidence: fs.adBoardsEvidence.geometry,
+    });
+  }
   // Tribunas: ocupam o fundo do nível (últimos `depthM` metros), cobertas, sob a laje do superior.
   for (const tb of fs.tribunes) {
     const lv = model.levelById(tb.levelId)!.profile;

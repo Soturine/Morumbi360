@@ -21,6 +21,30 @@ describe('elementos complementares (features)', () => {
     expect(r.existenceEvidence.confidence).toBe('DOCUMENTED');
     expect(r.geometryEvidence.confidence).toBe('ESTIMATED');
   });
+  it('placas de beira de campo: fora do campo, dentro da pista, sem tapar bancos, geometria estimada', () => {
+    const ab = pack.features.filter((f) => f.kind === 'ad-boards');
+    expect(ab).toHaveLength(1);
+    const a = ab[0]!;
+    if (a.kind !== 'ad-boards') return;
+    expect(a.existenceEvidence.confidence).toBe('DOCUMENTED');
+    expect(a.geometryEvidence.confidence).toBe('ESTIMATED');
+    expect(a.heightM).toBeLessThanOrEqual(1.2);
+    const hw = pack.field.widthM / 2, hl = pack.field.lengthM / 2;
+    const benches = pack.features.filter((f) => f.kind === 'bench');
+    for (const [p, q] of a.segmentsXZ) {
+      for (let s = 0; s <= 1; s += 0.1) {
+        const x = p[0] + (q[0] - p[0]) * s, z = p[1] + (q[1] - p[1]) * s;
+        expect(Math.abs(x) > hw + 2 || Math.abs(z) > hl + 2).toBe(true); // fora do campo
+        expect(Math.hypot(x, z)).toBeLessThan(80); // perto do gramado, longe das arquibancadas
+        for (const b of benches) {
+          if (b.kind !== 'bench') continue;
+          // nenhum trecho passa na frente de um banco (mesma faixa de z, entre o banco e o campo)
+          const inFront = Math.abs(z - b.centerXZ[1]) < b.lengthM / 2 && Math.sign(x) === Math.sign(b.centerXZ[0]) && Math.abs(x) < Math.abs(b.centerXZ[0]);
+          expect(inFront).toBe(false);
+        }
+      }
+    }
+  });
   it('treliças de refletores medidas no LiDAR: centradas nas laterais, ~100 m, topo 49–53 m', () => {
     const rigs = pack.features.filter((f) => f.kind === 'light-rig');
     expect(rigs).toHaveLength(2);
