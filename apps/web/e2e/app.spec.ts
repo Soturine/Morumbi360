@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 async function open(page: Page, url = './') {
@@ -187,6 +188,36 @@ test('gestos de toque: um dedo gira e inclina, pinça aproxima e afasta (RF02)',
   await steps([[x - 120, y], [x + 120, y]], [[x - 30, y], [x + 30, y]]);
   await touch('touchEnd', []);
   expect((await orbitGoal(page)).radius).toBeGreaterThan(d.radius * 1.5);
+  expect(errors).toEqual([]);
+});
+
+test('venue pack importado: carrega só no navegador, recusa arquivo inválido, bloqueia link e volta ao Morumbi (M12)', async ({ page }) => {
+  const errors = await open(page);
+  await page.waitForFunction(() => !!(window as unknown as { __m360?: unknown }).__m360);
+  await tab(page, 'Ajustes');
+  const file = page.getByLabel('Abrir venue pack de um arquivo JSON');
+
+  // arquivo recusado: JSON quebrado
+  await file.setInputFiles({ name: 'quebrado.json', mimeType: 'application/json', buffer: Buffer.from('{"schemaVersion":') });
+  await expect(page.getByRole('alert', { name: 'Pack recusado' })).toContainText('não é um JSON válido');
+
+  // pack válido de outro estádio (o oval sintético do repositório)
+  const synth = readFileSync(new URL('../../../venues/synthetic-oval/venue.json', import.meta.url));
+  await file.setInputFiles({ name: 'oval.venue.json', mimeType: 'application/json', buffer: synth });
+  await expect(page.getByText('Pack importado · não verificado')).toBeVisible({ timeout: 30000 });
+  await expect(page.getByRole('alert', { name: 'Pack recusado' })).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __m360: { venue: { pack: { id: string } } } }).__m360.venue.pack.id)).toBe('synthetic-oval');
+
+  // link compartilhável bloqueado para pack importado
+  await tab(page, 'Planejar');
+  await page.getByRole('button', { name: /compartilhar|copiar/i }).first().click();
+  await expect(page.getByRole('status').filter({ hasText: 'não funcionam com um pack importado' })).toBeVisible();
+
+  // volta aos dados do projeto
+  await tab(page, 'Ajustes');
+  await page.getByRole('button', { name: 'Voltar aos dados do projeto' }).click();
+  await expect(page.getByText('Projeto independente · não oficial').first()).toBeAttached({ timeout: 30000 });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __m360: { venue: { pack: { id: string } } } }).__m360.venue.pack.id)).toBe('morumbi');
   expect(errors).toEqual([]);
 });
 

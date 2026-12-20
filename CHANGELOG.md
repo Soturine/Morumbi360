@@ -12,7 +12,15 @@ Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi
 - Links de fontes e links oficiais dos venue packs só aceitam https (antes `javascript:` passaria no schema).
 - Relatório: `docs/quality/security-review-inputs-2026-12-20.md`.
 
+### Adicionado (ciclo 11)
+- M12: importar um venue pack de arquivo e exportar o pack em uso (Ajustes → Venue pack). O arquivo é lido só no navegador, sem upload, com o mesmo schema e um orçamento de tamanho e geometria. A tela mostra "Pack importado · não verificado"; o entorno do Morumbi não é aplicado e os links compartilháveis ficam bloqueados.
+
+### Corrigido (ciclo 11)
+- A planta 2D guardava o nível escolhido entre estádios e quebrava ao trocar de venue pack.
+- O card "O que é real e o que é estimado" da aba Fontes aparecia também no oval sintético e ainda chamava o escudo de volume neutro.
+
 ### Testes (ciclo 11)
+- Achados de uma auditoria com o Assertiva: o teste contra o SunCalc agora exige que a comparação aconteça (≥ 36 de 48 amostras), e as entradas inválidas exigem `RangeError`.
 - RF02: E2E de gestos de toque no celular emulado, com eventos reais de toque: um dedo gira e inclina, a pinça aproxima e afasta sem girar a órbita.
 
 

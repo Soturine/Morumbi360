@@ -23,7 +23,9 @@ export function PlanView({ compact = false, onActivateSector }: { compact?: bool
   const selLevel = useApp((s) => s.selectedLevelId);
   const levels = model.levels;
   const [levelId, setLevelId] = useState<string>(selLevel ?? levels[levels.length - 1]!.id);
-  const activeLevel = selLevel && levels.some((l) => l.id === selLevel) ? selLevel : levelId;
+  // o nível local pode ser de outro estádio (troca de venue pack em tempo de execução): só vale se existir aqui
+  const has = (id: string | null | undefined): id is string => !!id && levels.some((l) => l.id === id);
+  const activeLevel = has(selLevel) ? selLevel : has(levelId) ? levelId : levels[levels.length - 1]!.id;
 
   const geom = useMemo(() => {
     const ring = (c: { coeffs: readonly (readonly [number, number])[] }) => Array.from({ length: 180 }, (_, i) => evalCurve(c, i / 180));

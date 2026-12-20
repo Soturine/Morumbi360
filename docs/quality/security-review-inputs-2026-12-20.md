@@ -37,6 +37,6 @@ O CSP de produção (ADR-015) segue sem mudanças: `script-src 'self'`, `object-
   - os packs do repositório continuam válidos.
 
 ## O que fica fora
-- **Importação de packs pelo usuário (M12):** ainda não existe. Quando existir, precisa de limite de tamanho do arquivo, validação pelo mesmo schema e nenhuma URL fora de https. Também é preciso avaliar o custo de gerar a geometria, porque um pack com milhares de setores pode travar a aba.
+- **Importação de packs pelo usuário (M12):** feita no mesmo ciclo, depois desta revisão. O arquivo é lido só no navegador e recusado acima de 8 MB ou de 1,5 milhão de números. Passa pelo mesmo schema (links só https) e por um orçamento checado antes de gerar geometria: níveis, fileiras, setores, harmônicos, raio das curvas e tamanho do campo (`packages/stadium-core/src/planning/pack-import.ts`). Um pack importado não herda o entorno do Morumbi e não gera links compartilháveis.
 - **Revisão de marca e de licenças antes de qualquer publicação:** ADR-021 e ADR-028.
 - **Teste de intrusão por terceiros:** não feito.

@@ -1,6 +1,6 @@
 import {
   VenueContext as VenueContextSchema, type VenueContext,
-  buildBowlModel, buildBvh, buildTierMesh, generateVisualSeats, validateVenuePack,
+  buildBowlModel, buildBvh, buildTierMesh, generateVisualSeats, importVenuePack, IMPORT_LIMITS, validateVenuePack,
   type BowlModel, type Bvh, type TriMesh, type ValidationIssue, type VenuePack, type VisualSeats,
 } from '@m360/stadium-core';
 
@@ -34,6 +34,10 @@ export interface LoadedVenue {
   readonly tierMesh: TriMesh;
   /** BVH sobre a malha de degraus (picking no thread principal). */
   readonly bvh: Bvh;
+  /** `bundled`: pack do repositório. `imported`: arquivo escolhido pelo usuário, só neste navegador, não verificado. */
+  readonly origin: 'bundled' | 'imported';
+  /** Nome do arquivo, quando importado. */
+  readonly fileName?: string;
 }
 
 export class VenueLoadError extends Error {
@@ -57,7 +61,29 @@ export async function loadVenue(id: VenueId): Promise<LoadedVenue> {
   }
   const { pack, issues } = validateVenuePack(raw);
   if (!pack) throw new VenueLoadError('Os dados do estádio são inválidos e não foram usados.', issues);
+  return buildLoadedVenue(pack, 'bundled');
+}
+
+export function buildLoadedVenue(pack: VenuePack, origin: LoadedVenue['origin'], fileName?: string): LoadedVenue {
   const model = buildBowlModel(pack);
   const tierMesh = buildTierMesh(model, 256);
-  return { pack, model, seats: generateVisualSeats(model), tierMesh, bvh: buildBvh(tierMesh) };
+  return { pack, model, seats: generateVisualSeats(model), tierMesh, bvh: buildBvh(tierMesh), origin, ...(fileName ? { fileName } : {}) };
 }
+
+/**
+ * Venue pack escolhido pelo usuário (M12). Lido só no navegador, sem upload; passa pelo mesmo schema dos packs do
+ * repositório e pelo orçamento de tamanho antes de gerar geometria. Erros viram VenueLoadError com os motivos.
+ */
+export async function loadVenueFromFile(file: File): Promise<LoadedVenue> {
+  if (file.size > IMPORT_LIMITS.bytes) throw new VenueLoadError(`Arquivo grande demais (máximo ${IMPORT_LIMITS.bytes / 1024 / 1024} MB).`);
+  const r = importVenuePack(await file.text(), file.size);
+  if (!r.ok) throw new VenueLoadError(r.errors.join(' '), r.errors.map((m) => ({ level: 'error', path: '', message: m })));
+  try {
+    return buildLoadedVenue(r.pack, 'imported', file.name.slice(0, 80));
+  } catch {
+    throw new VenueLoadError('O pack passou na validação, mas a geometria não pôde ser gerada.');
+  }
+}
+
+/** Mensagem única para links compartilháveis de um pack importado (o arquivo não sai deste navegador). */
+export const IMPORTED_SHARE_MSG = 'Links compartilháveis não funcionam com um pack importado: o arquivo fica só neste navegador.';

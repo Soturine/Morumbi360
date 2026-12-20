@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useApp, type Quality } from '../state/store.ts';
 import { clearAll } from '../storage/local.ts';
 import { CrowdAudio } from '../audio/crowd.ts';
+import { VenuePackSection } from './VenuePackSection.tsx';
 
 export function SettingsPanel() {
   const s = useApp();
@@ -55,6 +56,8 @@ export function SettingsPanel() {
       </div>
       <h3>Atalhos</h3>
       <p style={{ fontSize: 13 }}><span className="kbd">←→↑↓</span> orbitar/olhar · <span className="kbd">+</span>/<span className="kbd">−</span> zoom · <span className="kbd">R</span> recentralizar · <span className="kbd">Esc</span> sair da visão · <span className="kbd">Tab</span> navegar pelos setores na planta</p>
+
+      <VenuePackSection />
 
       <h3>Privacidade</h3>
       <p className="lead" style={{ fontSize: 13 }}>Sem conta, sem rastreamento. Favoritos, preços anotados e ajustes ficam só neste navegador.</p>
