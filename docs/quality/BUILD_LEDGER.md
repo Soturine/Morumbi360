@@ -122,3 +122,9 @@ Cada entrada registra o que foi executado, o resultado real e o que **não** foi
 - Não feito: placas de publicidade e faixa de LED (sem fonte com dimensão e data), portões sem posição, função de cada rampa de túnel.
 - Depois: filtro de manchas soltas na pintura, correção do corte da planta 2D em tela cheia, imagens e GIF do README (`docs/media`).
 
+## 2026-12-20 — ciclo 9 (portões, anel de LED, gramado)
+- Portões: raster LiDAR de 460 × 460 m em volta do estádio (cor, chão, classe). Os nós OSM dos portões 4/5/6 caem sobre o gradil da calçada da Jules Rimet, uma linha fina de pontos a 1,5–2,5 m de altura; as aberturas não se distinguem nessa densidade. Na Gronchi a fachada fica a ~15 m da rua. Conclusão: o LiDAR não localiza portões. Overpass indisponível (502) para buscar mais portões no OSM.
+- Pesquisa: o site comunitário só posiciona o rótulo do portão num canto do mapa (esquemático). Lance 2024 dá o logradouro; Máquina do Esporte (16/08/2023) documenta o anel de LED "que circunda toda a extensão do estádio"; títulos de 2023 o situam no anel intermediário. O arqtricolor recusa acesso automático (403): só os títulos foram usados.
+- Implementado: logradouro, subportões, trechos de rua e Portão 12; marcadores 3D; `led-ribbon`; gramado sem z-fighting e com linhas mais nítidas.
+- Verificação: `npm test` 146/146; typecheck limpo; capturas de portões, anel de LED, gramado e planta conferidas.
+

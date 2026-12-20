@@ -32,8 +32,10 @@ Classe não é porcentagem. "ESTIMATED ±8 m" quer dizer que o desvio de cerca d
 | Setores (faixas angulares) | DOCUMENTED (nomes, 2024+) | ESTIMATED | Site comunitário não oficial + portões OSM | Limites angulares estimados |
 | Capacidade por setor (superior e cadeiras térreas, PCD) | DOCUMENTED | — | Alvará reproduzido na ficha SPFCpédia (válido até 2018) e ficha SPFC | Azul 10.000, amarelo 10.000, laranja 8.377, vermelho + visitante 9.162 (compartilhada; soma do superior 37.539, testada). Gerais térreas 2.152/2.008, PNE 211. Valores de 2018: a configuração atual pode diferir |
 | Correspondência cor → lado (azul = leste, vermelho = oeste, laranja = norte, amarelo = sul) | DOCUMENTED (cores) | RECONSTRUCTED | Alvará (tribunas no vermelho, cabines de imprensa no azul) + SPFC 2025 (imprensa no leste, cabine 7A no oeste) | Inferida pelo cruzamento das duas fontes; registrada como `historicalAliases` |
-| Portões 4/5/6/12/17 | DOCUMENTED | DOCUMENTED | Nós OSM | ±5 m |
-| Demais portões | DOCUMENTED (nomes) | UNKNOWN | — | Sem posição |
+| Portões 4/5/6/12/17 | DOCUMENTED | DOCUMENTED | Nós OSM; logradouro: Lance 2024 | ±5 m. O 17 é a via de serviço "Portão 17" (posição aproximada). O 12 não aparece nas tabelas de setores. Marcadores no 3D e pontos na planta |
+| Portões 2, 15, 16, 18 | DOCUMENTED (nome, logradouro e setores) | UNKNOWN | Lance 2024 (logradouro), site comunitário (setores e subportões 2024) | Só a rua é conhecida: 2 na Jules Rimet, 15/16/18 na Giovanni Gronchi. A planta mostra o trecho da rua em frente ao estádio, tracejado. O LiDAR não mostra portões: na Jules Rimet o gradil é uma linha fina de pontos e as aberturas não se distinguem; na Gronchi a fachada fica a ~15 m da rua, sem esplanada visível de cima. Subportões (5-A/B, 6-A/B, 15-A/B/C, 16-A/B, 17-B) só como rótulo |
+| Anel de LED do nível intermediário | DOCUMENTED (Máquina do Esporte 2023: "circunda toda a extensão do estádio"; títulos de 2023 situam no anel intermediário) | ESTIMATED | Máquina do Esporte, Arquibancada Tricolor (só título) | Altura de 1,0 m e posição na face da mureta frontal estimadas. Conteúdo ilustrativo nas cores do clube, sem anúncios. A foto de 2014 mostra uma faixa estática na borda do superior: anterior ao LED de 2023, não modelada |
+| Listras de corte do gramado | Ilustrativo (não é dado) | Ilustrativo | — | 20 listras transversais alinhadas às linhas de fundo. O padrão real muda de jogo para jogo; o LiDAR 2020 não mostra período de corte |
 
 ## Elementos complementares (adicionados em 2026-12-19)
 
@@ -86,7 +88,7 @@ As 16 folhas do MDS 2020 (nuvem classificada com cor, ~15 pts/m²) foram rasteri
 ## O que não existe no modelo
 
 - Assentos numerados e mapa oficial de assentos (UNKNOWN; nunca inventar).
-- Placas de publicidade ao redor do campo (são móveis e não aparecem no LiDAR de 2020) e a faixa de LED na frente do anel superior. A foto de 2014 mostra placas junto à pista e uma faixa de anúncios na borda do superior, mas sem dimensão nem data atual: não modelado.
+- Placas de publicidade ao redor do campo: são móveis e não aparecem no LiDAR de 2020. A foto de 2014 mostra placas junto à pista, sem dimensão nem data atual. Não modelado. (O anel de LED do intermediário passou a ser modelado no ciclo 9.)
 - Corredores e vomitórios reais. As aberturas visuais são espaçamentos regulares, um artefato visual.
 - Distribuição de PCD, cativas e camarotes por posição.
 - Rotas internas, bares e banheiros por localização.

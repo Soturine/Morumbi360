@@ -22,7 +22,7 @@ A pergunta que o projeto responde é **"como é a vista deste lugar, e qual luga
 - **Exploração 3D:**
   - órbita livre em 360° e atalhos de câmera (aérea, lados, fachada);
   - níveis térreo, intermediário e superior que podem ser ocultados;
-  - elementos do estádio: telões, refletores, bancos de reservas, tribunas, escudo, letreiro, pista de atletismo e raias, túneis dos jogadores, fosso e a pintura em ondas ao redor do campo;
+  - elementos do estádio: telões, anel de LED, refletores, bancos de reservas, tribunas, escudo, letreiro, pista de atletismo e raias, túneis dos jogadores, fosso, a pintura em ondas ao redor do campo e os portões de acesso;
   - entorno com ruas, prédios, casas e árvores, sobre o relevo real do terreno.
 - **Planta 2D sincronizada:** a seleção feita no 3D aparece na planta, e a feita na planta aparece no 3D. A planta funciona sem WebGL.
 - **Visão do lugar:**
@@ -93,7 +93,7 @@ npm run bench                                     # benchmarks do motor (exige �
 
 ## Limites conhecidos
 
-- A fidelidade é parcial. Contornos, pista, capacidades, relevo e os perfis dos níveis térreo e superior têm fonte ou medição LiDAR. O perfil do nível intermediário, as divisas dos setores e a posição de vários elementos continuam estimativas rotuladas. Placas de publicidade, a faixa de LED e a posição dos portões não estão modeladas. Veja a [matriz de fidelidade](docs/research/fidelity-matrix.md).
+- A fidelidade é parcial. Contornos, pista, capacidades, relevo e os perfis dos níveis térreo e superior têm fonte ou medição LiDAR. O perfil do nível intermediário, as divisas dos setores e a posição de vários elementos continuam estimativas rotuladas. As placas de publicidade junto ao campo não estão modeladas, e quatro portões (2, 15, 16, 18) só têm a rua conhecida. Veja a [matriz de fidelidade](docs/research/fidelity-matrix.md).
 - Não há preço nem disponibilidade oficial de ingressos. O app só leva ao canal oficial.
 - O desempenho ainda não foi medido em GPUs e celulares reais.
 

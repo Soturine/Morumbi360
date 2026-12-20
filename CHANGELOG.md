@@ -4,6 +4,14 @@ Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi
 
 ## [Não lançado] — branch `feat/integral-run`
 
+### Adicionado (fidelidade, ciclo 9: portões, anel de LED, gramado)
+- Portões: logradouro de cada um (Lance, 2024), subportões do mapa de 2024 (5-A/B, 6-A/B, 15-A/B/C, 16-A/B, 17-B) e Portão 12 do OSM. Portões com posição ganham marcador no 3D. Para os que só têm rua (2, 15, 16, 18), a planta mostra o trecho da rua em frente ao estádio, tracejado, sem inventar ponto.
+- Busca dos portões no LiDAR: não dá para localizá-los de cima (aberturas no gradil ou na fachada). Registrado na matriz de fidelidade.
+- Anel de LED em volta do estádio na mureta frontal do nível intermediário (novo elemento `led-ribbon`). Existência documentada (2023); altura estimada; conteúdo ilustrativo, sem anúncios.
+
+### Corrigido (ciclo 9)
+- O gramado tinha listras e linhas, mas um conflito de profundidade com o piso logo abaixo escondia tudo de longe. Agora as listras (20, alinhadas às linhas de fundo) e as linhas oficiais aparecem nítidas; a textura tem o dobro da resolução.
+
 ### Adicionado (fidelidade, ciclo 8: LiDAR do GeoSampa)
 - Relevo real (MDT 2020): o gramado (741,67 m) é o nível 0; o terreno encosta na fachada onde é mais alto (até ~14 m a oeste) e desce em rampa onde é mais baixo. A câmera não entra mais no morro.
 - Prédios e árvores reais do entorno (MDS 2020): 1.467 contornos com altura e cor do telhado medidas e 2.380 árvores com altura e copa medidas. Prédios só no OSM ficam onde o LiDAR não tem nada.

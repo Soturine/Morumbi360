@@ -1,19 +1,19 @@
 # HANDOFF — estado para retomada
 
-Atualizado em 2026-12-19 (ciclo 8, LiDAR do GeoSampa). Branch de trabalho: `feat/integral-run`, enviada ao remoto privado. `main` contém a documentação M0 e a PR #1.
+Atualizado em 2026-12-20 (ciclo 9, portões, anel de LED, gramado). Branch de trabalho: `feat/integral-run`, enviada ao remoto privado. `main` contém a documentação M0 e a PR #1.
 
 ## Estado atual
 - O core, os venue packs (Morumbi 0.5.0 e sintético), o app web, os elementos do estádio e o entorno estão implementados e testados. O relevo, os perfis, o interior (escudo, bancos, túneis, fosso, pintura) e os prédios e árvores do entorno foram medidos na nuvem LiDAR 2020 do GeoSampa (ADR-028, ADR-029).
-- Unitários: 140 (`npm test`; não use `npx vitest` direto de um cwd `c:\`). E2E: 27 aprovados e 5 pulados (ciclo 8). Benchmarks em árvore limpa: `docs/quality/benchmarks/core-2026-12-19-28dcbc8.json`.
+- Unitários: 146 (`npm test`; não use `npx vitest` direto de um cwd `c:\`). E2E: 27 aprovados e 5 pulados (ciclo 8). Benchmarks em árvore limpa: `docs/quality/benchmarks/core-2026-12-19-28dcbc8.json`.
 - A auditoria externa de 2026-12-19 foi respondida item a item em [audit-2026-12-19-response.md](audit-2026-12-19-response.md). Os documentos de estado foram sincronizados: README, roadmap, rastreabilidade e arquitetura implementada. Benchmarks do core gravados.
 - Leia primeiro, nesta ordem: [AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md).
 
 ## Próximos passos (em ordem)
-1. Portões: só o OSM posiciona 4/5/6/12/17; o Lance (2024) dá apenas a rua de cada portão. O MDS pode mostrar as aberturas da fachada.
+1. Portões 2/15/16/18: só a rua é conhecida (trecho tracejado na planta). O LiDAR não resolve. Falta uma fonte com posição: foto de rua datada, planta do clube ou mapeamento no OSM (Overpass estava indisponível em 2026-12-20; vale tentar de novo com `barrier=gate`/`entrance`).
 2. Benchmarks de navegador em GPU real: precisam da máquina do dono (B01–B04, B06–B09).
 3. Fidelidade:
    - Já medidos no LiDAR: perfis, escudo, bancos, túneis, fosso, pintura, prédios e árvores. A faixa preta lateral foi resolvida (são ondas sobre grama).
-   - Faltam: placas de publicidade e faixa de LED do anel superior (sem fonte com dimensão), portões sem posição (o LiDAR pode ajudar a achar as entradas na fachada) e a posição das treliças de refletores (o LiDAR mostra estruturas altas a ~106–110 m do centro nos lados leste e oeste: conferir).
+   - Faltam: placas de publicidade junto ao campo (móveis, sem fonte com dimensão), posição dos portões 2/15/16/18 (só a rua é conhecida) e a posição das treliças de refletores (o LiDAR mostra estruturas altas a ~106–110 m do centro nos lados leste e oeste: conferir).
    - Só avançar com fonte.
 4. Editor/CLI de venue pack (M12) e segundo estádio real (M13).
 5. Auditorias: `npm audit` e axe estão feitos (0 achados depois da correção; ver ledger, ciclo 5b). Faltam revisão de segurança das entradas (links compartilháveis, preços) e teste com leitor de tela real.
