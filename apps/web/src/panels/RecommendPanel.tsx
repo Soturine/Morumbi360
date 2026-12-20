@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  type Candidate, type CriterionId, findGroupSeats, mulberry32, recommend, representativePosition, type RowSegment,
+  type Candidate, type CriterionId, findGroupSeats, mulberry32, recommend, representativePosition, type RowSegment, topSensitivity,
   sectorReferencePositions, UTILITY,
 } from '@m360/stadium-core';
 import { useVenue } from '../app/context.tsx';
@@ -54,7 +54,10 @@ export function RecommendPanel() {
       } : {},
     };
   });
-  const result = recommend(candidates, { weights: w, ...(budgetMinor !== undefined && budgetMinor !== null ? { budgetMinor } : {}), strictBudget: strict, placement });
+  const prefs = { weights: w, ...(budgetMinor !== undefined && budgetMinor !== null ? { budgetMinor } : {}), strictBudget: strict, placement };
+  const result = recommend(candidates, prefs);
+  const sens = metrics && result.ranked.length > 1 ? topSensitivity(candidates, prefs) : null;
+  const sensLabel = (id: string | null) => (id ? result.ranked.find((r) => r.candidate.id === id)?.candidate.label ?? id : 'nenhum');
 
   return (
     <div>
@@ -94,6 +97,15 @@ export function RecommendPanel() {
       {result.constantCriteria.length > 0 && (
         <div className="notice" role="note">
           Não diferenciam as opções agora (valor igual ou conhecido em só uma): {result.constantCriteria.map((k) => UTILITY[k].label).join(', ')}. Ficaram fora da nota.
+        </div>
+      )}
+      {sens && sens.topId && (
+        <div className="notice info" role="note" aria-label="Robustez do 1º lugar">
+          <strong>Robustez do 1º lugar.</strong>{' '}
+          {sens.stable
+            ? 'Continua em 1º se você mudar qualquer peso em ±50% ou zerá-lo.'
+            : <>Muda se você mexer em {sens.flippingCriteria.map((k) => UTILITY[k].label.toLowerCase()).join(', ')}: {sens.probes.filter((p) => p.topId !== sens.topId).slice(0, 3).map((p) => `${UTILITY[p.criterion].label.toLowerCase()} ${p.factor === 0 ? 'zerado' : `×${String(p.factor).replace('.', ',')}`} → ${sensLabel(p.topId)}`).join('; ')}.</>}
+          {sens.missingDataCouldFlip && ' Com os dados que faltam, o 2º colocado ainda pode passar o 1º.'}
         </div>
       )}
       <ol className="list" aria-label="Setores recomendados">

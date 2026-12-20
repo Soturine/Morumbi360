@@ -35,4 +35,13 @@ test('capturas: elementos e entorno', async ({ page }) => {
   await shot('portoes-leste', Math.PI / 2 + 0.35, 0.7, 80, [122, 4, -100]);
   await shot('gramado', -Math.PI / 2, 1.15, 95, [0, 0, 0]);
   await shot('anel-led', -Math.PI / 2 + 0.35, 1.35, 55, [62, 5, 12]);
+  // ciclo 10: placas de beira de campo, telão com placar genérico, nuvens e jogo noturno (ilustrativos)
+  await shot('placas', -Math.PI / 2, 1.35, 30, [30, 0, 0]);
+  await shot('telao-leste', -Math.PI / 2, 1.45, 70, [107, 30, 2.5]);
+  await page.getByRole('tab', { name: 'Ajustes' }).click();
+  await page.getByRole('button', { name: 'Nuvens (ilustrativo)' }).click();
+  await shot('nuvens', Math.PI / 2 - 0.25, 1.4, 330);
+  await page.getByRole('button', { name: 'Jogo noturno (21:30)' }).click();
+  await shot('noite', Math.PI / 2 - 0.25, 1.35, 200);
+  await shot('noite-aerea', Math.PI / 2 - 0.25, 0.95, 330);
 });

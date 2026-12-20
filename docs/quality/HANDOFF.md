@@ -1,23 +1,21 @@
 # HANDOFF — estado para retomada
 
-Atualizado em 2026-12-20 (ciclo 9, portões, anel de LED, gramado). Branch de trabalho: `feat/integral-run`, enviada ao remoto privado. `main` contém a documentação M0 e a PR #1.
+Atualizado em 2026-12-20 (ciclo 10, PRD e ambientação). A `main` integrou a PR #2 (merge `4fde687`, depois do E2E completo sem falhas). Branch de trabalho: `feat/ambience-prd-gaps`, enviada ao remoto privado.
 
 ## Estado atual
-- O core, os venue packs (Morumbi 0.5.0 e sintético), o app web, os elementos do estádio e o entorno estão implementados e testados. O relevo, os perfis, o interior (escudo, bancos, túneis, fosso, pintura) e os prédios e árvores do entorno foram medidos na nuvem LiDAR 2020 do GeoSampa (ADR-028, ADR-029).
-- Unitários: 146 (`npm test`; não use `npx vitest` direto de um cwd `c:\`). E2E: 27 aprovados e 5 pulados (ciclo 9; a `shots.spec` precisou de limite maior). Benchmarks em árvore limpa: `docs/quality/benchmarks/core-2026-12-19-28dcbc8.json`.
-- A auditoria externa de 2026-12-19 foi respondida item a item em [audit-2026-12-19-response.md](audit-2026-12-19-response.md). Os documentos de estado foram sincronizados: README, roadmap, rastreabilidade e arquitetura implementada. Benchmarks do core gravados.
+- O core, os venue packs (Morumbi 0.6.0 e sintético), o app web, os elementos do estádio e o entorno estão implementados e testados. O relevo, os perfis, o interior (escudo, bancos, túneis, fosso, pintura), as treliças de refletores, os telões, os postes da fachada e os prédios e árvores do entorno foram medidos na nuvem LiDAR 2020 do GeoSampa (ADR-028, ADR-029).
+- Unitários: 158 (`npm test`; não use `npx vitest` direto de um cwd `c:\`). E2E: 33 aprovados e 5 pulados (ciclo 10, sem falhas). Benchmarks em árvore limpa: `docs/quality/benchmarks/core-2026-12-19-28dcbc8.json`.
+- Itens do PRD fechados no ciclo 10: RF06 (incerteza por métrica), RF10 (histórico opcional), RF11.2 (linha do tempo de sol e sombra), RF02/RNF03 (E2E de teclado e de perda de contexto), RF08 (robustez do 1º lugar) e a CLI genérica de validação (M12, parcial).
+- Ambientação ilustrativa: placas de LED à beira do campo (geometria estimada), placar genérico nos telões, nuvens opcionais e atalho de jogo noturno.
 - Leia primeiro, nesta ordem: [AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md).
 
 ## Próximos passos (em ordem)
-1. Portões 2/15/16/18: só a rua é conhecida (trecho tracejado na planta). O LiDAR não resolve. Falta uma fonte com posição: foto de rua datada, planta do clube ou mapeamento no OSM (Overpass estava indisponível em 2026-12-20; vale tentar de novo com `barrier=gate`/`entrance`).
-2. Benchmarks de navegador em GPU real: precisam da máquina do dono (B01–B04, B06–B09).
-3. Fidelidade:
-   - Já medidos no LiDAR: perfis, escudo, bancos, túneis, fosso, pintura, prédios e árvores. A faixa preta lateral foi resolvida (são ondas sobre grama).
-   - Faltam: placas de publicidade junto ao campo (móveis, sem fonte com dimensão), posição dos portões 2/15/16/18 (só a rua é conhecida) e a posição das treliças de refletores (o LiDAR mostra estruturas altas a ~106–110 m do centro nos lados leste e oeste: conferir).
-   - Só avançar com fonte.
-4. Editor/CLI de venue pack (M12) e segundo estádio real (M13).
-5. Auditorias: `npm audit` e axe estão feitos (0 achados depois da correção; ver ledger, ciclo 5b). Faltam revisão de segurança das entradas (links compartilháveis, preços) e teste com leitor de tela real.
-6. PR #2 (rascunho) aberta de `feat/integral-run` para `main`, com relatório, riscos e checklist. Não integrar sem a revisão do dono.
+1. PR #3 (`feat/ambience-prd-gaps` → `main`) com E2E completo aprovado: integrar após a revisão do dono.
+2. Portões 2/15/16/18: só a rua é conhecida. O LiDAR não resolve. Falta uma fonte com posição (foto de rua datada, planta do clube ou mapeamento no OSM).
+3. Benchmarks de navegador em GPU real: precisam da máquina do dono (B01–B04, B06–B09).
+4. Fidelidade: perfil do nível intermediário (o único ainda estimado), função dos 24 postes da fachada. Só avançar com fonte.
+5. PRD ainda aberto: gestos de toque em E2E (RF02), editor visual e importação/exportação de packs (M12), segundo estádio real (M13).
+6. Auditorias: faltam revisão de segurança das entradas (links compartilháveis, preços, histórico) e teste com leitor de tela real.
 7. CI remoto (GitHub Actions): precisa de decisão do dono por causa de possível custo em repo privado.
 
 ## Como reprocessar o LiDAR do GeoSampa (manual)

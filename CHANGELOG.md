@@ -2,7 +2,25 @@
 
 Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi publicado.
 
-## [Não lançado] — branch `feat/integral-run`
+## [Não lançado] — `main` (PR #2 integrada) e branch `feat/ambience-prd-gaps`
+
+### Adicionado (ciclo 10: PRD e ambientação)
+- RF11.2: linha do tempo de sol e sombra do lugar escolhido, de 30 min antes do início até o minuto 120, de 15 em 15 min, com texto para leitor de tela.
+- RF06: distâncias e altura dos olhos mostram a margem herdada do perfil do nível; a tela diz que visibilidade e C-value não têm margem calculada.
+- RF10: histórico opcional de posições vistas (desligado por padrão, até 20, apagado ao desligar ou pelo botão).
+- M12: `npm run venue:validate -- <arquivo|pasta>` valida qualquer venue pack e resume a evidência por classe.
+- Placas de LED à beira do campo (novo elemento `ad-boards`): existência documentada (Lance, 2024), posição e altura estimadas (são móveis e não aparecem no LiDAR de 2020), vãos diante dos bancos e dos túneis. Conteúdo ilustrativo, sem anunciantes.
+- Telões com placar genérico ("CASA 0 × 0 VISITANTE", conteúdo ilustrativo). À noite, telões, anel de LED e placas ficam mais fortes.
+- Nuvens ilustrativas (desligadas por padrão) e atalhos "Jogo noturno (21:30)" e "Jogo à tarde (16:00)". As nuvens não entram no cálculo de sol e sombra.
+- E2E de órbita pelo teclado e de perda e recuperação do contexto WebGL.
+- RF08: a aba Recomendar diz se o 1º lugar continua o mesmo quando cada peso muda ±50% ou é zerado, e avisa quando os dados que faltam ainda podem inverter o 1º e o 2º.
+- Imagens do README refeitas, com uma nova captura de jogo noturno.
+
+### Adicionado (fidelidade, ciclo 9b: medidas no LiDAR)
+- Treliças de refletores medidas: centradas nas laterais leste e oeste, ~100 m de comprimento, topo a ~51 m. Resolve a evidência conflitante das fotos.
+- Telões posicionados pelo centro medido (x ≈ 107 m a leste e −112 m a oeste, 29–38 m de altura).
+- 24 postes na borda da fachada (~33,4 m); função não confirmada.
+
 
 ### Adicionado (fidelidade, ciclo 9: portões, anel de LED, gramado)
 - Portões: logradouro de cada um (Lance, 2024), subportões do mapa de 2024 (5-A/B, 6-A/B, 15-A/B/C, 16-A/B, 17-B) e Portão 12 do OSM. Portões com posição ganham marcador no 3D. Para os que só têm rua (2, 15, 16, 18), a planta mostra o trecho da rua em frente ao estádio, tracejado, sem inventar ponto.

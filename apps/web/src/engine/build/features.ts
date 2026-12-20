@@ -167,7 +167,11 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
   const g = new THREE.Group();
   g.name = 'features';
   const lampMat = new THREE.MeshStandardMaterial({ color: 0xf4f6ff, emissive: 0xffffff, emissiveIntensity: 0.15, roughness: 0.3 });
-  const screenMat = new THREE.MeshStandardMaterial({ color: 0x14171c, emissive: 0x1d2a3a, emissiveIntensity: 0.4, roughness: 0.35, metalness: 0.2 });
+  // telões: conteúdo genérico (placar fictício "0 × 0", sem times, marcas ou anúncios reais)
+  const screenTex = videoBoardTexture();
+  const screenMat = new THREE.MeshStandardMaterial({ color: 0x0b0d10, emissive: 0xffffff, emissiveMap: screenTex, emissiveIntensity: 0.55, roughness: 0.35, metalness: 0.2 });
+  const ledMats: THREE.MeshStandardMaterial[] = [];
+  const adMat = new THREE.MeshStandardMaterial({ color: 0x0b0d10, emissive: 0xffffff, emissiveMap: adBoardTexture(), emissiveIntensity: 0.8, roughness: 0.5, side: THREE.DoubleSide });
 
   // gramado entre o campo e a pista (antes era piso cinza)
   if (pack.bowl.track) {
@@ -489,9 +493,44 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
         geo.setIndex(idx);
         geo.computeVertexNormals();
         const tex = ledRibbonTexture();
-        const led = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.9, roughness: 0.4, side: THREE.DoubleSide }));
+        const ledMat = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.9, roughness: 0.4, side: THREE.DoubleSide });
+        ledMats.push(ledMat);
+        const led = new THREE.Mesh(geo, ledMat);
         led.name = f.id;
         g.add(led);
+        break;
+      }
+      case 'ad-boards': {
+        // face de LED voltada para o centro do campo + caixa escura atrás; u acompanha a direita de quem
+        // olha do centro (no frame do campo, espelhado, direita = (fz, −fx)).
+        const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+        const y0 = f.baseHeightM, y1 = f.baseHeightM + f.heightM;
+        const PANEL_M = 12; // comprimento de uma repetição do conteúdo
+        for (const [a, b] of f.segmentsXZ) {
+          const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
+          const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          const fl = Math.hypot(mx, mz) || 1;
+          const right = [mz / fl, -mx / fl];
+          const [p, q] = (b[0] - a[0]) * right[0]! + (b[1] - a[1]) * right[1]! >= 0 ? [a, b] : [b, a];
+          const k = pos.length / 3;
+          pos.push(p[0], y0, p[1], p[0], y1, p[1], q[0], y0, q[1], q[0], y1, q[1]);
+          uv.push(0, 0, 0, 1, len / PANEL_M, 0, len / PANEL_M, 1);
+          idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3);
+          // caixa de suporte (atrás da face)
+          const back = new THREE.Mesh(new THREE.BoxGeometry(len, f.heightM, 0.25), steel());
+          const nx = -mx / fl, nz = -mz / fl;
+          back.position.set(mx - nx * 0.14, (y0 + y1) / 2, mz - nz * 0.14);
+          back.rotation.y = Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.PI / 2;
+          g.add(back);
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+        geo.setIndex(idx);
+        geo.computeVertexNormals();
+        const face = new THREE.Mesh(geo, adMat); // a caixa fica 1,5 cm atrás da face
+        face.name = f.id;
+        g.add(face);
         break;
       }
       case 'tribune': {
@@ -569,7 +608,9 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
     group: g,
     setNight(night: boolean) {
       lampMat.emissiveIntensity = night ? 2.2 : 0.15;
-      screenMat.emissiveIntensity = night ? 0.9 : 0.4;
+      screenMat.emissiveIntensity = night ? 1.25 : 0.55;
+      adMat.emissiveIntensity = night ? 1.5 : 0.8;
+      for (const m of ledMats) m.emissiveIntensity = night ? 1.7 : 0.9;
     },
   };
 }
@@ -796,6 +837,82 @@ function ledRibbonTexture(): THREE.CanvasTexture {
     x.fillRect(0, 0, 256, 16);
     x.fillStyle = 'rgba(0,0,0,0.35)'; // grade de módulos
     for (let i = 0; i < 256; i += 8) x.fillRect(i, 0, 1, 16);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  return tex;
+}
+
+/** Conteúdo ilustrativo dos telões: placar fictício, sem times, marcas ou anúncios reais. */
+function videoBoardTexture(): THREE.CanvasTexture {
+  const W = 1024, H = 390;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const x = c.getContext('2d');
+  if (x) {
+    const bg = x.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#0d1b33');
+    bg.addColorStop(1, '#050a14');
+    x.fillStyle = bg;
+    x.fillRect(0, 0, W, H);
+    // faixas nas cores do clube (vermelho, branco, preto)
+    for (const [i, col] of ['#c8102e', '#f2f2f2', '#151515'].entries()) {
+      x.fillStyle = col;
+      x.fillRect(0, H - 36 + i * 12, W, 12);
+    }
+    x.fillStyle = '#ffffff';
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.font = '700 150px system-ui, sans-serif';
+    x.fillText('0  ×  0', W / 2, 170);
+    x.font = '600 46px system-ui, sans-serif';
+    x.fillStyle = '#c9d6ea';
+    x.fillText('CASA', 190, 170);
+    x.fillText('VISITANTE', W - 190, 170);
+    x.font = '600 38px system-ui, sans-serif';
+    x.fillStyle = '#f2c14e';
+    x.fillText('00:00  ·  conteúdo ilustrativo', W / 2, 290);
+    x.fillStyle = 'rgba(0,0,0,0.25)'; // grade de módulos
+    for (let i = 0; i < W; i += 8) x.fillRect(i, 0, 1, H);
+    for (let j = 0; j < H; j += 8) x.fillRect(0, j, W, 1);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  // a face +Z da caixa é vista espelhada pelo frame do campo (frame.ts): inverte u
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.repeat.x = -1;
+  tex.offset.x = 1;
+  return tex;
+}
+
+/** Placas de beira de campo: blocos genéricos com o nome do projeto, sem anunciantes reais. */
+function adBoardTexture(): THREE.CanvasTexture {
+  const W = 1024, H = 80;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const x = c.getContext('2d');
+  if (x) {
+    const blocks: [string, string, string][] = [
+      ['#c8102e', '#ffffff', 'MORUMBI360'],
+      ['#151515', '#f2f2f2', 'CONTEÚDO ILUSTRATIVO'],
+      ['#f2f2f2', '#151515', 'MORUMBI360'],
+      ['#151515', '#f2c14e', 'SEM ANUNCIANTES REAIS'],
+    ];
+    const bw = W / blocks.length;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.font = '800 40px system-ui, sans-serif';
+    blocks.forEach(([bg, fg, label], i) => {
+      x.fillStyle = bg;
+      x.fillRect(i * bw, 0, bw, H);
+      x.fillStyle = fg;
+      x.fillText(label, i * bw + bw / 2, H / 2 + 2, bw - 16);
+    });
+    x.fillStyle = 'rgba(0,0,0,0.3)';
+    for (let i = 0; i < W; i += 6) x.fillRect(i, 0, 1, H);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;

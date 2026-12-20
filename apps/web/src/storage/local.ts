@@ -52,6 +52,21 @@ export interface Favorite {
 export const isFavoriteList = (x: unknown): x is Favorite[] =>
   Array.isArray(x) && x.length <= 200 && x.every((f) => f && typeof f.positionId === 'string' && typeof f.venueId === 'string' && typeof f.label === 'string' && typeof f.packVersion === 'string' && typeof f.savedAt === 'string');
 
+/** Posição vista recentemente. Só é gravada se o usuário ligar o histórico (desligado por padrão). */
+export interface HistoryEntry {
+  readonly positionId: string;
+  readonly venueId: string;
+  readonly label: string;
+  readonly viewedAt: string;
+}
+export const HISTORY_MAX = 20;
+export const isHistoryList = (x: unknown): x is HistoryEntry[] =>
+  Array.isArray(x) && x.length <= HISTORY_MAX && x.every((h) => h && typeof h.positionId === 'string' && typeof h.venueId === 'string' && typeof h.label === 'string' && typeof h.viewedAt === 'string');
+/** Põe a entrada no topo, sem repetir a mesma posição, e corta em HISTORY_MAX. */
+export function pushHistory(list: readonly HistoryEntry[], e: HistoryEntry): HistoryEntry[] {
+  return [e, ...list.filter((h) => !(h.positionId === e.positionId && h.venueId === e.venueId))].slice(0, HISTORY_MAX);
+}
+
 /** Preço observado pelo próprio usuário (ex.: no canal oficial). Nunca é dado oficial do app. */
 export interface UserPrice {
   readonly sectorId: string;

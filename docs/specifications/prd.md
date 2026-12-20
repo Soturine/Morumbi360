@@ -1,6 +1,6 @@
 # PRD — Morumbi360
 
-> **Estado (2026-12-19):** requisitos do M0, ainda válidos como alvo. O que cada requisito tem de implementação e evidência está na [rastreabilidade](../quality/traceability.md).
+> **Estado (2026-12-20):** requisitos do M0, ainda válidos como alvo. Implementados com evidência: RF01–RF11 (RF06 com incerteza por métrica, RF10 com histórico opcional, RF11.2 com linha do tempo de sol e sombra), RF12 como ilustração, RF13/RF14 parciais. RF15, RF18–RF20 continuam fora do escopo atual. A situação de cada requisito está na [rastreabilidade](../quality/traceability.md).
 
 ## Objetivo e público
 Torcedores, famílias, grupos, visitantes e pessoas com necessidades de acessibilidade. Reduzir incerteza sobre perspectiva e planejamento antes da compra, sem adicionar etapas obrigatórias à bilheteria. Produto gratuito inicialmente, independente, mobile-first, desktop e PWA, sem conta no MVP.

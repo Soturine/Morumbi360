@@ -12,6 +12,7 @@ import { CrowdLayer, SeatLayer } from './build/seats.ts';
 import { buildContext, buildFeatures, type FeatureGroup } from './build/features.ts';
 import { terrainHeight, type Gate, type VenueContext } from '@m360/stadium-core';
 import { FlagLayer, MatchSim } from './build/match.ts';
+import { CloudDome } from './build/sky.ts';
 
 export type QualityLevel = 'baixa' | 'media' | 'alta';
 
@@ -41,6 +42,7 @@ export class StadiumRenderer {
   private readonly sun = new THREE.DirectionalLight(0xffffff, 2.2);
   private readonly hemi = new THREE.HemisphereLight(0xcfe3ff, 0x3a3a30, 0.9);
   private readonly nightLight = new THREE.DirectionalLight(0xf4f7ff, 0);
+  private readonly clouds = new CloudDome();
   private seats: SeatLayer | null = null;
   private crowd: CrowdLayer | null = null;
   private match: MatchSim | null = null;
@@ -73,7 +75,7 @@ export class StadiumRenderer {
     this.scene.fog = new THREE.Fog('#9cc3e6', 700, 2200);
     this.controls = new CameraController(this.camera, canvas);
     this.controls.onChange = () => this.invalidate();
-    this.scene.add(this.hemi, this.sun, this.sun.target, this.nightLight, this.nightLight.target, this.world);
+    this.scene.add(this.hemi, this.sun, this.sun.target, this.nightLight, this.nightLight.target, this.world, this.clouds.mesh);
     this.marker = new THREE.Mesh(new THREE.ConeGeometry(1.2, 3, 16), new THREE.MeshBasicMaterial({ color: '#ffd23f', depthTest: false }));
     this.marker.rotation.x = Math.PI;
     this.marker.renderOrder = 20;
@@ -198,10 +200,17 @@ export class StadiumRenderer {
     // iluminação de jogo noturna ilustrativa (disposição real dos refletores não modelada)
     this.nightLight.intensity = 1.6 * (1 - day);
     this.features?.setNight(day < 0.3);
+    this.clouds.setDaylight(day);
     this.nightLight.position.copy(fieldToWorld([0, 300, 60]));
     this.renderer.toneMappingExposure = 0.9 + 0.25 * (1 - day);
     this.invalidate();
     return sp;
+  }
+
+  /** Nuvens ilustrativas (sem clima real). */
+  setClouds(on: boolean) {
+    this.clouds.visible = on;
+    this.invalidate();
   }
 
   setScenario(opts: { crowdDensity: number; standing: boolean; match: boolean; flags: boolean; hiddenLevels: Set<number>; excludeNear?: Vec3 | null }) {
@@ -360,6 +369,7 @@ export class StadiumRenderer {
     this.canvas.removeEventListener('pointerup', this.onPointerUp);
     this.canvas.removeEventListener('pointermove', this.onPointerMove);
     this.controls.dispose();
+    this.clouds.dispose();
     this.seats?.dispose();
     this.crowd?.dispose();
     this.match?.dispose();

@@ -14,14 +14,23 @@ const latest = { position: 0, grid: 0, batch: 0 };
 
 const post = (m: WorkerResponse) => (self as unknown as Worker).postMessage(m);
 
-function sunDir(whenLocal: string | null): { dir: Vec3; elevation: number } | null {
+function localToUtc(whenLocal: string | null): Date | null {
   if (!whenLocal || !pack) return null;
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(whenLocal);
   if (!m) return null;
-  const utc = zonedToUtc(+m[1]!, +m[2]!, +m[3]!, +m[4]!, +m[5]!, pack.geo.timezone);
+  return zonedToUtc(+m[1]!, +m[2]!, +m[3]!, +m[4]!, +m[5]!, pack.geo.timezone);
+}
+
+function sunDirAt(utc: Date | null): { dir: Vec3; elevation: number } | null {
+  if (!utc || !pack) return null;
   const sp = solarPosition(utc, pack.geo.lat, pack.geo.lon);
   return { dir: enuUpToField(pack.geo, sunDirectionEnu(sp)), elevation: sp.elevationDeg };
 }
+
+const sunDir = (whenLocal: string | null) => sunDirAt(localToUtc(whenLocal));
+
+/** Minutos amostrados em relação ao horário escolhido: aquecimento, jogo e intervalo. */
+const TIMELINE_MINUTES = [-30, -15, 0, 15, 30, 45, 60, 75, 90, 105, 120] as const;
 
 function computePosition(
   positionId: string, postureId: 'seated' | 'standing', whenLocal: string | null,
@@ -46,8 +55,17 @@ function computePosition(
     cValueM: rowCValue(model, pos.levelId, pos.row, pos.t, posture),
     shade: sun ? inShadow(bvh, eye, sun.dir) : null,
     sunElevationDeg: sun?.elevation ?? null,
+    shadeTimeline: light ? null : timeline(eye, localToUtc(whenLocal)),
     computeMs: performance.now() - t0,
   };
+}
+
+function timeline(eye: Vec3, utc: Date | null): PositionMetrics['shadeTimeline'] {
+  if (!utc || !bvh) return null;
+  return TIMELINE_MINUTES.map((minute) => {
+    const s = sunDirAt(new Date(utc.getTime() + minute * 60000));
+    return { minute, state: s ? inShadow(bvh!, eye, s.dir) : 'night' };
+  });
 }
 
 self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {

@@ -1,6 +1,6 @@
 {
  "$comment": "Dados curados manualmente. A geometria (bowl/track/field.measured/geo) é derivada por tools/venue-build/build-morumbi.ts a partir de sources/osm-extract.json. Edite este arquivo e rode `npm run venue:build`. Cada atributo carrega evidência; ver docs/research/fidelity-matrix.md.",
- "packVersion": "0.5.0",
+ "packVersion": "0.6.0",
  "id": "morumbi",
  "kind": "real",
  "name": "Morumbi (MorumBIS)",
@@ -967,6 +967,17 @@
    "notes": "Telões acima das arquibancadas centrais, abaixo da estrutura dos refletores."
   },
   {
+   "id": "lance-placas-2024",
+   "title": "Lance! — São Paulo triplica valor do contrato de placas publicitárias para o Brasileirão 2024; agência nega mudança de valores",
+   "url": "https://www.lance.com.br/lancebiz/mercado-do-esporte/sao-paulo-triplica-valor-do-contrato-de-placas-publicitarias-para-o-brasileirao-2024.html",
+   "publisher": "Lance!",
+   "official": false,
+   "accessedAt": "2026-12-20",
+   "contentDate": "2024",
+   "license": "facts-only",
+   "notes": "Contrato de publicidade de arena (placas à beira do campo) do São Paulo com a Brax no Brasileirão 2024. Sem dimensões nem posições."
+  },
+  {
    "id": "commons-aerial-2022",
    "title": "Estádio do Morumbi — vista aérea (fev/2022)",
    "url": "https://commons.wikimedia.org/wiki/File:Est%C3%A1dio_do_Morumbi.jpg",
@@ -1899,6 +1910,112 @@
     ],
     "method": "Posição do ponto mais alto de cada objeto no raster de 0,25 m; espessura estimada.",
     "uncertaintyM": 1
+   }
+  },
+  "adBoards": {
+   "id": "placas-beira-campo",
+   "label": "Placas de LED à beira do campo (dia de jogo)",
+   "heightM": 0.9,
+   "baseHeightM": 0,
+   "segmentsXZ": [
+    [
+     [
+      38.5,
+      -48
+     ],
+     [
+      38.5,
+      48
+     ]
+    ],
+    [
+     [
+      -38.5,
+      -48
+     ],
+     [
+      -38.5,
+      -33
+     ]
+    ],
+    [
+     [
+      -38.5,
+      29
+     ],
+     [
+      -38.5,
+      48
+     ]
+    ],
+    [
+     [
+      -30,
+      -57.5
+     ],
+     [
+      30,
+      -57.5
+     ]
+    ],
+    [
+     [
+      -30,
+      57.5
+     ],
+     [
+      -25.6,
+      57.5
+     ]
+    ],
+    [
+     [
+      -21.6,
+      57.5
+     ],
+     [
+      -9,
+      57.5
+     ]
+    ],
+    [
+     [
+      -1,
+      57.5
+     ],
+     [
+      10.4,
+      57.5
+     ]
+    ],
+    [
+     [
+      18.4,
+      57.5
+     ],
+     [
+      30,
+      57.5
+     ]
+    ]
+   ]
+  },
+  "adBoardsEvidence": {
+   "existence": {
+    "confidence": "DOCUMENTED",
+    "sourceIds": [
+     "lance-placas-2024"
+    ],
+    "method": "Reportagem sobre o contrato de placas de publicidade de arena do clube (2024)."
+   },
+   "geometry": {
+    "confidence": "ESTIMATED",
+    "sourceIds": [
+     "lance-placas-2024",
+     "geosampa-mds-2020"
+    ],
+    "method": "Placas móveis de dia de jogo: o LiDAR de 2020 não mostra placas fixas à beira do campo (só os bancos, a oeste). Recuo de 4,5 m das linhas, altura de 0,9 m e vãos diante dos bancos e dos túneis estimados pelo Morumbi360. Conteúdo exibido é ilustrativo, sem anunciantes.",
+    "uncertaintyM": 3
    }
   }
  }

@@ -1,6 +1,6 @@
-# Matriz de fidelidade — Morumbi (venue pack 0.5.0)
+# Matriz de fidelidade — Morumbi (venue pack 0.6.0)
 
-Data: 2026-12-19 (pack 0.5.0, ciclo 8: medição por LiDAR). Este documento diz o quanto cada parte do modelo corresponde ao estádio real e de onde veio. A fonte de verdade é o venue pack: [venues/morumbi/curated.json](../../venues/morumbi/curated.json), que gera o [venue.json](../../venues/morumbi/venue.json). Este documento resume o pack e não o substitui.
+Data: 2026-12-20 (pack 0.6.0, ciclo 10: medições LiDAR do ciclo 8 e elementos dos ciclos 9–10). Este documento diz o quanto cada parte do modelo corresponde ao estádio real e de onde veio. A fonte de verdade é o venue pack: [venues/morumbi/curated.json](../../venues/morumbi/curated.json), que gera o [venue.json](../../venues/morumbi/venue.json). Este documento resume o pack e não o substitui.
 
 ## Classes de confiança
 
@@ -43,8 +43,10 @@ Nenhum destes elementos participa do cálculo de visibilidade (`occludes=false`)
 
 | Elemento | Existência | Geometria | Fontes | Incerteza / observação |
 |---|---|---|---|---|
-| 2 telões, 20,16 × 7,68 m, nas laterais leste e oeste | DOCUMENTED | ESTIMATED | ESPN 2019, Lance 2019, ficha SPFC (2 placares), foto aérea 2022 | ±12 m. Centrados na lateral, sobre a borda traseira do superior |
-| 2 treliças de refletores sobre mastros duplos | DOCUMENTED | ESTIMATED (evidência conflitante) | Fotos Commons 2014/2018/2022; Wikipédia (80 m, trecho não verificado literalmente) | ±15 m, mas a posição ao longo do anel é incerta: a foto aérea de 2022 sugere treliças deslocadas em diagonal (perto da curva sudeste e da noroeste), e a de 2014 parece mostrar outra disposição. O modelo mantém as treliças centradas nas laterais até haver fonte melhor. Altura, balanço e número de luminárias por treliça (256 refletores no total, alvará): UNKNOWN por treliça |
+| 2 telões, 20,16 × 7,68 m, nas laterais leste e oeste | DOCUMENTED | RECONSTRUCTED | ESPN 2019, Lance 2019, ficha SPFC (2 placares); LiDAR MDS 2020 | ±3 m. Centro medido na nuvem: faixa de 29–38 m de altura entre z ≈ −10 e +15 m, com x ≈ 107 (leste) e −112 (oeste). Tamanho da notícia. Conteúdo exibido: placar genérico "CASA 0 × 0 VISITANTE" marcado como ilustrativo, sem times, marcas ou anúncios |
+| 2 treliças de refletores sobre mastros duplos | DOCUMENTED | RECONSTRUCTED | LiDAR MDS 2020; fotos Commons 2014/2018/2022 | ±2 m. Medidas na nuvem: centradas nas laterais leste e oeste (não em diagonal), ~100 m ao longo do anel (z ≈ −46 a +54), topo a 49,5–51,9 m sobre o gramado (mediana 51 m), ~5 m de profundidade. Resolve a evidência conflitante das fotos (a aérea de 2022 sugeria diagonal). Posição dos apoios (z ≈ ±20) estimada pelo que aparece sob a treliça oeste. Luminárias por treliça (256 refletores no total, alvará): UNKNOWN por treliça |
+| 24 postes na borda da fachada | RECONSTRUCTED (LiDAR) | RECONSTRUCTED | LiDAR MDS 2020 | ±1 m na posição; topo ~33,4 m sobre o gramado. Função não confirmada por fonte (iluminação externa, para-raios ou suporte): não afirmada no produto |
+| Placas de LED à beira do campo (dia de jogo) | DOCUMENTED (Lance 2024: contrato de placas de publicidade de arena) | ESTIMATED | Lance 2024; LiDAR MDS 2020 (ausência) | ±3 m. São móveis: o LiDAR de 2020 não mostra placas fixas (só os bancos, a oeste). Recuo de 4,5 m das linhas, altura de 0,9 m e vãos diante dos bancos e dos túneis estimados pelo Morumbi360. Conteúdo ilustrativo ("MORUMBI360 · conteúdo ilustrativo · sem anunciantes reais") |
 | Bancos: 2 de 22 lugares + 1 de 8 (ficha); 4 coberturas no LiDAR | DOCUMENTED | RECONSTRUCTED | Ficha SPFC; LiDAR MDS 2020 | ±0,5 m. Lado oeste, x ≈ −41 m: duas de ~16 m (z ≈ +19 e −23) e duas de ~5,3 m (z ≈ +5 e −7). Qual curta é o banco de 8 lugares: não determinado |
 | Área técnica (tracejado) | DOCUMENTED (regra) | ESTIMATED | Prática de regulamento: 1 m além do banco, até 1 m da linha lateral | Ilustrativa |
 | Placa do escudo em relevo | DOCUMENTED (fotos e LiDAR) | RECONSTRUCTED | LiDAR MDS 2020 (cor e relevo de ~0,3 m); Commons 2010 | ±0,6 m. Lado leste, na linha do meio-campo, na grama entre a pista e o fosso (x ≈ 54 m); ~6,5 × 7 m, topo voltado para a arquibancada. Antes estava 40 m deslocado e sobre a pista. Arte: desenho próprio simplificado (ADR-021), não oficial |
@@ -72,7 +74,7 @@ O SRTM ficou 5,9 m acima do MDT na área (mediana): ele mede o topo de árvores 
 | Elemento | Classe | Fonte | Observação |
 |---|---|---|---|
 | Ruas, praças, clube social, piscinas, estacionamentos, quadras | DOCUMENTED | OSM (ODbL), extrato de 2026-12-19 | Raio de 520 m. Ruas com largura típica por categoria, sobre o relevo |
-| Edificações | RECONSTRUCTED | MDS 2020 (nuvem LiDAR classificada, CC BY-SA) | 1.467 contornos medidos (classe 6), separados onde a altura salta > 2,5 m; altura = p75 do topo − solo; cor média do telhado. Casas geminadas de mesma altura saem como um bloco. 6 prédios que só existem no OSM (podem ser posteriores a 2020) ficam com altura estimada |
+| Edificações | RECONSTRUCTED | MDS 2020 (nuvem LiDAR classificada, CC BY-SA) | 1.467 contornos medidos (classe 6), separados onde a altura salta > 2,5 m; altura = p75 do topo − solo; cor média do telhado. Casas geminadas de mesma altura saem como um bloco. 6 prédios que só existem no OSM (podem ser posteriores a 2020) ficam com altura estimada. Seis contornos encostam na fachada (oeste, sudoeste e norte): 95–100% da área de cada um fica fora do estádio, então são estruturas vizinhas reais (até 22 m), não restos da fachada; a sobreposição de 1–2 m vem da grade de 0,25 m |
 | Árvores | RECONSTRUCTED | MDS 2020 (classes 4 e 5) | 2.380 copas: máximos locais da altura da vegetação; raio pela área da copa; altura e cor medidas |
 
 A orientação foi conferida de forma independente: a Av. Jules Rimet passa a 118 m do centro, no lado leste, e as piscinas do clube ficam a 155 m ao sul. Isso confirma a leitura da foto aérea, que foi feita do lado leste.
@@ -88,7 +90,8 @@ As 16 folhas do MDS 2020 (nuvem classificada com cor, ~15 pts/m²) foram rasteri
 ## O que não existe no modelo
 
 - Assentos numerados e mapa oficial de assentos (UNKNOWN; nunca inventar).
-- Placas de publicidade ao redor do campo: são móveis e não aparecem no LiDAR de 2020. A foto de 2014 mostra placas junto à pista, sem dimensão nem data atual. Não modelado. (O anel de LED do intermediário passou a ser modelado no ciclo 9.)
+- Placas de publicidade ao redor do campo: modeladas no ciclo 10 com geometria ESTIMATED (ver tabela). Posição real em cada jogo não é conhecida.
+- Nuvens e jogo noturno: só ambiente ("Ilustrativo"). As nuvens são ruído procedural, desligadas por padrão, e não entram no cálculo de sol e sombra; à noite, refletores, telões, anel de LED e placas acendem com conteúdo ilustrativo. A distribuição real da luz dos refletores não é modelada.
 - Corredores e vomitórios reais. As aberturas visuais são espaçamentos regulares, um artefato visual.
 - Distribuição de PCD, cativas e camarotes por posição.
 - Rotas internas, bares e banheiros por localização.

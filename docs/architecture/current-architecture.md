@@ -1,6 +1,6 @@
 # Arquitetura implementada
 
-Estado em 2026-12-19 (branch `feat/integral-run`). A arquitetura-alvo do M0 está em [architecture.md](architecture.md). Este documento descreve o que existe no código. As diferenças em relação ao alvo estão no fim, com a ADR de cada uma.
+Estado em 2026-12-20 (`main` após a PR #2; trabalho em `feat/ambience-prd-gaps`). A arquitetura-alvo do M0 está em [architecture.md](architecture.md). Este documento descreve o que existe no código. As diferenças em relação ao alvo estão no fim, com a ADR de cada uma.
 
 ## Pacotes
 
@@ -14,13 +14,14 @@ packages/stadium-core/   motor puro em TypeScript, sem React e sem three.js (rod
   src/camera/            pose do olho, FOV, interpolação
   src/planning/          recomendação, grupos, links compartilháveis
 apps/web/                React 19 + three.js direto (sem R3F), zustand
-  src/engine/            StadiumRenderer, controles, construção de malhas (estrutura, assentos, elementos, entorno, jogo)
+  src/engine/            StadiumRenderer, controles, construção de malhas (estrutura, assentos, elementos, entorno, jogo, nuvens ilustrativas)
   src/map2d/             planta SVG sincronizada (mesmos IDs do 3D)
   src/panels/            Explorar, Lugar, Comparar, Recomendar, Planejar, Fontes, Ajustes
   src/workers/           worker de análise (BVH, métricas, heatmaps) e cliente com cancelamento por tipo
   src/storage/           favoritos e preços do usuário (localStorage versionado)
-tools/venue-build/       gera venues/*/venue.json e context.json a partir de fontes salvas (OSM, DEM, curadoria)
-tools/venue-build/lidar/ ingestão opcional do MDT GeoSampa (Python, manual)
+tools/venue-build/       gera venues/*/venue.json e context.json a partir de fontes salvas (OSM, DEM, curadoria);
+                         validate.ts é a CLI genérica `venue:validate` (qualquer pack por caminho)
+tools/venue-build/lidar/ ingestão opcional do MDT/MDS GeoSampa (Python, manual)
 tools/benchmarks/        benchmarks do core (exigem árvore limpa)
 tools/scripts/           run-vitest.mjs (normaliza o cwd no Windows)
 venues/morumbi/          curated.json (fonte editável), venue.json e context.json (gerados), sources/
