@@ -17,16 +17,17 @@ export function SourcesPanel() {
     <div>
       <h2>Fontes e fidelidade</h2>
       <p className="lead">{pack.disclaimer}</p>
-      <div className="card">
+      {pack.id === 'morumbi' && pack.kind === 'real' && <div className="card">
         <strong>O que é real e o que é estimado</strong>
         <ul style={{ fontSize: 13, paddingLeft: 18 }}>
           <li><ConfidenceChip c="RECONSTRUCTED" /> Contornos do estádio, gramado, pista, orientação e portões 4/5/6/17 — OpenStreetMap (erro de ajuste {pack.bowl.inner.fitRmseM} m RMSE).</li>
           <li><ConfidenceChip c="DOCUMENTED" /> Capacidades, campo 105 × 68 m, datas e fatos — ficha oficial do clube; nomes de setores e portões — site comunitário não oficial.</li>
-          <li><ConfidenceChip c="ESTIMATED" /> Perfis das arquibancadas (alturas, degraus, número de fileiras), limites entre setores e fachada — sem planta pública; hipótese documentada. Telões, refletores, bancos, camarotes e faixas: existência documentada, posição estimada por fotos.</li>
+          <li><ConfidenceChip c="RECONSTRUCTED" /> Relevo, perfis dos níveis térreo e superior, interior do campo (escudo, bancos, túneis, fosso, pintura), treliças de refletores, telões, postes da fachada, prédios e árvores — medidos na nuvem LiDAR 2020 do GeoSampa.</li>
+          <li><ConfidenceChip c="ESTIMATED" /> Perfil do nível intermediário, limites entre setores, altura do anel de LED e as placas de LED da beira do campo (móveis, fora do LiDAR) — sem planta pública; hipótese documentada.</li>
           <li><ConfidenceChip c="UNKNOWN" /> Assentos numerados, distribuição exata de camarotes e cativas, PCD, rotas internas, bares e banheiros — não modelados.</li>
-          <li>Escudo do clube: aparece só como volume neutro no lugar da placa real; a arte é marca registrada e não foi reproduzida.</li>
+          <li>Escudo e letreiro: desenho próprio e simplificado, autorizado só para uso privado e não comercial (ADR-021); não é arquivo oficial do clube.</li>
         </ul>
-      </div>
+      </div>}
 
       <h3>Geometria</h3>
       {[['Anel interno da estrutura', pack.bowl.inner.evidence], ['Envoltória externa', pack.bowl.outer.evidence], ['Altura da fachada', pack.bowl.facadeHeightM.evidence], ['Orientação e origem', pack.geo.evidence], ['Gramado (oficial)', pack.field.evidence]].map(([k, e]) => (
