@@ -2,58 +2,145 @@
 
 > Conheça seu lugar. Viva o Morumbi.
 
-Plataforma independente de exploração 3D, análise de linhas de visão e planejamento da experiência do torcedor, começando pelo Estádio Cícero Pompeu de Toledo (Morumbi/MorumBIS).
+Explorador 3D/2D independente e **não oficial** do Estádio Cícero Pompeu de Toledo (Morumbi/MorumBIS). Mostra a vista de cada setor, o sol e a sombra no horário do jogo e ajuda o torcedor a escolher onde sentar. O motor é genérico: o Morumbi é o primeiro estádio, não o único possível.
 
-**Status:** M0 — discovery e planejamento. Nenhum motor, modelo, integração, benchmark ou aplicativo funcional foi implementado ainda.
+## Para que serve
 
-## Visão
+A pergunta que o projeto responde é **"como é a vista deste lugar, e qual lugar combina comigo?"**. A ideia é responder antes de comprar o ingresso ou de chegar ao estádio.
 
-Antes de comprar um ingresso, o torcedor pode explorar o estádio, escolher uma região ou assento quando numerado, comparar perspectivas e preços, simular condições de jogo e acessar o canal oficial de venda. O produto deve funcionar sem instalação, sem cadastro obrigatório e com alternativa 2D acessível.
+- **Para o torcedor:**
+  - ver o campo a partir de qualquer setor;
+  - saber se o lugar fica ao sol ou na sombra;
+  - comparar opções e achar lugares juntos para um grupo;
+  - seguir para o canal oficial de venda.
+- **Para quem desenvolve:** um motor de estádio reutilizável.
+  - Cada estádio é um *venue pack*: dados versionados em que cada medida traz a fonte e o grau de confiança.
+  - Para outro estádio, basta um novo pack; o motor não muda.
 
-- Reconstrução híbrida: geometria procedural, Blender e referências reais.
-- Motor genérico de estádios, com Morumbi como primeiro conjunto de dados.
-- Visualização orbital, planta 2D sincronizada, seleção de setores, visão em primeira pessoa e transições de câmera.
-- Comparação, indicadores geométricos, heatmaps, recomendação explicável por orçamento, grupos, favoritos e links compartilháveis.
-- Simulação de luz, sombra, torcida, bandeiras, jogadores e áudio.
-- Partidas, preços publicados, acessos e redirecionamento oficial.
-- Futuro: comunidade, editor de estádios, outros locais, reconstrução visual e integração autorizada.
+## Funcionalidades
+
+- **Exploração 3D:**
+  - órbita livre em 360° e atalhos de câmera (aérea, lados, fachada);
+  - níveis térreo, intermediário e superior que podem ser ocultados;
+  - elementos do estádio: telões, anel de LED, refletores, bancos de reservas, tribunas, escudo, letreiro, pista de atletismo e raias, túneis dos jogadores, fosso, a pintura em ondas ao redor do campo e os portões de acesso;
+  - entorno com ruas, prédios, casas e árvores, sobre o relevo real do terreno.
+- **Planta 2D sincronizada:** a seleção feita no 3D aparece na planta, e a feita na planta aparece no 3D. A planta funciona sem WebGL.
+- **Visão do lugar:**
+  - câmera na altura dos olhos, sentado ou em pé, com campo de visão ajustável;
+  - porcentagem do gramado visível;
+  - C-value, que mede a linha de visão por cima da cabeça da fileira da frente.
+- **Sol e sombra** calculados para a data e a hora do jogo, com mapa de calor por assento.
+- **Recomendação explicável:**
+  - você escolhe os critérios: vista, sombra, distância e preço que você anotou;
+  - o app mostra por que sugeriu cada lugar e onde faltam dados;
+  - também encontra grupos de lugares lado a lado.
+- **Comparador** de dois lugares, com a vista de cada um lado a lado.
+- **Favoritos, preços anotados e links compartilháveis** que reabrem a mesma vista. Tudo fica no navegador, sem conta e sem servidor.
+- **Ambientação:** torcida, bandeiras, jogadores, luz de dia e de noite e som de estádio. É ilustração, não simulação.
+- **Fontes à vista:** um painel mostra de onde veio cada dado e o grau de confiança dele.
+
+## Como funciona
+
+1. **Dados:**
+   - contornos e ruas vêm do OpenStreetMap;
+   - relevo, perfil das arquibancadas, interior do estádio, prédios e árvores foram medidos na nuvem LiDAR de 2020 da Prefeitura de São Paulo (GeoSampa);
+   - capacidades, setores, tribunas e pista vêm de documentos públicos, todos citados no pack;
+   - um script (`tools/venue-build`) gera o venue pack e o contexto do entorno.
+2. **Motor (`@m360/stadium-core`):**
+   - transforma o pack em geometria: contornos por série de Fourier, perfis dos degraus, fileiras e posições;
+   - converte coordenadas geográficas para o campo com precisão milimétrica;
+   - calcula oclusão (com uma BVH própria), visibilidade, sol e recomendação.
+3. **App web:** desenha o modelo com three.js e roda as análises pesadas em Web Workers, para não travar a interface.
+
+Cada dado é classificado como VERIFIED, DOCUMENTED, RECONSTRUCTED, ESTIMATED, SYNTHETIC ou UNKNOWN, e o app nunca apresenta uma estimativa como medida real.
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Base | TypeScript, npm workspaces, Vite, Node 24 |
+| Interface | React 19, zustand (estado), zod 4 (validação de dados) |
+| 3D | three.js, usado diretamente; Web Workers para as análises |
+| Motor | TypeScript puro, sem dependência de renderização |
+| Dados | OpenStreetMap (ODbL); LiDAR MDT/MDS 2020 do GeoSampa (CC BY-SA), processado em Python (laspy, pyproj, numpy, scipy, shapely) |
+| Testes | vitest + fast-check (unitários e de propriedade), Playwright (E2E), axe-core (acessibilidade WCAG A/AA) |
+| Entrega | PWA estático, sem backend |
+
+## Estrutura
+
+```text
+packages/stadium-core/   motor: contratos, geometria, análise, ambiente, planejamento
+apps/web/                app React + three.js (engine, panels, map2d, workers, storage); E2E em e2e/
+venues/morumbi/          venue pack: curated.json (curadoria com fontes); venue.json e context.json (gerados)
+tools/venue-build/       geração dos packs; pipeline LiDAR em lidar/
+tools/benchmarks/        benchmarks do motor
+docs/                    pesquisa, arquitetura, decisões (ADRs) e qualidade
+```
+
+## Como rodar
+
+Requisitos: Node 24 e npm.
+
+```sh
+npm install
+npm run dev -w @m360/web                          # app em desenvolvimento
+npm test                                          # unitários e de propriedade (use o script, não `npx vitest`)
+npm run typecheck
+npm run build -w @m360/web && npm run test:e2e    # E2E no Chromium
+npm run venue:build                               # regenera os venue packs a partir das fontes salvas
+npm run bench                                     # benchmarks do motor (exige árvore limpa)
+```
+
+## Limites conhecidos
+
+- A fidelidade é parcial. Contornos, pista, capacidades, relevo e os perfis dos níveis térreo e superior têm fonte ou medição LiDAR. O perfil do nível intermediário, as divisas dos setores e a posição de vários elementos continuam estimativas rotuladas. As placas de publicidade junto ao campo não estão modeladas, e quatro portões (2, 15, 16, 18) só têm a rua conhecida. Veja a [matriz de fidelidade](docs/research/fidelity-matrix.md).
+- Não há preço nem disponibilidade oficial de ingressos. O app só leva ao canal oficial.
+- O desempenho ainda não foi medido em GPUs e celulares reais.
 
 ## Documentação
 
-| Documento | Conteúdo |
-|---|---|
-| [Discovery e benchmark](docs/research/benchmark.md) | Referências comerciais, repos, protótipos e oportunidades |
-| [Fontes do Morumbi](docs/research/morumbi-sources.md) | Plantas, modelos, dados, direitos e validação |
-| [PRD e requisitos](docs/specifications/prd.md) | Escopo, funcionalidades, prioridades, regras e aceitação |
-| [Arquitetura](docs/architecture/architecture.md) | Stack, módulos, dados, renderização e decisões |
-| [Roadmap](docs/roadmap.md) | M0–M15, dependências e gates |
-| [Qualidade e dogfood](docs/quality/quality-plan.md) | Testes, evidências, métricas e ecossistema |
-| [Riscos e decisões](docs/decisions/decisions.md) | Limites, custos, licenças e pendências |
-
-## Stack candidata
-
-TypeScript, React, Vite, Three.js, React Three Fiber seletivo, GSAP, Zustand, Zod, Blender, glTF/GLB, Meshopt, KTX2, Web Workers, Vitest, Playwright e PWA. Hospedagem estática inicialmente; backend Django/PostgreSQL apenas quando necessário. As versões e escolhas finais serão validadas no M0/M1.
+- [HANDOFF](docs/quality/HANDOFF.md): estado atual e próximos passos.
+- [Arquitetura](docs/architecture/current-architecture.md).
+- [Matriz de fidelidade](docs/research/fidelity-matrix.md) e [fontes do Morumbi](docs/research/morumbi-sources.md).
+- [Decisões (ADRs)](docs/decisions/adr-log.md).
+- [Roadmap](docs/roadmap.md) e [rastreabilidade](docs/quality/traceability.md).
+- [Histórico de trabalho](docs/quality/BUILD_LEDGER.md) e [CHANGELOG](CHANGELOG.md).
+- Planejamento inicial: [PRD](docs/specifications/prd.md), [UX](docs/specifications/ux-and-feature-catalog.md), [arquitetura-alvo](docs/architecture/architecture.md) e [plano de qualidade](docs/quality/quality-plan.md).
 
 ## Princípios
 
 1. Fidelidade geométrica antes de efeitos visuais.
-2. Dados reais, estimados e simulados claramente diferenciados.
-3. Performance mobile e acessibilidade desde o início.
-4. Sem venda real, reserva ou credencial de acesso sem integração autorizada.
-5. Sem prometer assentos marcados em setores de livre ocupação.
-6. Um repositório modular inicialmente, sem microserviços prematuros.
+2. Dado real, estimado e simulado sempre diferenciados.
+3. Desempenho no celular e acessibilidade desde o início.
+4. Sem venda, reserva ou credencial sem integração autorizada.
+5. Sem prometer assento marcado em setor de livre ocupação.
 
-Projeto independente, não oficial, sem afiliação presumida com São Paulo FC ou operadores de ingresso. Nome, marca, licenças de código e direitos de assets serão revisados antes da publicação. Não há licença de redistribuição concedida por este README.
+## Aviso
 
+Projeto independente e não oficial, sem afiliação com o São Paulo FC ou com operadores de ingresso. O escudo e o letreiro são uma representação própria e simplificada, autorizada pelo dono do projeto só para uso privado e não comercial ([ADR-021](docs/decisions/adr-log.md)). Antes de qualquer publicação é preciso revisar marca, licença de código e direitos de dados (OSM: ODbL; GeoSampa: CC BY-SA, "© Produzido por SMUL-PMSP-PRODAM - CC-BY-SA", que exige compartilhar os derivados pela mesma licença). Este README não concede licença de redistribuição.
 
-## Documentação complementar (M0)
-- [Diagramas Mermaid](docs/architecture/diagrams.md): contexto, componentes, jornada, sequência, domínio, pipeline, visibilidade, sandbox, qualidade e entrega.
-- [Catálogo de funcionalidades e UX](docs/specifications/ux-and-feature-catalog.md): subrequisitos e critérios de aceite.
-- [TDD geométrico e contratos](docs/architecture/geometry-and-contracts.md): convenções, estrutura, fórmulas e fixtures.
-- [Matriz comparativa e alternativas](docs/research/comparison-matrix.md): concorrentes e escolhas técnicas.
-- [Protocolo de benchmark](docs/quality/benchmark-protocol.md): cenários B01–B14, metas candidatas e evidências.
-- [Rastreabilidade](docs/quality/traceability.md): RF/RN/RNF, casos e marcos.
-- [Referências verificadas](docs/research/verified-technical-references.md): consulta documental de 2026-12-02.
-- [Handoff M0](docs/implementation/m0-handoff.md): instruções para agente, entregáveis e gates.
+## Imagens
 
-Todos os benchmarks, testes e funcionalidades permanecem planejados/NOT RUN. Os documentos não substituem plantas atuais, licenças e medições de campo.
+Capturas do app rodando no navegador (desktop, 1440×900). O escudo e o letreiro aparecem sob a autorização de uso privado da [ADR-021](docs/decisions/adr-log.md). Mapa e ruas: © OpenStreetMap contributors (ODbL). Relevo, prédios e árvores: © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (GeoSampa).
+
+![Órbita em volta do estádio](docs/media/orbita.gif)
+
+**Visão geral** com o entorno medido no LiDAR e a lista de setores:
+
+![Visão geral](docs/media/01-visao-geral.png)
+
+**Visão do lugar**, na altura dos olhos, com as métricas da posição:
+
+![Visão do lugar](docs/media/02-visao-do-lugar.png)
+
+**Mapa de sombra** para a data e a hora do jogo:
+
+![Mapa de sombra](docs/media/03-mapa-de-sombra.png)
+
+**Recomendação** explicável, com os pesos de cada critério:
+
+![Recomendação](docs/media/04-recomendacao.png)
+
+**Planta 2D**, que também funciona sem WebGL:
+
+![Planta 2D](docs/media/05-planta-2d.png)

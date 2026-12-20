@@ -1,31 +1,41 @@
-# Matriz inicial de rastreabilidade
-Planejamento, não execução. Cada RF tem subitens e aceite em [catálogo](../specifications/ux-and-feature-catalog.md); FTD deve expandir em casos positivos, negativos, bordas e não funcionais. IDs abaixo são sementes, não contagem de testes executados.
+# Matriz de rastreabilidade
 
-| Requisito | Caso inicial | Evidência esperada | Marco |
-|---|---|---|---|
-| RF01 | TC-GEO-01 validar recorte, fontes e medidas | relatório de geometria | M2 |
-| RF02 | TC-UI-01 órbita/zoom/teclado/toque | E2E e captura | M4 |
-| RF03 | TC-UI-02 sincronização e fallback | E2E sem WebGL | M4 |
-| RF04 / RN01–03 | TC-SEAT-01 IDs, corredor, ocupação | testes invariantes e E2E | M3 |
-| RF05 | TC-CAM-01 pose, FOV, postura | fixture e screenshot | M3/M4 |
-| RF06 | TC-COMP-01 perspectiva/metros/ângulos | unitários e visual | M5 |
-| RF07 / RN08 | TC-VIS-01 obstruções e C-value | fixtures analíticas B05/B11 | M5 |
-| RF08 / RN06 | TC-REC-01 orçamento/pesos/ausência | unitário e E2E | M5 |
-| RF09 / RN07 | TC-GROUP-01 contiguidade e sem solução | property-based B10 | M8 |
-| RF10 / RN05 | TC-LINK-01 versão e reload | E2E/cache | M7 |
-| RF11 | TC-SUN-01 posição solar e sombra | referência e fixture | M6 |
-| RF12 | TC-SIM-01 seed, pausa, mute, LOD | screenshot e B06 | M6 |
-| RF13 / RN02/RN04 | TC-EVT-01 preço com fonte, desconhecido, link oficial | fixture e E2E | M7 |
-| RF14 | TC-POI-01 acessos e fonte | grafo e revisão | M7 |
-| RF15 | TC-COMM-01 licença, denúncia, moderação | integração | M11 |
-| RF16 | TC-EDIT-01 round-trip e validação | schema e integração | M12 |
-| RF17 | TC-VENUE-01 segundo layout/venue sem fork | integração | M13 |
-| RF18 | TC-EXP-01 isolamento e fallback | relatório experimental | M14 |
-| RF19 / RN09 | TC-HOLD-01 concorrência/TTL/QR demo | B13 | M15 |
-| RF20 | TC-INT-01 contrato autorizado | homologação do operador | M15 |
-| RN10/RNF04/RNF05 | TC-SEC-01 direitos, dados, CSP e dependências | relatório e revisão | M9 |
-| RNF01 | TC-PERF-01 B01–B14 aplicáveis | raw samples e gates | M1/M9 |
-| RNF02/RNF03 | TC-A11Y-01 teclado/fallback/context loss | auditoria e E2E | M4/M9 |
-| RNF06/RNF07 | TC-QUAL-01 determinismo, pt-BR e responsividade | manifests e testes | M9 |
+Estado em 2026-12-19, commit `28dcbc8` (branch `feat/integral-run`). Os requisitos vêm do [PRD](../specifications/prd.md).
 
-Todos NOT RUN. Um caso pode cobrir múltiplos requisitos, mas cada vínculo exige evidência. Critérios de aceite e testes devem estar independentes da implementação. Fluxo: manifest de requisitos → FTD → FTE → execução real → Assertiva → Derivanta → relatório; não fabricar saída de ferramenta indisponível. Manter gates por fase, com bloqueios e waivers justificados.
+Valores de "Situação":
+- **PASS:** há teste automatizado que passou neste commit e cobre o critério.
+- **PARCIAL:** cobre só parte do critério.
+- **NOT_RUN:** não foi executado.
+- **BLOCKED:** depende de algo externo.
+- **N/A:** fora do escopo atual.
+
+"Unit" = `npm test` (124 aprovados) e "E2E" = Playwright (20 funcionais e 2 de acessibilidade aprovados; 2 pulados no celular por cobertura equivalente). Os números são das execuções registradas no [BUILD_LEDGER](BUILD_LEDGER.md), ciclo 6.
+
+| Requisito | Caso | Evidência (arquivo › teste) | Situação | Lacuna |
+|---|---|---|---|---|
+| RF01 exterior/interior e fontes | TC-GEO-01 | `bowl.test.ts` (fileiras monotônicas, posições dentro da envoltória), `frames.test.ts` (projeção vs Karney), `features-context.test.ts`, matriz de fidelidade | PARCIAL | Perfis ESTIMATED; B11 BLOCKED (sem medidas ou fotos calibradas) |
+| RF02 órbita, zoom, teclado, toque, níveis | TC-UI-01 | `app.spec.ts` › carrega sem erros; clique no 3D escolhe posição | PARCIAL | Gestos de toque e teclado na órbita sem E2E dedicado |
+| RF03 planta 2D sincronizada, sem WebGL | TC-UI-02 | `app.spec.ts` › lista e planta 2D compartilham a seleção; sem WebGL: planta 2D funcional | PASS | — |
+| RF04 / RN01–03 IDs, ocupação livre | TC-SEAT-01 | `bowl.test.ts` › ID virtual ida e volta; ID independe de setor/GPU; `app.spec.ts` › Morumbi: grupos só região | PASS (posições virtuais) | Sem numeração real de assentos (não há fonte) |
+| RF05 primeira pessoa, FOV, postura | TC-CAM-01 | `analysis.test.ts` › câmera (pose, FOV, postura); `app.spec.ts` › modo assento e Esc | PASS | Comparação com foto real do lugar: NOT_RUN |
+| RF06 comparador e métricas | TC-COMP-01 | `analysis.test.ts` › distâncias e ângulos; `app.spec.ts` › link abre a mesma posição (compara) | PARCIAL | Incerteza por métrica ainda não exibida por posição |
+| RF07 / RN08 BVH, obstrução, C-value, heatmaps | TC-VIS-01 | `analysis.test.ts` › C-value com oráculo, visibilidade com oráculos; `audit-gaps.test.ts` › BVH = força bruta (inclui malha vazia); B05 PASS | PASS (geometria do modelo) | B11 BLOCKED: validar contra o estádio real |
+| RF08 / RN06 recomendação | TC-REC-01 | `environment-planning.test.ts` › recomendação; `audit-gaps.test.ts` › GAP-03 (metamórficos e propriedades); `app.spec.ts` › recomendação | PASS | Análise de sensibilidade interativa não exposta na UI |
+| RF09 / RN07 grupos | TC-GROUP-01 | `environment-planning.test.ts` › grupos contíguos (exaustivo); B10 PASS; `app.spec.ts` › venue sintético: grupos | PASS (inventário sintético) | Inventário real inexistente |
+| RF10 / RN05 favoritos e links | TC-LINK-01 | `environment-planning.test.ts` › links; `audit-gaps.test.ts` › GAP-05; `app.spec.ts` › favorito persiste; link inválido informa erro | PASS | Histórico opcional não implementado |
+| RF11 sol e sombra | TC-SUN-01 | `environment-planning.test.ts` › posição solar vs SunCalc (≤ 0,05°), sombra geométrica | PASS | Sem nuvens nem clima (declarado) |
+| RF12 torcida, bandeiras, jogadores, áudio | TC-SIM-01 | `analysis.test.ts` › torcida em pé reduz visibilidade (cenário) | PARCIAL | Efeitos ilustrativos; B06 (GPU real) NOT_RUN |
+| RF13 / RN02 / RN04 preços e canal oficial | TC-EVT-01 | `app.spec.ts` › canal oficial com rel seguro; recomendação com preço do usuário; `local.test.ts` › GAP-04 | PARCIAL | Partidas e preços com fonte autorizada não existem (ADR-016) |
+| RF14 portões, acessos, serviços | TC-POI-01 | `bowl.test.ts` › portões OSM 4–6 a leste | PARCIAL | Banheiros, alimentação, rotas acessíveis: sem fonte |
+| RF15 comunidade | TC-COMM-01 | — | N/A | M11 |
+| RF16 editor | TC-EDIT-01 | — | NOT_RUN | M12 |
+| RF17 segundo venue e layouts | TC-VENUE-01 | `contracts.test.ts` › packs versionados válidos (Morumbi e sintético); `app.spec.ts` › venue sintético | PARCIAL | Segundo estádio real |
+| RF18 VR/AR/experimental | TC-EXP-01 | — | N/A | M14 |
+| RF19 / RN09 sandbox de bilheteria | TC-HOLD-01 | — | N/A | M15; B13 NOT_APPLICABLE |
+| RF20 integração autorizada | TC-INT-01 | — | N/A | Fora do MVP |
+| RN10 / RNF04 / RNF05 direitos, dados, segurança | TC-SEC-01 | `npm audit` 0; CSP de produção (ADR-015); `data-licensing.test.ts`; `contracts.test.ts` › JSON não estruturado; `environment-planning.test.ts` › entradas malformadas | PARCIAL | Revisão de segurança completa e revisão de marca antes de publicar |
+| RNF01 performance | TC-PERF-01 | `docs/quality/benchmarks/core-2026-12-19-28dcbc8.json` (B05, B10) | PARCIAL | B01–B04, B06–B09 NOT_RUN (GPU real) |
+| RNF02 / RNF03 acessibilidade e robustez | TC-A11Y-01 | `a11y.spec.ts` (axe WCAG A/AA, 7 abas, desktop e celular); fallback sem WebGL; tratamento de perda de contexto no renderer; `client.test.ts` (falha do worker) | PARCIAL | Leitor de tela real; teste E2E de perda de contexto |
+| RNF06 / RNF07 determinismo, pt-BR, responsividade | TC-QUAL-01 | `bowl.test.ts` › determinismo; `venue:build` determinístico (saída idêntica byte a byte, ciclo 5); E2E desktop e celular | PASS | i18n não implementado (só pt-BR) |
+
+Regra: um vínculo só vale com evidência executada. A falta de medida não conta como PASS.

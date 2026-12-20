@@ -1,4 +1,6 @@
 # Diagramas Mermaid — arquitetura-alvo
+
+> **Estado (2026-12-19):** diagramas da arquitetura-ALVO. Os diagramas do que existe estão em [current-architecture.md](current-architecture.md).
 Diagramas de projeto, não de componentes existentes. A arquitetura inicial é estática; integrações tracejadas são futuras.
 
 ## Contexto

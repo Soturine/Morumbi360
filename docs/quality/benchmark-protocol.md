@@ -1,4 +1,6 @@
 # Protocolo de benchmarks e validação
+
+> **Estado (2026-12-19):** protocolo vigente. Resultados executados estão em [benchmarks/](benchmarks/): B05 e B10 PASS no commit `28dcbc8` (árvore limpa). B01–B04 e B06–B09 continuam NOT_RUN (GPU real), B11 BLOCKED, B12 NOT_RUN e B13/B14 NOT_APPLICABLE. O arquivo `core-2026-12-19.json` foi medido com árvore suja e ficou só como histórico.
 Status: especificação; todos os resultados estão NOT RUN. Não confundir benchmark documental de mercado com medição de desempenho.
 
 ## Cenários reproduzíveis

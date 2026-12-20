@@ -1,4 +1,6 @@
 # TDD preliminar: geometria, contratos e algoritmos
+
+> **Estado (2026-12-19):** TDD preliminar. Os contratos reais estão em `packages/stadium-core/src/contracts.ts` (schema 1.1.0) e os referenciais em `geometry/frames.ts`. Desde a ADR-023 o ENU é elipsoidal (ECEF), não equirretangular.
 Proposta para M0/M1; não é código implementado nem certificação. Validar fórmulas, tolerâncias e versão de dependências antes de consolidar.
 
 ## Coordenadas

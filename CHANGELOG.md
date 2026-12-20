@@ -1,0 +1,70 @@
+# Changelog
+
+Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi publicado.
+
+## [Não lançado] — branch `feat/integral-run`
+
+### Adicionado (fidelidade, ciclo 9: portões, anel de LED, gramado)
+- Portões: logradouro de cada um (Lance, 2024), subportões do mapa de 2024 (5-A/B, 6-A/B, 15-A/B/C, 16-A/B, 17-B) e Portão 12 do OSM. Portões com posição ganham marcador no 3D. Para os que só têm rua (2, 15, 16, 18), a planta mostra o trecho da rua em frente ao estádio, tracejado, sem inventar ponto.
+- Busca dos portões no LiDAR: não dá para localizá-los de cima (aberturas no gradil ou na fachada). Registrado na matriz de fidelidade.
+- Anel de LED em volta do estádio na mureta frontal do nível intermediário (novo elemento `led-ribbon`). Existência documentada (2023); altura estimada; conteúdo ilustrativo, sem anúncios.
+
+### Corrigido (ciclo 9)
+- O gramado tinha listras e linhas, mas um conflito de profundidade com o piso logo abaixo escondia tudo de longe. Agora as listras (20, alinhadas às linhas de fundo) e as linhas oficiais aparecem nítidas; a textura tem o dobro da resolução.
+
+### Adicionado (fidelidade, ciclo 8: LiDAR do GeoSampa)
+- Relevo real (MDT 2020): o gramado (741,67 m) é o nível 0; o terreno encosta na fachada onde é mais alto (até ~14 m a oeste) e desce em rampa onde é mais baixo. A câmera não entra mais no morro.
+- Prédios e árvores reais do entorno (MDS 2020): 1.467 contornos com altura e cor do telhado medidas e 2.380 árvores com altura e copa medidas. Prédios só no OSM ficam onde o LiDAR não tem nada.
+- Interior medido na nuvem colorida: escudo (lado leste, meio-campo), 4 coberturas de banco, 3 rampas dos túneis atrás do gol norte (novo elemento `tunnel-ramp`), fosso e pintura em ondas entre a pista e o fosso.
+- Ferramentas `tools/venue-build/lidar/mds_extract.py`, `infield_paint.py` e `export-infield-clip.ts`, com autoteste. Venue pack 0.5.0.
+
+### Corrigido (fidelidade, ciclo 8)
+- O térreo começava 2 m depois da pista; na realidade começa depois do fosso, ~20 m mais longe nas laterais. O anel superior e a fachada estavam ~4–5 m altos demais (ADR-029).
+- O escudo estava 40 m deslocado e em cima da pista.
+- A malha de oclusão deixava passar luz entre os anéis; agora tem a parede do fundo de cada nível. A torcida em pé tem ombros e peito, não só cabeça.
+- Licença dos dados GeoSampa registrada: CC BY-SA, com atribuição a SMUL-PMSP-PRODAM (ADR-028).
+- Manchas pretas e cinzas soltas na grama (sombra, câmera, gente) não viram mais pintura: mancha pequena só fica se encostar numa onda vermelha ou branca (120 → 87 manchas).
+- A planta 2D em tela cheia era cortada embaixo: a grade agora limita a altura do SVG.
+
+### Corrigido (fidelidade, ciclo 7)
+- A cena 3D era a imagem espelhada do estádio real: o sul aparecia à direita para quem olhava do leste. As métricas e a planta 2D já estavam certas (ADR-026).
+
+### Adicionado (fidelidade, ciclo 7)
+- Capacidade documentada por setor (alvará), tribunas de autoridades e de imprensa, raias da pista (4 contínuas e 8 na reta principal). Venue pack 0.4.0.
+
+### Corrigido (auditoria externa de 2026-12-19)
+- BVH: consulta numa malha vazia entrava em laço infinito (GAP-01).
+- Referenciais: projeção esférica esticava 0,51% no eixo N-S; agora ENU exato via ECEF. Dados do Morumbi regenerados: gramado 105,55 × 67,47 m (GAP-02).
+- Recomendação: critério sem variação punia quem tinha o dado; ausentes agora entram como neutros, com intervalo (GAP-03).
+- Preços: "100.50" virava R$ 10.050,00; entradas ambíguas agora são rejeitadas (GAP-04).
+- Links: datas impossíveis eram aceitas (GAP-05).
+- Testes: causa raiz da falha "reading 'config'" (cwd com letra de unidade minúscula no Windows); `npm test` normaliza (GAP-06).
+- Worker: pedidos de tipos diferentes se cancelavam; erros deixavam promessas pendentes; sem recuperação (GAP-07).
+
+### Adicionado
+- `packages/stadium-core`: contratos Zod versionados (schema 1.1.0) com evidência por dado e as classes VERIFIED/DOCUMENTED/RECONSTRUCTED/ESTIMATED/SYNTHETIC/UNKNOWN. Inclui:
+  - geometria por séries de Fourier, modelo de bowl com perfis por nível e malha única de render e oclusão;
+  - BVH própria, visibilidade (física e no enquadramento) e C-value;
+  - posição solar (NOAA) e sombra;
+  - recomendação explicável, busca de grupos contíguos e links compartilháveis versionados.
+- Venue pack do Morumbi (0.3.0) gerado do OSM e de fontes citadas, e um venue sintético para provar que o motor é genérico.
+- `apps/web`: explorador 3D/2D com:
+  - visão da posição (sentado/em pé, FOV) e comparação;
+  - heatmaps por worker e recomendação com preços informados pelo usuário;
+  - favoritos locais, planejamento com link do canal oficial;
+  - fallback 2D sem WebGL;
+  - PWA com CSP em produção.
+- **Elementos do estádio** (`features`): 2 telões (20,16 × 7,68 m, leste/oeste), 2 treliças de refletores sobre mastros duplos, 3 bancos de reservas com área técnica (lado oeste), placa do escudo como volume neutro (lado leste, junto à pista), faixas de camarotes (intermediário e térreo), faixas entre pista e gramado e ondas atrás dos gols. Cada elemento traz evidência de existência e de geometria.
+- **Entorno** (`context.json`, OSM/ODbL): ruas com nome, Complexo Social do SPFC, piscinas, quadras, estacionamentos, praças e prédios vizinhos, com rótulos.
+- Fachada reescrita no partido de Artigas: parapeito, vigas inclinadas sob o balanço do anel superior, concourse com galeria e térreo envidraçado. O anel de pilares verticais, que não corresponde ao real, foi removido.
+- Testes: 86 unitários/propriedade/diferenciais (vitest) e uma suíte E2E funcional (Playwright, desktop e celular).
+- Harness de benchmark do core (`npm run bench`) com amostras brutas em `docs/quality/benchmarks/`.
+- Documentação: AGENTS.md, matriz de fidelidade, registro de ADRs, HANDOFF e BUILD_LEDGER.
+
+- **Relevo** do entorno (SRTM via Terrain Tiles), com ruas e áreas acompanhando o terreno e prédios apoiados nele.
+- Ingestão opcional do **MDT LiDAR 2017 do GeoSampa** (`tools/venue-build/lidar/`): converte quadrículas LAZ baixadas manualmente e combina com o SRTM (ADR-022). Ainda sem dados ingeridos.
+- **Escudo** na placa junto à pista e **letreiro** da fachada: desenho próprio, autorizado pelo dono para uso não comercial e privado (ADR-021).
+- Pintura atrás dos gols refeita como áreas em camadas, a partir da foto aérea.
+
+### Integrado
+- PR #1 (revisão de engenharia adaptativa), com um adendo que mapeia as diretrizes para as evidências implementadas.

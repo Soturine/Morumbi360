@@ -1,0 +1,448 @@
+{
+ "schemaVersion": "1.1.0",
+ "packVersion": "1.0.0",
+ "id": "synthetic-oval",
+ "kind": "synthetic",
+ "name": "Arena Sintética de Teste",
+ "disclaimer": "Venue SINTÉTICO para testes. Não corresponde a nenhum estádio real.",
+ "attribution": [],
+ "geo": {
+  "lat": -10,
+  "lon": -50,
+  "fieldBearingDeg": 30,
+  "timezone": "America/Sao_Paulo",
+  "evidence": {
+   "confidence": "SYNTHETIC",
+   "sourceIds": [],
+   "method": "Gerado analiticamente para testes (não representa estádio real)."
+  }
+ },
+ "field": {
+  "lengthM": 100,
+  "widthM": 64,
+  "evidence": {
+   "confidence": "SYNTHETIC",
+   "sourceIds": [],
+   "method": "Gerado analiticamente para testes (não representa estádio real)."
+  }
+ },
+ "bowl": {
+  "inner": {
+   "coeffs": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0.013
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0.0305
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     -0.0474
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     -0.53
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     -2.6808
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     7.2659
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     54.928
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2.7714
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     -1.189
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     -0.6182
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     -0.0589
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0.0857
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "fitRmseM": 0.0383,
+   "fitMaxErrorM": 0.0665,
+   "evidence": {
+    "confidence": "SYNTHETIC",
+    "sourceIds": [],
+    "method": "Gerado analiticamente para testes (não representa estádio real)."
+   }
+  },
+  "outer": {
+   "coeffs": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     -0.0018
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0.0555
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0.0607
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     -0.5686
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     -4.9653
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     7.2709
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     94.3567
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     2.84
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     -2.6299
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     -0.7205
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0.1811
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0.1592
+    ],
+    [
+     0,
+     0
+    ]
+   ],
+   "fitRmseM": 0.0351,
+   "fitMaxErrorM": 0.0621,
+   "evidence": {
+    "confidence": "SYNTHETIC",
+    "sourceIds": [],
+    "method": "Gerado analiticamente para testes (não representa estádio real)."
+   }
+  },
+  "facadeHeightM": {
+   "value": 20,
+   "evidence": {
+    "confidence": "SYNTHETIC",
+    "sourceIds": [],
+    "method": "Gerado analiticamente para testes (não representa estádio real)."
+   }
+  }
+ },
+ "layouts": [
+  {
+   "id": "padrao",
+   "name": "Padrão (sintético)",
+   "eventType": "football",
+   "validFrom": "2000-01-01",
+   "validTo": null,
+   "levels": [
+    {
+     "id": "baixo",
+     "name": "Anel baixo",
+     "order": 0,
+     "profile": {
+      "reference": "bowl-inner",
+      "startOffsetM": 0,
+      "startHeightM": 0.8,
+      "rows": 20,
+      "treadM": 0.8,
+      "riserM": 0.35,
+      "frontWallM": 1,
+      "visualSeatPitchM": 0.5,
+      "evidence": {
+       "confidence": "SYNTHETIC",
+       "sourceIds": [],
+       "method": "Gerado analiticamente para testes (não representa estádio real)."
+      }
+     }
+    },
+    {
+     "id": "alto",
+     "name": "Anel alto",
+     "order": 1,
+     "profile": {
+      "reference": "bowl-inner",
+      "startOffsetM": 14,
+      "startHeightM": 9,
+      "rows": 22,
+      "treadM": 0.8,
+      "riserM": 0.5,
+      "frontWallM": 1,
+      "visualSeatPitchM": 0.5,
+      "evidence": {
+       "confidence": "SYNTHETIC",
+       "sourceIds": [],
+       "method": "Gerado analiticamente para testes (não representa estádio real)."
+      }
+     }
+    }
+   ],
+   "sectors": [
+    {
+     "id": "a",
+     "levelId": "baixo",
+     "name": "Setor A",
+     "placement": "lateral",
+     "angularRangeDeg": [
+      45,
+      135
+     ],
+     "occupancy": "numbered",
+     "geometryEvidence": {
+      "confidence": "SYNTHETIC",
+      "sourceIds": [],
+      "method": "Gerado analiticamente para testes (não representa estádio real)."
+     },
+     "namingEvidence": {
+      "confidence": "SYNTHETIC",
+      "sourceIds": [],
+      "method": "Gerado analiticamente para testes (não representa estádio real)."
+     }
+    },
+    {
+     "id": "b",
+     "levelId": "baixo",
+     "name": "Setor B",
+     "placement": "behind-goal",
+     "angularRangeDeg": [
+      135,
+      225
+     ],
+     "occupancy": "general-admission",
+     "geometryEvidence": {
+      "confidence": "SYNTHETIC",
+      "sourceIds": [],
+      "method": "Gerado analiticamente para testes (não representa estádio real)."
+     },
+     "namingEvidence": {
+      "confidence": "SYNTHETIC",
+      "sourceIds": [],
+      "method": "Gerado analiticamente para testes (não representa estádio real)."
+     }
+    },
+    {
+     "id": "c",
+     "levelId": "baixo",
+     "name": "Setor C",
+     "placement": "lateral",
+     "angularRangeDeg": [
+      225,
+      315
+     ],
+     "occupancy": "numbered",
+     "geometryEvidence": {
+      "confidence": "SYNTHETIC",
+      "sourceIds": [],
+      "method": "Gerado analiticamente para testes (não representa estádio real)."
+     },
+     "namingEvidence": {
+      "confidence": "SYNTHETIC",
+      "sourceIds": [],
+      "method": "Gerado analiticamente para testes (não representa estádio real)."
+     }
+    },
+    {
+     "id": "d",
+     "levelId": "alto",
+     "name": "Setor D",
+     "placement": "behind-goal",
+     "angularRangeDeg": [
+      315,
+      45
+     ],
+     "occupancy": "unknown",
+     "geometryEvidence": {
+      "confidence": "SYNTHETIC",
+      "sourceIds": [],
+      "method": "Gerado analiticamente para testes (não representa estádio real)."
+     },
+     "namingEvidence": {
+      "confidence": "SYNTHETIC",
+      "sourceIds": [],
+      "method": "Gerado analiticamente para testes (não representa estádio real)."
+     }
+    },
+    {
+     "id": "e",
+     "levelId": "alto",
+     "name": "Setor E (fileiras 1–10)",
+     "placement": "lateral",
+     "angularRangeDeg": [
+      45,
+      135
+     ],
+     "rowRange": [
+      1,
+      10
+     ],
+     "occupancy": "numbered",
+     "geometryEvidence": {
+      "confidence": "SYNTHETIC",
+      "sourceIds": [],
+      "method": "Gerado analiticamente para testes (não representa estádio real)."
+     },
+     "namingEvidence": {
+      "confidence": "SYNTHETIC",
+      "sourceIds": [],
+      "method": "Gerado analiticamente para testes (não representa estádio real)."
+     }
+    }
+   ]
+  }
+ ],
+ "defaultLayoutId": "padrao",
+ "gates": [
+  {
+   "id": "g1",
+   "label": "Portão Sintético 1",
+   "positionXZ": [
+    80,
+    0
+   ],
+   "positionEvidence": {
+    "confidence": "SYNTHETIC",
+    "sourceIds": [],
+    "method": "Gerado analiticamente para testes (não representa estádio real)."
+   },
+   "servesEvidence": {
+    "confidence": "SYNTHETIC",
+    "sourceIds": [],
+    "method": "Gerado analiticamente para testes (não representa estádio real)."
+   }
+  }
+ ],
+ "pois": [],
+ "facts": [],
+ "officialLinks": [],
+ "sources": []
+}

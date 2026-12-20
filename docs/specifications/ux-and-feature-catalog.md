@@ -1,4 +1,6 @@
 # Catálogo detalhado e UX
+
+> **Estado (2026-12-19):** catálogo-alvo do M0. O app implementado está descrito no [README](../../README.md) e coberto na [rastreabilidade](../quality/traceability.md).
 Complemento normativo do PRD. Prioridade do módulo não implica que todo item entrará no primeiro protótipo. P0 fundação, P1 produto público, P2 evolução, P3 expansão, X experimental. IDs de subitens são rastreáveis ao RF pai.
 
 | ID | Feature | Prioridade | Critério de aceite observável |

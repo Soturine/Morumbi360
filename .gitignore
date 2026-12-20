@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.log
+.vite/
+.DS_Store
+.env
+.env.*
+
+# Folhas brutas do GeoSampa (MDT/MDS 2020, CC BY-SA; ~700 MB): ficam fora do Git. Os derivados compactos
+# (terrain-mdt.json, lidar-surface.json, lidar-infield.json) são versionados (ADR-028).
+*.laz
+*.las
+venues/*/sources/geosampa/
+
+# Python
+__pycache__/

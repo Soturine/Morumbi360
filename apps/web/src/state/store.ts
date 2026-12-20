@@ -1,0 +1,160 @@
+import { create } from 'zustand';
+import { DEFAULT_VFOV_DEG, clampFov } from '@m360/stadium-core';
+import { type Favorite, isFavoriteList, isUserPriceList, readJson, type UserPrice, writeJson } from '../storage/local.ts';
+
+export type ViewMode = 'orbit' | 'seat';
+export type PanelTab = 'explorar' | 'lugar' | 'comparar' | 'recomendar' | 'planejar' | 'fontes' | 'ajustes';
+export type Quality = 'baixa' | 'media' | 'alta';
+export type HeatMetric = 'none' | 'visibility' | 'distance' | 'height' | 'shade';
+
+export interface Settings {
+  readonly quality: Quality;
+  readonly reducedMotion: boolean;
+  readonly audioEnabled: boolean;
+  readonly volume: number;
+  readonly highContrast: boolean;
+}
+const isSettings = (x: unknown): x is Settings =>
+  !!x && typeof x === 'object' && ['baixa', 'media', 'alta'].includes((x as Settings).quality) && typeof (x as Settings).reducedMotion === 'boolean';
+
+const prefersReducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lowEnd = typeof navigator !== 'undefined' && ((navigator.hardwareConcurrency ?? 8) <= 4 || /Mobi|Android/i.test(navigator.userAgent));
+
+export interface Scenario {
+  /** Data/hora local do estádio (ISO sem fuso). */
+  readonly when: string;
+  readonly crowdDensity: number; // 0..1
+  readonly crowdStanding: boolean;
+  readonly simulateMatch: boolean;
+  readonly flags: boolean;
+}
+
+export interface AppState {
+  readonly venueId: string;
+  readonly mode: ViewMode;
+  readonly tab: PanelTab;
+  readonly selectedSectorId: string | null;
+  readonly selectedLevelId: string | null;
+  readonly positionId: string | null;
+  readonly compareIds: readonly [string | null, string | null];
+  readonly hoverSectorId: string | null;
+  readonly hiddenLevels: readonly string[];
+  readonly posture: 'seated' | 'standing';
+  readonly fovDeg: number;
+  readonly heat: HeatMetric;
+  /** Faixa real dos valores do heatmap atual (para a legenda). */
+  readonly heatRange: { readonly lo: number; readonly hi: number; readonly unit: string } | null;
+  readonly scenario: Scenario;
+  readonly settings: Settings;
+  readonly favorites: readonly Favorite[];
+  readonly userPrices: readonly UserPrice[];
+  readonly webglAvailable: boolean;
+  readonly view2dOnly: boolean;
+  readonly sheetOpen: boolean;
+  readonly toast: string | null;
+  setTab(t: PanelTab): void;
+  selectSector(id: string | null, levelId?: string | null): void;
+  selectPosition(id: string | null): void;
+  setMode(m: ViewMode): void;
+  setHoverSector(id: string | null): void;
+  toggleLevel(id: string): void;
+  setPosture(p: 'seated' | 'standing'): void;
+  setFov(v: number): void;
+  setHeat(h: HeatMetric): void;
+  setScenario(s: Partial<Scenario>): void;
+  setSettings(s: Partial<Settings>): void;
+  setCompare(slot: 0 | 1, id: string | null): void;
+  toggleFavorite(f: Omit<Favorite, 'savedAt'>): void;
+  setUserPrice(sectorId: string, amountMinor: number | null, note?: string): void;
+  setWebgl(ok: boolean): void;
+  setView2dOnly(v: boolean): void;
+  setSheetOpen(v: boolean): void;
+  notify(msg: string | null): void;
+  resetLocalData(): void;
+}
+
+function defaultWhen(): string {
+  // próximo domingo 16:00 (horário de Brasília) como cenário inicial; é só um cenário.
+  const d = new Date();
+  d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T16:00`;
+}
+
+const defaultSettings: Settings = {
+  quality: lowEnd ? 'baixa' : 'media',
+  reducedMotion: prefersReducedMotion,
+  audioEnabled: false,
+  volume: 0.5,
+  highContrast: false,
+};
+
+export const useApp = create<AppState>((set, get) => ({
+  venueId: 'morumbi',
+  mode: 'orbit',
+  tab: 'explorar',
+  selectedSectorId: null,
+  selectedLevelId: null,
+  positionId: null,
+  compareIds: [null, null],
+  hoverSectorId: null,
+  hiddenLevels: [],
+  posture: 'seated',
+  fovDeg: DEFAULT_VFOV_DEG,
+  heat: 'none',
+  heatRange: null,
+  scenario: { when: defaultWhen(), crowdDensity: 0.6, crowdStanding: false, simulateMatch: true, flags: true },
+  // áudio nunca reinicia sozinho: exige novo gesto do usuário
+  settings: { ...readJson('settings', isSettings, defaultSettings), audioEnabled: false },
+  favorites: readJson('favorites', isFavoriteList, []),
+  userPrices: readJson('prices', isUserPriceList, []),
+  webglAvailable: true,
+  view2dOnly: false,
+  sheetOpen: true,
+  toast: null,
+  setTab: (tab) => set({ tab, sheetOpen: true }),
+  selectSector: (id, levelId) => set({ selectedSectorId: id, selectedLevelId: levelId ?? get().selectedLevelId }),
+  selectPosition: (positionId) => set(positionId ? { positionId, tab: 'lugar' } : { positionId: null, mode: 'orbit' }),
+  setMode: (mode) => {
+    // Em telas estreitas o painel inferior cobriria a visão: recolhe ao entrar no assento.
+    const narrow = typeof matchMedia === 'function' && matchMedia('(max-width: 880px)').matches;
+    set(mode === 'seat' && narrow ? { mode, sheetOpen: false } : { mode });
+  },
+  setHoverSector: (hoverSectorId) => get().hoverSectorId !== hoverSectorId && set({ hoverSectorId }),
+  toggleLevel: (id) => {
+    const h = get().hiddenLevels;
+    set({ hiddenLevels: h.includes(id) ? h.filter((x) => x !== id) : [...h, id] });
+  },
+  setPosture: (posture) => set({ posture }),
+  setFov: (v) => set({ fovDeg: clampFov(v) }),
+  setHeat: (heat) => set({ heat, heatRange: null }),
+  setScenario: (s) => set({ scenario: { ...get().scenario, ...s } }),
+  setSettings: (s) => {
+    const settings = { ...get().settings, ...s };
+    writeJson('settings', settings);
+    set({ settings });
+  },
+  setCompare: (slot, id) => {
+    const c: [string | null, string | null] = [...get().compareIds];
+    c[slot] = id;
+    set({ compareIds: c });
+  },
+  toggleFavorite: (f) => {
+    const list = get().favorites;
+    const exists = list.some((x) => x.positionId === f.positionId && x.venueId === f.venueId);
+    const favorites = exists ? list.filter((x) => !(x.positionId === f.positionId && x.venueId === f.venueId)) : [...list, { ...f, savedAt: new Date().toISOString() }];
+    writeJson('favorites', favorites);
+    set({ favorites, toast: exists ? 'Removido dos favoritos' : 'Salvo nos favoritos (neste dispositivo)' });
+  },
+  setUserPrice: (sectorId, amountMinor, note = '') => {
+    const rest = get().userPrices.filter((p) => p.sectorId !== sectorId);
+    const userPrices = amountMinor === null ? rest : [...rest, { sectorId, amountMinor, note, enteredAt: new Date().toISOString() }];
+    writeJson('prices', userPrices);
+    set({ userPrices });
+  },
+  setWebgl: (webglAvailable) => set({ webglAvailable, ...(webglAvailable ? {} : { view2dOnly: true }) }),
+  setView2dOnly: (view2dOnly) => set({ view2dOnly, ...(view2dOnly ? { mode: 'orbit' as const } : {}) }),
+  setSheetOpen: (sheetOpen) => set({ sheetOpen }),
+  notify: (toast) => set({ toast }),
+  resetLocalData: () => set({ favorites: [], userPrices: [], settings: defaultSettings }),
+}));

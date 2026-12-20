@@ -1,0 +1,16 @@
+{
+  "name": "@m360/stadium-core",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "suncalc": "2.1.4",
+    "fast-check": "5.0.1"
+  }
+}

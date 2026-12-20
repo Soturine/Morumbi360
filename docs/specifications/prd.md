@@ -1,5 +1,7 @@
 # PRD — Morumbi360
 
+> **Estado (2026-12-19):** requisitos do M0, ainda válidos como alvo. O que cada requisito tem de implementação e evidência está na [rastreabilidade](../quality/traceability.md).
+
 ## Objetivo e público
 Torcedores, famílias, grupos, visitantes e pessoas com necessidades de acessibilidade. Reduzir incerteza sobre perspectiva e planejamento antes da compra, sem adicionar etapas obrigatórias à bilheteria. Produto gratuito inicialmente, independente, mobile-first, desktop e PWA, sem conta no MVP.
 
