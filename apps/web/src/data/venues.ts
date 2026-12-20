@@ -44,7 +44,8 @@ export class VenueLoadError extends Error {
 
 export function venueIdFromLocation(search: string): VenueId {
   const id = new URLSearchParams(search).get('venue');
-  return id && id in VENUES ? (id as VenueId) : 'morumbi';
+  // Object.hasOwn: `in` aceitaria chaves do protótipo (?venue=constructor, toString…)
+  return id && Object.hasOwn(VENUES, id) ? (id as VenueId) : 'morumbi';
 }
 
 export async function loadVenue(id: VenueId): Promise<LoadedVenue> {

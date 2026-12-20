@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { DEFAULT_VFOV_DEG, clampFov } from '@m360/stadium-core';
-import { type Favorite, type HistoryEntry, isFavoriteList, isHistoryList, isUserPriceList, pushHistory, readJson, type UserPrice, writeJson } from '../storage/local.ts';
+import { FAVORITES_MAX, type Favorite, HISTORY_MAX, type HistoryEntry, isFavorite, isHistoryEntry, isUserPrice, isValidPriceMinor, PRICES_MAX, pushHistory, readJson, readList, sanitizeSettings, type UserPrice, writeJson } from '../storage/local.ts';
 
 export type ViewMode = 'orbit' | 'seat';
 export type PanelTab = 'explorar' | 'lugar' | 'comparar' | 'recomendar' | 'planejar' | 'fontes' | 'ajustes';
@@ -16,8 +16,6 @@ export interface Settings {
   /** Histórico de posições vistas neste dispositivo (opt-in; ausente = desligado). */
   readonly historyEnabled?: boolean;
 }
-const isSettings = (x: unknown): x is Settings =>
-  !!x && typeof x === 'object' && ['baixa', 'media', 'alta'].includes((x as Settings).quality) && typeof (x as Settings).reducedMotion === 'boolean';
 
 const prefersReducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lowEnd = typeof navigator !== 'undefined' && ((navigator.hardwareConcurrency ?? 8) <= 4 || /Mobi|Android/i.test(navigator.userAgent));
@@ -113,10 +111,10 @@ export const useApp = create<AppState>((set, get) => ({
   heatRange: null,
   scenario: { when: defaultWhen(), crowdDensity: 0.6, crowdStanding: false, simulateMatch: true, flags: true, clouds: false },
   // áudio nunca reinicia sozinho: exige novo gesto do usuário
-  settings: { ...readJson('settings', isSettings, defaultSettings), audioEnabled: false },
-  favorites: readJson('favorites', isFavoriteList, []),
-  userPrices: readJson('prices', isUserPriceList, []),
-  history: readJson('history', isHistoryList, []),
+  settings: { ...sanitizeSettings(readJson<unknown>('settings', (x): x is unknown => true, null), defaultSettings), audioEnabled: false },
+  favorites: readList('favorites', isFavorite, FAVORITES_MAX),
+  userPrices: readList('prices', isUserPrice, PRICES_MAX),
+  history: readList('history', isHistoryEntry, HISTORY_MAX),
   webglAvailable: true,
   view2dOnly: false,
   sheetOpen: true,
@@ -151,11 +149,15 @@ export const useApp = create<AppState>((set, get) => ({
   toggleFavorite: (f) => {
     const list = get().favorites;
     const exists = list.some((x) => x.positionId === f.positionId && x.venueId === f.venueId);
+    if (!exists && list.length >= FAVORITES_MAX) { set({ toast: `Limite de ${FAVORITES_MAX} favoritos atingido.` }); return; }
     const favorites = exists ? list.filter((x) => !(x.positionId === f.positionId && x.venueId === f.venueId)) : [...list, { ...f, savedAt: new Date().toISOString() }];
-    writeJson('favorites', favorites);
-    set({ favorites, toast: exists ? 'Removido dos favoritos' : 'Salvo nos favoritos (neste dispositivo)' });
+    const saved = writeJson('favorites', favorites);
+    set({ favorites, toast: exists ? 'Removido dos favoritos' : saved ? 'Salvo nos favoritos (neste dispositivo)' : 'Favorito marcado só nesta sessão: o navegador não deixou gravar.' });
   },
   setUserPrice: (sectorId, amountMinor, note = '') => {
+    // o store também confere: um valor fora do aceito na leitura não pode ser gravado
+    if (amountMinor !== null && !isValidPriceMinor(amountMinor)) return;
+    note = note.slice(0, 200);
     const rest = get().userPrices.filter((p) => p.sectorId !== sectorId);
     const userPrices = amountMinor === null ? rest : [...rest, { sectorId, amountMinor, note, enteredAt: new Date().toISOString() }];
     writeJson('prices', userPrices);

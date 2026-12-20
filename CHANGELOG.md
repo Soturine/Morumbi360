@@ -2,7 +2,16 @@
 
 Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi publicado.
 
-## [Não lançado] — `main` (PR #2 integrada) e branch `feat/ambience-prd-gaps`
+## [Não lançado] — `main` (PRs #2 e #3 integradas) e branch `feat/cycle-11`
+
+### Segurança (ciclo 11: revisão das entradas)
+- Preços: a tela aceitava até R$ 999.999,99, mas a leitura recusava a partir de R$ 100.000,00, e um único preço alto apagava todos os preços na próxima abertura. Os tetos foram alinhados.
+- Favoritos, histórico e preços guardados são validados entrada a entrada: uma entrada corrompida não apaga mais a lista inteira. Configurações são lidas campo a campo (um volume forjado não chega mais ao áudio).
+- `?venue=constructor` (e outras chaves do protótipo) não quebram mais a carga; caem no Morumbi.
+- O aviso de link com versão desconhecida não repete mais o texto livre do link.
+- Links de fontes e links oficiais dos venue packs só aceitam https (antes `javascript:` passaria no schema).
+- Relatório: `docs/quality/security-review-inputs-2026-12-20.md`.
+
 
 ### Adicionado (ciclo 10: PRD e ambientação)
 - RF11.2: linha do tempo de sol e sombra do lugar escolhido, de 30 min antes do início até o minuto 120, de 15 em 15 min, com texto para leitor de tela.

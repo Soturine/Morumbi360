@@ -12,10 +12,16 @@ export type Confidence = z.infer<typeof Confidence>;
 
 export const LicenseStatus = z.enum(['approved', 'odbl-attribution', 'cc-by-sa-attribution', 'facts-only', 'reference-only', 'unknown']);
 
+/**
+ * Link externo exibido como `<a href>`: só https. `z.string().url()` aceitaria `javascript:` e
+ * `data:`, que viram injeção de script quando o pack não é nosso (importação, M12).
+ */
+export const HttpsUrl = z.string().url().refine((u) => { try { return new URL(u).protocol === 'https:'; } catch { return false; } }, 'O link precisa usar https.');
+
 export const Source = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   title: z.string().min(1),
-  url: z.string().url().optional(),
+  url: HttpsUrl.optional(),
   publisher: z.string().min(1),
   official: z.boolean(),
   accessedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -281,7 +287,7 @@ export type FactValue = z.infer<typeof FactValue>;
 export const OfficialLink = z.object({
   id: z.string(),
   label: z.string(),
-  url: z.string().url(),
+  url: HttpsUrl,
   evidence: Evidence,
 });
 

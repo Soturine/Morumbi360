@@ -54,7 +54,8 @@ export function decodeShare(hash: string, current: { venue: string; pack: string
   const p = new URLSearchParams(raw);
   if (!p.has('v')) return { ok: false, error: 'Link sem versão.' };
   const v = Number(p.get('v'));
-  if (v !== SHARE_VERSION) return { ok: false, error: `Versão de link não suportada (${p.get('v')}).` };
+  // não ecoa o valor cru: o aviso aparece na tela e não deve servir para injetar texto
+  if (v !== SHARE_VERSION) return { ok: false, error: Number.isInteger(v) && v > 0 && v < 1000 ? `Versão de link não suportada (${v}).` : 'Versão de link não suportada.' };
   const venue = p.get('venue') ?? '';
   const pack = p.get('pack') ?? '';
   const layout = p.get('layout') ?? '';
