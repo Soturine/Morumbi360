@@ -2,6 +2,7 @@ import { test } from '@playwright/test';
 
 // Capturas para revisão visual manual (não é teste de regressão por pixel).
 test('capturas de revisão', async ({ page }, info) => {
+  test.setTimeout(240000); // cena com entorno completo: capturas lentas no Chromium sem GPU, ainda mais com a suíte em paralelo
   const dir = process.env.SHOTS_DIR ?? 'test-results/shots';
   const errors: string[] = [];
   const p = info.project.name;

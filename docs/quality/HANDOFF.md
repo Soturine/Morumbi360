@@ -4,7 +4,7 @@ Atualizado em 2026-12-20 (ciclo 9, portões, anel de LED, gramado). Branch de tr
 
 ## Estado atual
 - O core, os venue packs (Morumbi 0.5.0 e sintético), o app web, os elementos do estádio e o entorno estão implementados e testados. O relevo, os perfis, o interior (escudo, bancos, túneis, fosso, pintura) e os prédios e árvores do entorno foram medidos na nuvem LiDAR 2020 do GeoSampa (ADR-028, ADR-029).
-- Unitários: 146 (`npm test`; não use `npx vitest` direto de um cwd `c:\`). E2E: 27 aprovados e 5 pulados (ciclo 8). Benchmarks em árvore limpa: `docs/quality/benchmarks/core-2026-12-19-28dcbc8.json`.
+- Unitários: 146 (`npm test`; não use `npx vitest` direto de um cwd `c:\`). E2E: 27 aprovados e 5 pulados (ciclo 9; a `shots.spec` precisou de limite maior). Benchmarks em árvore limpa: `docs/quality/benchmarks/core-2026-12-19-28dcbc8.json`.
 - A auditoria externa de 2026-12-19 foi respondida item a item em [audit-2026-12-19-response.md](audit-2026-12-19-response.md). Os documentos de estado foram sincronizados: README, roadmap, rastreabilidade e arquitetura implementada. Benchmarks do core gravados.
 - Leia primeiro, nesta ordem: [AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md).
 
