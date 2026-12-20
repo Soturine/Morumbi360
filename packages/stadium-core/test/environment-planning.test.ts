@@ -12,6 +12,7 @@ const SunCalc: typeof import('suncalc') = (SunCalcNs as any).default ?? SunCalcN
 describe('posição solar', () => {
   it('confere com SunCalc 2.x (oráculo independente) em São Paulo ao longo do ano (≤0,05°)', () => {
     const lat = -23.6001, lon = -46.7201;
+    let checked = 0;
     for (let m = 0; m < 12; m++) {
       for (const h of [10, 13, 16, 19]) {
         const d = new Date(Date.UTC(2026, m, 15, h, 30));
@@ -24,9 +25,12 @@ describe('posição solar', () => {
           expect(Math.abs(ours.elevationDeg - scAlt)).toBeLessThan(0.05);
           const daz = Math.abs(((ours.azimuthDeg - scAz + 540) % 360) - 180);
           expect(daz).toBeLessThan(0.05);
+          checked++;
         }
       }
     }
+    // a comparação só vale com o sol acima de 2°: garante que ela de fato aconteceu na maior parte das 48 amostras
+    expect(checked).toBeGreaterThanOrEqual(36);
   });
   it('solstício de dezembro ao meio-dia solar em SP: sol quase a pino (~89,8°)', () => {
     // Trópico de Capricórnio ≈ -23,44°; meio-dia solar ≈ 15:07 UTC em lon -46,72
@@ -39,7 +43,7 @@ describe('posição solar', () => {
     expect(zonedToUtc(2026, 12, 19, 16, 0, 'America/Sao_Paulo').toISOString()).toBe('2026-12-19T19:00:00.000Z');
   });
   it('data inválida lança erro', () => {
-    expect(() => solarPosition(new Date(Number.NaN), 0, 0)).toThrow();
+    expect(() => solarPosition(new Date(Number.NaN), 0, 0)).toThrow(new RangeError('solarPosition: data inválida'));
   });
 });
 

@@ -32,9 +32,9 @@ describe('C-value', () => {
       }));
   });
   it('parâmetros inválidos lançam erro explícito', () => {
-    expect(() => cValue(0, 0.8, 0.2, 2)).toThrow();
-    expect(() => cValue(10, -1, 0.2, 2)).toThrow();
-    expect(() => cValue(10, 0.8, Number.NaN, 2)).toThrow();
+    expect(() => cValue(0, 0.8, 0.2, 2)).toThrow(RangeError);
+    expect(() => cValue(10, -1, 0.2, 2)).toThrow(RangeError);
+    expect(() => cValue(10, 0.8, Number.NaN, 2)).toThrow(RangeError);
   });
   it('primeira fileira não tem C-value (limitada pelo parapeito)', () => {
     const m = buildBowlModel(loadPack('morumbi'));
