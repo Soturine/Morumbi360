@@ -6,26 +6,40 @@ import { evalCurve } from '@m360/stadium-core';
  * Gramado com marcações da Regra 1 (IFAB) nas dimensões do venue pack.
  * Listras de corte são ilustrativas. Textura desenhada em canvas (asset próprio, sem licença externa).
  */
+/** Número de listras de corte dentro do campo (ilustrativo). */
+const PITCH_STRIPES = 20;
+
 export function buildPitch(lengthM: number, widthM: number, anisotropy: number): THREE.Group {
   const g = new THREE.Group();
   g.name = 'pitch';
   const margin = 6; // área gramada além das linhas (ilustrativa)
   const L = lengthM + 2 * margin;
   const W = widthM + 2 * margin;
-  const pxPerM = 12;
+  const pxPerM = 20; // linha de 12 cm = 2,4 px: continua visível de longe com mipmap
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(W * pxPerM);
   canvas.height = Math.round(L * pxPerM);
   const c = canvas.getContext('2d');
   if (c) {
-    const stripes = 18;
-    for (let i = 0; i < stripes; i++) {
-      c.fillStyle = i % 2 ? '#2f7d32' : '#358a38';
-      c.fillRect(0, (i * canvas.height) / stripes, canvas.width, canvas.height / stripes + 1);
-    }
     const X = (x: number) => (x + W / 2) * pxPerM; // x domínio → px
     const Z = (z: number) => (L / 2 - z) * pxPerM; // +Z (norte) no topo da textura
-    c.strokeStyle = 'rgba(255,255,255,0.92)';
+    // Listras de corte transversais, simétricas em relação à linha do meio e alinhadas às linhas de fundo.
+    // Ilustrativas: o padrão real muda de jogo para jogo (o LiDAR 2020 não mostra período de corte).
+    const stripeM = lengthM / PITCH_STRIPES;
+    for (let k = -Math.ceil(L / 2 / stripeM); k <= Math.ceil(L / 2 / stripeM) + PITCH_STRIPES; k++) {
+      const z0 = -lengthM / 2 + k * stripeM;
+      if (z0 > L / 2) break;
+      c.fillStyle = ((k % 2) + 2) % 2 ? '#2c7a31' : '#3b9640';
+      c.fillRect(0, Z(z0 + stripeM), canvas.width, stripeM * pxPerM + 1);
+    }
+    // ruído fino de grama (determinístico)
+    let seed = 1234567;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    for (let i = 0; i < canvas.width * canvas.height * 0.02; i++) {
+      c.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.05)';
+      c.fillRect(rnd() * canvas.width, rnd() * canvas.height, 2, 2);
+    }
+    c.strokeStyle = 'rgba(255,255,255,0.96)';
     c.lineWidth = 0.12 * pxPerM;
     const hw = widthM / 2, hl = lengthM / 2;
     const rect = (x0: number, z0: number, x1: number, z1: number) => c.strokeRect(X(x0), Z(z1), X(x1) - X(x0), Z(z0) - Z(z1));
@@ -63,7 +77,8 @@ export function buildPitch(lengthM: number, widthM: number, anisotropy: number):
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = anisotropy;
-  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 });
+  // polygonOffset: o piso do estádio (−0,02 m) e o terreno (−0,08 m) ficam logo abaixo; sem isso há z-fighting de longe
+  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(W, L), mat);
   mesh.rotation.x = -Math.PI / 2;
   mesh.receiveShadow = true;
@@ -111,7 +126,7 @@ export function buildTrack(inner: FourierCurve, outer: FourierCurve): THREE.Mesh
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setIndex(idx);
   geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x8a3b2e, roughness: 0.9, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x8a3b2e, roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   m.receiveShadow = true;
   m.name = 'track';
   return m;
