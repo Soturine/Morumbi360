@@ -251,21 +251,35 @@ function buildFeatures(p: typeof pack): unknown[] {
   for (const v of fs.videoBoards) {
     out.push({
       kind: 'video-board', id: v.id, label: v.label,
-      description: `${v.widthM} × ${v.heightM} m (dimensão documentada). Posição e altura estimadas.`,
-      centerXZ: onOuter(v.angleDeg, supBackInsetM), baseHeightM: r2(facadeTop + 0.6), widthM: v.widthM, heightM: v.heightM, occludes: false,
+      description: v.measuredCenterXZ ? `${v.widthM} × ${v.heightM} m (dimensão documentada). Centro medido no LiDAR 2020; altura estimada.` : `${v.widthM} × ${v.heightM} m (dimensão documentada). Posição e altura estimadas.`,
+      centerXZ: (v.measuredCenterXZ as Vec2 | undefined) ?? onOuter(v.angleDeg, supBackInsetM), baseHeightM: r2(facadeTop + 0.6), widthM: v.widthM, heightM: v.heightM, occludes: false,
       existenceEvidence: fs.videoBoardEvidence.existence, geometryEvidence: fs.videoBoardEvidence.geometry,
     });
   }
   const lr = fs.lightRig;
   for (const r of fs.lightRigs) {
+    const ms = r.measured as { pathXZ: Vec2[]; topM: number; topRangeM: [number, number]; mastsXZ: Vec2[] } | undefined;
     const path: Vec2[] = [];
-    for (let i = 0; i <= 8; i++) path.push(onOuter(r.angleDeg, lr.insetM, -lr.lengthM / 2 + (lr.lengthM * i) / 8));
+    if (ms) path.push(...ms.pathXZ);
+    else for (let i = 0; i <= 8; i++) path.push(onOuter(r.angleDeg, lr.insetM, -lr.lengthM / 2 + (lr.lengthM * i) / 8));
+    const lenM = path.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - path[i]![0], q[1] - path[i]![1]), 0);
     out.push({
       kind: 'light-rig', id: r.id, label: r.label,
-      description: `Treliça metálica de ~${lr.lengthM} m acompanhando a curva, sobre mastros duplos externos. Geometria estimada a partir de fotos.`,
-      pathXZ: path, heightM: r2(facadeTop + lr.aboveFacadeM),
-      mastsXZ: [onOuter(r.angleDeg, -lr.mastOutsideM, -lr.mastOffsetM), onOuter(r.angleDeg, -lr.mastOutsideM, lr.mastOffsetM)],
+      description: ms
+        ? `Treliça metálica de ~${Math.round(lenM)} m acompanhando a curva, topo a ${ms.topRangeM[0]}–${ms.topRangeM[1]} m (medido no LiDAR 2020). Apoios estimados.`
+        : `Treliça metálica de ~${lr.lengthM} m acompanhando a curva, sobre mastros duplos externos. Geometria estimada a partir de fotos.`,
+      pathXZ: path, heightM: r2(ms ? ms.topM : facadeTop + lr.aboveFacadeM),
+      mastsXZ: ms ? ms.mastsXZ : [onOuter(r.angleDeg, -lr.mastOutsideM, -lr.mastOffsetM), onOuter(r.angleDeg, -lr.mastOutsideM, lr.mastOffsetM)],
       existenceEvidence: fs.lightRigEvidence.existence, geometryEvidence: fs.lightRigEvidence.geometry,
+    });
+  }
+  if (fs.rimPoles) {
+    const rp = fs.rimPoles;
+    out.push({
+      kind: 'pole-set', id: rp.id, label: rp.label,
+      description: `${rp.positionsXZ.length} postes de ~${rp.topHeightM} m na borda da fachada, medidos no LiDAR 2020. Função não confirmada.`,
+      positionsXZ: rp.positionsXZ, topHeightM: rp.topHeightM, radiusM: rp.radiusM,
+      existenceEvidence: fs.rimPolesEvidence.existence, geometryEvidence: fs.rimPolesEvidence.geometry,
     });
   }
   // Bancos: posição medida (xM) quando houver; senão entre a linha lateral e a pista no lado indicado.

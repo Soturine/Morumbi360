@@ -446,6 +446,20 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
         g.add(glass);
         break;
       }
+      case 'pole-set': {
+        const geo = new THREE.CylinderGeometry(f.radiusM * 0.7, f.radiusM, 1, 10);
+        geo.translate(0, 0.5, 0);
+        const mat = new THREE.MeshStandardMaterial({ color: 0xb8bcc2, roughness: 0.6, metalness: 0.3 });
+        const inst = new THREE.InstancedMesh(geo, mat, f.positionsXZ.length);
+        const mtx = new THREE.Matrix4();
+        // do topo da fachada (aprox.) até o topo medido: a base fica escondida na estrutura
+        const base = Math.max(0, f.topHeightM - 9);
+        f.positionsXZ.forEach(([x, z], i) => { mtx.compose(v3(x, base, z), new THREE.Quaternion(), v3(1, f.topHeightM - base, 1)); inst.setMatrixAt(i, mtx); });
+        inst.castShadow = true;
+        inst.name = f.id;
+        g.add(inst);
+        break;
+      }
       case 'led-ribbon': {
         if (!model.levelById(f.levelId)) break;
         const ref = model.curveFor(f.levelId);

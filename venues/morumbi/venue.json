@@ -1666,10 +1666,10 @@
    "kind": "video-board",
    "id": "telao-leste",
    "label": "Telão leste",
-   "description": "20.16 × 7.68 m (dimensão documentada). Posição e altura estimadas.",
+   "description": "20.16 × 7.68 m (dimensão documentada). Centro medido no LiDAR 2020; altura estimada.",
    "centerXZ": [
-    106.79,
-    0
+    107,
+    2.5
    ],
    "baseHeightM": 28,
    "widthM": 20.16,
@@ -1685,24 +1685,25 @@
     "method": "Notícia com dimensões (20,16 × 7,68 m) e lado (leste/oeste); ficha cita 2 placares eletrônicos."
    },
    "geometryEvidence": {
-    "confidence": "ESTIMATED",
+    "confidence": "RECONSTRUCTED",
     "sourceIds": [
+     "geosampa-mds-2020",
      "commons-aerial-2022",
      "lance-teloes-2019",
      "m360-profile-hypothesis"
     ],
-    "method": "Centro de cada lateral, sobre a borda traseira do nível superior (altura derivada do perfil estimado); posição lida em foto aérea.",
-    "uncertaintyM": 12
+    "method": "Centro em planta medido no LiDAR MDS 2020: faixa de 29–38 m sob a treliça, de z −10 a +15, centrada em z ≈ +2,5 (x ≈ 107 a leste e −112 a oeste). Altura da base estimada (a treliça cobre o topo do telão na vista de cima).",
+    "uncertaintyM": 3
    }
   },
   {
    "kind": "video-board",
    "id": "telao-oeste",
    "label": "Telão oeste",
-   "description": "20.16 × 7.68 m (dimensão documentada). Posição e altura estimadas.",
+   "description": "20.16 × 7.68 m (dimensão documentada). Centro medido no LiDAR 2020; altura estimada.",
    "centerXZ": [
-    -111.77,
-    0.01
+    -112,
+    2.5
    ],
    "baseHeightM": 28,
    "widthM": 20.16,
@@ -1718,68 +1719,77 @@
     "method": "Notícia com dimensões (20,16 × 7,68 m) e lado (leste/oeste); ficha cita 2 placares eletrônicos."
    },
    "geometryEvidence": {
-    "confidence": "ESTIMATED",
+    "confidence": "RECONSTRUCTED",
     "sourceIds": [
+     "geosampa-mds-2020",
      "commons-aerial-2022",
      "lance-teloes-2019",
      "m360-profile-hypothesis"
     ],
-    "method": "Centro de cada lateral, sobre a borda traseira do nível superior (altura derivada do perfil estimado); posição lida em foto aérea.",
-    "uncertaintyM": 12
+    "method": "Centro em planta medido no LiDAR MDS 2020: faixa de 29–38 m sob a treliça, de z −10 a +15, centrada em z ≈ +2,5 (x ≈ 107 a leste e −112 a oeste). Altura da base estimada (a treliça cobre o topo do telão na vista de cima).",
+    "uncertaintyM": 3
    }
   },
   {
    "kind": "light-rig",
    "id": "refletores-leste",
    "label": "Treliça de refletores leste",
-   "description": "Treliça metálica de ~80 m acompanhando a curva, sobre mastros duplos externos. Geometria estimada a partir de fotos.",
+   "description": "Treliça metálica de ~99 m acompanhando a curva, topo a 49.5–51.9 m (medido no LiDAR 2020). Apoios estimados.",
    "pathXZ": [
     [
-     94.65,
-     -37.69
+     99.7,
+     -45.4
     ],
     [
-     96.31,
-     -28.42
+     102.6,
+     -35.6
     ],
     [
-     97.45,
-     -19.03
+     104.6,
+     -25.8
     ],
     [
-     98.1,
-     -9.56
+     106.1,
+     -16
     ],
     [
-     98.29,
-     -0.03
+     107.1,
+     -6.3
     ],
     [
-     98.05,
-     9.53
+     107.5,
+     3.5
     ],
     [
-     97.41,
-     19.1
+     107.2,
+     13.3
     ],
     [
-     96.37,
-     28.62
+     106.5,
+     23
     ],
     [
-     94.92,
-     38.05
+     105.1,
+     32.8
+    ],
+    [
+     103.2,
+     42.6
+    ],
+    [
+     100.5,
+     52.4
     ]
    ],
-   "heightM": 42.4,
+   "heightM": 51.1,
    "mastsXZ": [
     [
-     111.39,
-     -20.35
+     109.1,
+     -20
     ],
     [
-     111.36,
-     20.32
+     109.5,
+     19
     ]
    ],
    "existenceEvidence": {
@@ -1789,73 +1799,82 @@
      "wikipedia-pt",
      "commons-2014",
      "commons-2018",
-     "commons-aerial-2022"
+     "commons-aerial-2022",
+     "geosampa-mds-2020"
     ],
     "method": "Fotos mostram duas treliças metálicas sobre mastros duplos nas laterais; Wikipédia cita duas estruturas de 80 m (trecho não verificado literalmente)."
    },
    "geometryEvidence": {
-    "confidence": "ESTIMATED",
+    "confidence": "RECONSTRUCTED",
     "sourceIds": [
-     "commons-aerial-2022",
-     "commons-2014",
-     "commons-2018"
+     "geosampa-mds-2020",
+     "commons-aerial-2022"
     ],
-    "method": "Comprimento 80 m (Wikipédia, não verificado); altura, balanço e posição dos mastros estimados visualmente.",
-    "uncertaintyM": 15
+    "method": "Medido na nuvem LiDAR MDS 2020: linha central da faixa acima de 45 m a cada ~10 m, de z −46 a +54 (~100 m acompanhando a curva das laterais), topo 49,5–51,9 m acima do gramado (mediana 51 m), ~5 m de profundidade. Apoios em z ≈ −20 e +19: objetos de ~33 m vistos sob a treliça oeste (o lado leste fica oculto); posição estimada.",
+    "uncertaintyM": 2,
+    "note": "Resolve a evidência conflitante das fotos: as treliças são centradas nas laterais leste e oeste, não deslocadas em diagonal."
    }
   },
   {
    "kind": "light-rig",
    "id": "refletores-oeste",
    "label": "Treliça de refletores oeste",
-   "description": "Treliça metálica de ~80 m acompanhando a curva, sobre mastros duplos externos. Geometria estimada a partir de fotos.",
+   "description": "Treliça metálica de ~100 m acompanhando a curva, topo a 49.4–51.8 m (medido no LiDAR 2020). Apoios estimados.",
    "pathXZ": [
     [
-     -99.18,
-     37.56
+     -105.1,
+     -44.6
     ],
     [
-     -100.98,
-     28.23
+     -107.8,
+     -34.8
     ],
     [
-     -102.27,
-     18.86
+     -109.6,
+     -24.9
     ],
     [
-     -103.04,
-     9.47
+     -111,
+     -15.1
     ],
     [
-     -103.27,
-     0.04
+     -111.9,
+     -5.3
     ],
     [
-     -102.98,
-     -9.43
+     -112.1,
+     4.5
     ],
     [
-     -102.21,
-     -18.92
+     -111.7,
+     14.3
     ],
     [
-     -100.99,
-     -28.37
+     -110.9,
+     24.2
     ],
     [
-     -99.32,
-     -37.68
+     -109.3,
+     34
+    ],
+    [
+     -107.2,
+     43.8
+    ],
+    [
+     -104.5,
+     53.6
     ]
    ],
-   "heightM": 42.4,
+   "heightM": 51,
    "mastsXZ": [
     [
-     -116.19,
-     20.4
+     -112.6,
+     -20
     ],
     [
-     -116.13,
-     -20.38
+     -114.7,
+     19
     ]
    ],
    "existenceEvidence": {
@@ -1865,19 +1884,141 @@
      "wikipedia-pt",
      "commons-2014",
      "commons-2018",
-     "commons-aerial-2022"
+     "commons-aerial-2022",
+     "geosampa-mds-2020"
     ],
     "method": "Fotos mostram duas treliças metálicas sobre mastros duplos nas laterais; Wikipédia cita duas estruturas de 80 m (trecho não verificado literalmente)."
    },
    "geometryEvidence": {
-    "confidence": "ESTIMATED",
+    "confidence": "RECONSTRUCTED",
     "sourceIds": [
-     "commons-aerial-2022",
-     "commons-2014",
-     "commons-2018"
+     "geosampa-mds-2020",
+     "commons-aerial-2022"
     ],
-    "method": "Comprimento 80 m (Wikipédia, não verificado); altura, balanço e posição dos mastros estimados visualmente.",
-    "uncertaintyM": 15
+    "method": "Medido na nuvem LiDAR MDS 2020: linha central da faixa acima de 45 m a cada ~10 m, de z −46 a +54 (~100 m acompanhando a curva das laterais), topo 49,5–51,9 m acima do gramado (mediana 51 m), ~5 m de profundidade. Apoios em z ≈ −20 e +19: objetos de ~33 m vistos sob a treliça oeste (o lado leste fica oculto); posição estimada.",
+    "uncertaintyM": 2,
+    "note": "Resolve a evidência conflitante das fotos: as treliças são centradas nas laterais leste e oeste, não deslocadas em diagonal."
+   }
+  },
+  {
+   "kind": "pole-set",
+   "id": "postes-borda",
+   "label": "Postes na borda da fachada",
+   "description": "24 postes de ~33.4 m na borda da fachada, medidos no LiDAR 2020. Função não confirmada.",
+   "positionsXZ": [
+    [
+     -18.4,
+     -128.1
+    ],
+    [
+     -39.4,
+     -122.6
+    ],
+    [
+     -58.9,
+     -113.1
+    ],
+    [
+     -75.6,
+     -98.9
+    ],
+    [
+     -89.1,
+     -82.4
+    ],
+    [
+     -99.6,
+     -60.6
+    ],
+    [
+     -100.4,
+     69.4
+    ],
+    [
+     -89.9,
+     88.6
+    ],
+    [
+     -75.6,
+     107.9
+    ],
+    [
+     -60.1,
+     120.6
+    ],
+    [
+     -40.4,
+     129.6
+    ],
+    [
+     -19.1,
+     135.1
+    ],
+    [
+     2.6,
+     136.9
+    ],
+    [
+     36.4,
+     129.6
+    ],
+    [
+     55.4,
+     119.1
+    ],
+    [
+     71.1,
+     107.6
+    ],
+    [
+     85.4,
+     87.9
+    ],
+    [
+     95.1,
+     67.9
+    ],
+    [
+     94.6,
+     -60.4
+    ],
+    [
+     84.9,
+     -81.1
+    ],
+    [
+     71.6,
+     -98.1
+    ],
+    [
+     55.4,
+     -112.9
+    ],
+    [
+     34.9,
+     -122.4
+    ],
+    [
+     3.4,
+     -129.1
+    ]
+   ],
+   "topHeightM": 33.4,
+   "radiusM": 0.35,
+   "existenceEvidence": {
+    "confidence": "RECONSTRUCTED",
+    "sourceIds": [
+     "geosampa-mds-2020"
+    ],
+    "method": "Objetos isolados de ~2 m de diâmetro com topo a ~33 m acima do gramado (~6 m acima do parapeito), a cada ~20 m na borda da fachada, fora do trecho das treliças. Função não confirmada (provavelmente iluminação ou mastros)."
+   },
+   "geometryEvidence": {
+    "confidence": "RECONSTRUCTED",
+    "sourceIds": [
+     "geosampa-mds-2020"
+    ],
+    "method": "Posição do ponto mais alto de cada objeto no raster de 0,25 m; espessura estimada.",
+    "uncertaintyM": 1
    }
   },
   {

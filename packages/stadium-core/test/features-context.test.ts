@@ -21,6 +21,22 @@ describe('elementos complementares (features)', () => {
     expect(r.existenceEvidence.confidence).toBe('DOCUMENTED');
     expect(r.geometryEvidence.confidence).toBe('ESTIMATED');
   });
+  it('treliças de refletores medidas no LiDAR: centradas nas laterais, ~100 m, topo 49–53 m', () => {
+    const rigs = pack.features.filter((f) => f.kind === 'light-rig');
+    expect(rigs).toHaveLength(2);
+    for (const r of rigs) {
+      if (r.kind !== 'light-rig') continue;
+      const zs = r.pathXZ.map((q) => q[1]);
+      expect(Math.abs((Math.min(...zs) + Math.max(...zs)) / 2)).toBeLessThan(10); // não em diagonal
+      let len = 0;
+      for (let i = 1; i < r.pathXZ.length; i++) len += Math.hypot(r.pathXZ[i]![0] - r.pathXZ[i - 1]![0], r.pathXZ[i]![1] - r.pathXZ[i - 1]![1]);
+      expect(len).toBeGreaterThan(90);
+      expect(len).toBeLessThan(110);
+      expect(r.heightM).toBeGreaterThan(49);
+      expect(r.heightM).toBeLessThan(53);
+      expect(r.geometryEvidence.confidence).toBe('RECONSTRUCTED');
+    }
+  });
   it('telões usam a dimensão documentada e não participam da oclusão', () => {
     const boards = pack.features.filter((f) => f.kind === 'video-board');
     expect(boards).toHaveLength(2);
@@ -29,7 +45,8 @@ describe('elementos complementares (features)', () => {
       expect([b.widthM, b.heightM]).toEqual([20.16, 7.68]);
       expect(b.occludes).toBe(false);
       expect(b.existenceEvidence.confidence).toBe('DOCUMENTED');
-      expect(b.geometryEvidence.confidence).toBe('ESTIMATED');
+      expect(b.geometryEvidence.confidence).toBe('RECONSTRUCTED'); // centro medido no LiDAR; altura estimada
+      expect(Math.abs(b.centerXZ[0])).toBeGreaterThan(100);
     }
   });
   it('telões ficam nos lados leste (+X) e oeste (−X), como a fonte descreve', () => {

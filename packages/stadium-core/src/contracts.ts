@@ -217,6 +217,8 @@ export const VenueFeature = z.discriminatedUnion('kind', [
     topHeightM: z.number().positive(),
     offsetM: z.number(),
   }),
+  /** Conjunto de postes verticais iguais (ex.: na borda da fachada). Topo medido acima do gramado. */
+  z.object({ ...FeatureBase, kind: z.literal('pole-set'), positionsXZ: z.array(XZ).min(1), topHeightM: z.number().positive(), radiusM: z.number().positive() }),
   /** Pintura de piso como área (polígono), desenhada na ordem do array. */
   z.object({ ...FeatureBase, kind: z.literal('ground-paint'), polygonXZ: z.array(XZ).min(3), color: z.string().regex(/^#[0-9a-f]{6}$/i) }),
   z.object({ ...FeatureBase, kind: z.literal('track-decoration'), pathXZ: z.array(XZ).min(2), widthM: z.number().positive(), colors: z.array(z.string().regex(/^#[0-9a-f]{6}$/i)).min(1) }),
