@@ -137,3 +137,25 @@ Cada entrada registra o que foi executado, o resultado real e o que **não** foi
 - Verificação: `npm test` 153/153; typecheck limpo; `venue:validate` com 2 layouts válidos. E2E de `app`, `a11y` e `features` nos dois projetos: 28 aprovados, 3 pulados e 3 falhas. (1) "link compartilhável" falhou com a suíte em paralelo e passou sozinho. (2–3) O teste novo de perda de contexto tinha erro no próprio teste: com o contexto perdido, `getExtension` devolve null, então `restoreContext()` nunca era chamado. Corrigido guardando a extensão. Depois disso, os 4 testes novos passaram no desktop e no celular (8/8). Capturas de placas, telão, nuvens e noite conferidas.
 - Continuação: RF08 (sensibilidade do 1º lugar) no core (`topSensitivity`) e na aba Recomendar; 158 unitários. O E2E de recomendação passou no desktop e no celular. Prédios do LiDAR que encostam na fachada: seis contornos, todos com 95–100% da área fora do estádio. São estruturas vizinhas reais, não restos da fachada, e ficam no entorno. Imagens do README refeitas, com uma nova captura de jogo noturno (`media.spec`, 12,7 min).
 - E2E completo da branch `feat/ambience-prd-gaps` (commit `d0cd27c`, desktop e celular): 33 aprovados, 5 pulados (previstos: só desktop ou sem `MEDIA_DIR`) e nenhuma falha, em 22 min.
+
+## 2026-12-20 — ciclo 11 (merge da PR #3, segurança das entradas, toque, importação de packs, dogfood do Assertiva)
+- Antes: a PR #3 foi integrada na `main` (`07c229d`) a pedido do dono, depois do E2E completo sem falhas. O trabalho seguiu em `feat/cycle-11`.
+- Segurança das entradas ([relatório](security-review-inputs-2026-12-20.md)):
+  - preço a partir de R$ 100.000,00 apagava todos os preços salvos na leitura seguinte;
+  - listas guardadas agora são validadas entrada a entrada, e as configurações campo a campo;
+  - `?venue=` com chaves do protótipo não quebra mais a carga;
+  - o aviso de versão de link não ecoa mais o texto do link;
+  - links dos packs só aceitam https.
+- RF02: E2E de toque com eventos reais via CDP no Pixel 7 emulado.
+- M12: importação de venue pack de arquivo (só no navegador, mesmo schema, orçamento de tamanho e geometria) e exportação do pack em uso. A troca de venue em tempo de execução revelou que a planta 2D guardava o nível entre estádios (quebrava); corrigido.
+- Dogfood do Assertiva 1.2.0 neste repositório (auditoria estática e com execução, em cópia descartável):
+  - a primeira execução gravou 235 arquivos de cache do vitest 5 em `node_modules/.vitest-cache` daqui, pelo `node_modules` ligado, e terminou sem relatório; o cache é ignorado pelo Git e foi o único efeito;
+  - corrigido no Assertiva (PR #27), junto com outras quatro falhas e uma limitação desatualizada.
+  - Achados que procediam aqui:
+    - o teste contra o SunCalc tinha todas as asserções atrás de uma condição; agora exige ≥ 36 de 48 comparações;
+    - dois `toThrow()` genéricos agora exigem `RangeError`.
+  - Achados rejeitados (leitura errada do Assertiva, corrigida lá): checagens de sinal tratadas como oráculo fraco; `.status` de domínio lido como status HTTP.
+- README refeito com o GIF e a galeria no topo. Card da aba Fontes atualizado e restrito ao Morumbi.
+- Verificação:
+  - `npm test` 180/180; typecheck limpo; `venue:validate` com 2 layouts válidos.
+  - E2E completo da branch (desktop e celular): 36 aprovados, 6 pulados (previstos: só desktop, só celular ou sem `MEDIA_DIR`) e nenhuma falha, em 26,9 min.

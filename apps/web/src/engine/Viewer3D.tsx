@@ -38,7 +38,8 @@ export function Viewer3D() {
     }
     rendererRef.current = r;
     let alive = true;
-    if (venue.pack.id in VENUES) void loadContext(venue.pack.id as VenueId).then((ctx) => { if (alive && ctx) r!.setContext(ctx, venue.pack.gates); });
+    // entorno (OSM/LiDAR) só para o pack do repositório: um pack importado com o mesmo id não herda o entorno
+    if (venue.origin === 'bundled' && Object.hasOwn(VENUES, venue.pack.id)) void loadContext(venue.pack.id as VenueId).then((ctx) => { if (alive && ctx) r!.setContext(ctx, venue.pack.gates); });
     r.controls.reducedMotion = useApp.getState().settings.reducedMotion;
     r.onPick = (p) => {
       const st = useApp.getState();

@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { decodeShare, resolvePosition } from '@m360/stadium-core';
-import { loadVenue, venueIdFromLocation, type LoadedVenue, VenueLoadError } from '../data/venues.ts';
+import { loadVenue, loadVenueFromFile, venueIdFromLocation, type LoadedVenue, VenueLoadError } from '../data/venues.ts';
 import { AnalysisClient } from '../workers/client.ts';
 import { useApp, type PanelTab } from '../state/store.ts';
 import { VenueContext } from './context.tsx';
@@ -33,22 +33,48 @@ export function App() {
   const [clients, setClients] = useState<{ analysis: AnalysisClient | null; batch: AnalysisClient | null }>({ analysis: null, batch: null });
   const s = useApp();
 
+  const activate = useCallback((v: LoadedVenue) => {
+    setVenue(v);
+    useApp.setState({ venueId: v.pack.id });
+    try {
+      setClients({ analysis: new AnalysisClient(v.pack), batch: new AnalysisClient(v.pack) });
+    } catch {
+      setClients({ analysis: null, batch: null });
+    }
+  }, []);
+
   useEffect(() => {
     useApp.getState().setWebgl(detectWebGL());
     const id = venueIdFromLocation(location.search);
     loadVenue(id)
-      .then((v) => {
-        setVenue(v);
-        useApp.setState({ venueId: v.pack.id });
-        try {
-          setClients({ analysis: new AnalysisClient(v.pack), batch: new AnalysisClient(v.pack) });
-        } catch {
-          setClients({ analysis: null, batch: null });
-        }
-        applyHash(v);
-      })
+      .then((v) => { activate(v); applyHash(v); })
       .catch((e) => setError(e instanceof VenueLoadError ? e.message : 'Falha inesperada ao carregar o estádio.'));
-  }, []);
+  }, [activate]);
+
+  /** Seleção, comparação e heatmap pertencem ao estádio anterior: voltam ao início na troca. */
+  const resetSelection = () => {
+    if (location.hash) history.replaceState(null, '', `${location.pathname}${location.search}`);
+    useApp.setState({
+      selectedSectorId: null, selectedLevelId: null, positionId: null, compareIds: [null, null], hoverSectorId: null,
+      hiddenLevels: [], heat: 'none', heatRange: null, mode: 'orbit', tab: 'explorar',
+    });
+  };
+  const importPack = useCallback(async (file: File): Promise<string | null> => {
+    try {
+      const v = await loadVenueFromFile(file);
+      resetSelection();
+      activate(v);
+      useApp.getState().notify(`Pack "${v.pack.name}" carregado deste arquivo. Não foi verificado pelo projeto.`);
+      return null;
+    } catch (e) {
+      return e instanceof VenueLoadError ? e.message : 'Falha inesperada ao ler o arquivo.';
+    }
+  }, [activate]);
+  const restoreBundled = useCallback(() => {
+    loadVenue(venueIdFromLocation(location.search))
+      .then((v) => { resetSelection(); activate(v); useApp.getState().notify('De volta aos dados do projeto.'); })
+      .catch(() => useApp.getState().notify('Falha ao recarregar os dados do projeto.'));
+  }, [activate]);
 
   useEffect(() => () => { clients.analysis?.dispose(); clients.batch?.dispose(); }, [clients]);
 
@@ -80,7 +106,7 @@ export function App() {
 
   useEffect(() => { document.documentElement.classList.toggle('hc', s.settings.highContrast); }, [s.settings.highContrast]);
 
-  const ctx = useMemo(() => (venue ? { venue, analysis: clients.analysis, batch: clients.batch, rendererRef } : null), [venue, clients]);
+  const ctx = useMemo(() => (venue ? { venue, analysis: clients.analysis, batch: clients.batch, rendererRef, importPack, restoreBundled } : null), [venue, clients, importPack, restoreBundled]);
 
   if (error) {
     return (
@@ -113,7 +139,9 @@ export function App() {
               <small>{venue.pack.kind === 'synthetic' ? 'Venue sintético de teste' : `${venue.pack.officialName ?? venue.pack.name}`}</small>
             </div>
           </div>
-          <span className="badge-unofficial" title={venue.pack.disclaimer}>Projeto independente · não oficial</span>
+          {venue.origin === 'imported'
+            ? <span className="badge-unofficial badge-imported" title={`Arquivo ${venue.fileName ?? ''}: lido só neste navegador, não verificado pelo projeto.`}>Pack importado · não verificado</span>
+            : <span className="badge-unofficial" title={venue.pack.disclaimer}>Projeto independente · não oficial</span>}
         </header>
         <main className="main">
           <section className="stage" aria-label={show3d ? 'Visualização do estádio' : 'Planta do estádio'}>

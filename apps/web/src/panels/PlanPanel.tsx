@@ -1,4 +1,5 @@
 import { encodeShare } from '@m360/stadium-core';
+import { IMPORTED_SHARE_MSG } from '../data/venues.ts';
 import { useVenue } from '../app/context.tsx';
 import { useApp } from '../state/store.ts';
 import { ConfidenceChip, EvidenceLine } from '../components/common.tsx';
@@ -12,6 +13,7 @@ export function PlanPanel() {
   const sectorsByGate = (gid: string) => model.sectors.filter((x) => x.gateIds.includes(gid)).map((x) => x.name);
 
   const sharePlan = async () => {
+    if (venue.origin === 'imported') { s.notify(IMPORTED_SHARE_MSG); return; }
     const hash = encodeShare({ venue: pack.id, pack: pack.packVersion, layout: model.layout.id, ...(s.positionId ? { pos: s.positionId } : {}), posture: s.posture, when: s.scenario.when });
     try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}${location.search}#${hash}`); s.notify('Plano copiado (sem dados pessoais).'); }
     catch { history.replaceState(null, '', `#${hash}`); s.notify('Link na barra de endereço.'); }

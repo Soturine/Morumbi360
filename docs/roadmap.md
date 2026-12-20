@@ -17,7 +17,7 @@ Nenhum marco é "concluído": todos ainda têm gates sem evidência, como GPU re
 | M1 | Fundação: workspace, contratos, fixture sintética, testes matemáticos | Avançado | Contratos Zod 1.1.0, venue sintético, 158 unitários | CI remoto não configurado |
 | M2 | Modelo do Morumbi: perfis, campo, exterior/interior, níveis | Avançado | Contornos OSM (RMSE 0,2 m); relevo, perfis do térreo e do superior, interior, treliças, telões, postes, prédios e árvores medidos no LiDAR 2020 do GeoSampa (ADR-028/029) | Perfil do intermediário estimado; B11 (comparação com fotos calibradas) BLOCKED |
 | M3 | Setores, fileiras, posições, câmeras, ocupação | Parcial | IDs virtuais estáveis, invariantes testados | Limites angulares dos setores estimados; sem numeração real de assentos |
-| M4 | UX: órbita, 2D, toque, transições, acessibilidade, fallback | Avançado | E2E em desktop e celular, axe, órbita pelo teclado e perda de contexto WebGL testadas | Leitor de tela real; gestos de toque em E2E; dispositivos físicos |
+| M4 | UX: órbita, 2D, toque, transições, acessibilidade, fallback | Avançado | E2E em desktop e celular, axe, órbita pelo teclado, gestos de toque (um dedo e pinça) e perda de contexto WebGL testados | Leitor de tela real; dispositivos físicos |
 | M5 | Comparador, métricas, raycasting, heatmaps, recomendação | Avançado, com lacunas | B05 PASS, oráculos analíticos, GAP-03 corrigido, incerteza por métrica na tela | Validação das métricas com fotos reais autorizadas |
 | M6 | Ambiente: luz, sol, sombra, torcida, áudio | Avançado | Sol ≤ 0,05° contra SunCalc; sombra geométrica; linha do tempo de sol e sombra; jogo noturno e nuvens ilustrativos | Torcida e jogadores ilustrativos; orçamento de performance em GPU real (B06) |
 | M7 | Planejamento: preços com fonte, favoritos, links, canal oficial | Parcial | Favoritos, histórico opcional e links (E2E); preços só do usuário (ADR-016); portões com logradouro | Partidas e preços com fonte autorizada; posição de 4 portões |
@@ -25,7 +25,7 @@ Nenhum marco é "concluído": todos ainda têm gates sem evidência, como GPU re
 | M9 | Qualificação | Parcial | npm audit 0; axe 0; auditoria externa respondida; benchmarks em árvore limpa; E2E completo antes do merge da PR #2 | B01–B04 e B06–B09 em GPU real; usabilidade (B12); revisão de segurança completa |
 | M10 | Versão pública | Pendente | — | Decisão do dono, revisão de direitos (marca, ODbL, GeoSampa) e gates do M9 |
 | M11 | Comunidade | Pendente | — | Backend, moderação e LGPD |
-| M12 | Editor/CLI de venue packs | Parcial | `npm run venue:validate -- <arquivo|pasta>` valida qualquer pack e resume a evidência por classe (testado) | Editor visual, importação e exportação |
+| M12 | Editor/CLI de venue packs | Parcial | `npm run venue:validate -- <arquivo|pasta>` valida qualquer pack e resume a evidência por classe; o app importa um pack de arquivo (só no navegador, mesmo schema, orçamento de tamanho e geometria) e exporta o pack em uso (testados, unitário e E2E) | Editor visual |
 | M13 | Segundo estádio e eventos | Parcial (preparado) | Venue sintético roda no mesmo motor | Segundo estádio real com fontes; layouts de show |
 | M14 | Fotogrametria, 3DGS, VR/AR | Pendente | — | Dados, licenças e orçamento |
 | M15 | Sandbox ou integração de bilheteria | Pendente | B13 NOT_APPLICABLE | Decisão do dono; sem pagamento real nem QR válido |

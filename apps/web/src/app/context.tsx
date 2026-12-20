@@ -10,6 +10,10 @@ export interface VenueCtx {
   /** Worker para grades de heatmap e lotes (longos). */
   readonly batch: AnalysisClient | null;
   readonly rendererRef: { current: StadiumRenderer | null };
+  /** Troca o estádio por um venue pack escolhido pelo usuário; devolve a mensagem de erro, ou null quando deu certo. */
+  readonly importPack?: (file: File) => Promise<string | null>;
+  /** Volta para o pack do repositório. */
+  readonly restoreBundled?: () => void;
 }
 
 export const VenueContext = createContext<VenueCtx | null>(null);

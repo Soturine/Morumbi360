@@ -9,12 +9,12 @@ Valores de "Situação":
 - **BLOCKED:** depende de algo externo.
 - **N/A:** fora do escopo atual.
 
-"Unit" = `npm test` (158 aprovados) e "E2E" = Playwright em desktop e celular (resultado do ciclo 10 no [BUILD_LEDGER](BUILD_LEDGER.md)).
+"Unit" = `npm test` (172 aprovados) e "E2E" = Playwright em desktop e celular (resultado do ciclo 10 no [BUILD_LEDGER](BUILD_LEDGER.md)).
 
 | Requisito | Caso | Evidência (arquivo › teste) | Situação | Lacuna |
 |---|---|---|---|---|
 | RF01 exterior/interior e fontes | TC-GEO-01 | `bowl.test.ts` (fileiras monotônicas, posições dentro da envoltória), `frames.test.ts` (projeção vs Karney), `features-context.test.ts`, matriz de fidelidade | PARCIAL | Perfis ESTIMATED; B11 BLOCKED (sem medidas ou fotos calibradas) |
-| RF02 órbita, zoom, teclado, toque, níveis | TC-UI-01 | `app.spec.ts` › carrega sem erros; clique no 3D escolhe posição; órbita pelo teclado (setas e +/−) | PARCIAL | Gestos de toque (pinça) sem E2E dedicado |
+| RF02 órbita, zoom, teclado, toque, níveis | TC-UI-01 | `app.spec.ts` › carrega sem erros; clique no 3D escolhe posição; órbita pelo teclado (setas e +/−); gestos de toque com eventos reais de toque via CDP no Pixel 7 emulado (um dedo gira e inclina, pinça aproxima e afasta sem girar) | PASS | Toque emulado no Chromium; falta conferir em aparelho físico |
 | RF03 planta 2D sincronizada, sem WebGL | TC-UI-02 | `app.spec.ts` › lista e planta 2D compartilham a seleção; sem WebGL: planta 2D funcional | PASS | — |
 | RF04 / RN01–03 IDs, ocupação livre | TC-SEAT-01 | `bowl.test.ts` › ID virtual ida e volta; ID independe de setor/GPU; `app.spec.ts` › Morumbi: grupos só região | PASS (posições virtuais) | Sem numeração real de assentos (não há fonte) |
 | RF05 primeira pessoa, FOV, postura | TC-CAM-01 | `analysis.test.ts` › câmera (pose, FOV, postura); `app.spec.ts` › modo assento e Esc | PASS | Comparação com foto real do lugar: NOT_RUN |
@@ -28,12 +28,12 @@ Valores de "Situação":
 | RF13 / RN02 / RN04 preços e canal oficial | TC-EVT-01 | `app.spec.ts` › canal oficial com rel seguro; recomendação com preço do usuário; `local.test.ts` › GAP-04 | PARCIAL | Partidas e preços com fonte autorizada não existem (ADR-016) |
 | RF14 portões, acessos, serviços | TC-POI-01 | `bowl.test.ts` › portões OSM 4–6 a leste; `gates.test.ts` (logradouros, trechos de rua, Portão 12) | PARCIAL | Posição dos portões 2/15/16/18; banheiros, alimentação e rotas acessíveis sem fonte |
 | RF15 comunidade | TC-COMM-01 | — | N/A | M11 |
-| RF16 editor | TC-EDIT-01 | `validate.test.ts` › CLI `venue:validate` aceita pack por caminho e falha em pack inválido, JSON quebrado e arquivo inexistente | PARCIAL | Validação genérica pronta; edição visual, importação e exportação pendentes (M12) |
+| RF16 editor | TC-EDIT-01 | `validate.test.ts` › CLI `venue:validate`; `pack-import.test.ts` › orçamento (tamanho, números, níveis, fileiras, raio, campo), JSON quebrado e fundo, propriedade "nunca lança"; `app.spec.ts` › pack importado carrega, arquivo inválido é recusado, link bloqueado, volta ao Morumbi | PARCIAL | Importação e exportação prontas; edição visual pendente (M12) |
 | RF17 segundo venue e layouts | TC-VENUE-01 | `contracts.test.ts` › packs versionados válidos (Morumbi e sintético); `app.spec.ts` › venue sintético | PARCIAL | Segundo estádio real |
 | RF18 VR/AR/experimental | TC-EXP-01 | — | N/A | M14 |
 | RF19 / RN09 sandbox de bilheteria | TC-HOLD-01 | — | N/A | M15; B13 NOT_APPLICABLE |
 | RF20 integração autorizada | TC-INT-01 | — | N/A | Fora do MVP |
-| RN10 / RNF04 / RNF05 direitos, dados, segurança | TC-SEC-01 | `npm audit` 0; CSP de produção (ADR-015); `data-licensing.test.ts`; `contracts.test.ts` › JSON não estruturado; `environment-planning.test.ts` › entradas malformadas | PARCIAL | Revisão de segurança completa e revisão de marca antes de publicar |
+| RN10 / RNF04 / RNF05 direitos, dados, segurança | TC-SEC-01 | `npm audit` 0; CSP de produção (ADR-015); `data-licensing.test.ts`; `contracts.test.ts` › JSON não estruturado; `environment-planning.test.ts` › entradas malformadas; revisão das entradas do ciclo 11 ([relatório](security-review-inputs-2026-12-20.md)): `security.test.ts` e `share-security.test.ts` | PARCIAL | Revisão de marca e de licenças antes de publicar; teste de intrusão por terceiros |
 | RNF01 performance | TC-PERF-01 | `docs/quality/benchmarks/core-2026-12-19-28dcbc8.json` (B05, B10) | PARCIAL | B01–B04, B06–B09 NOT_RUN (GPU real) |
 | RNF02 / RNF03 acessibilidade e robustez | TC-A11Y-01 | `a11y.spec.ts` (axe WCAG A/AA, 7 abas, desktop e celular); fallback sem WebGL; `app.spec.ts` › perda do contexto WebGL (aviso aparece e some); `client.test.ts` (falha do worker) | PARCIAL | Leitor de tela real |
 | RNF06 / RNF07 determinismo, pt-BR, responsividade | TC-QUAL-01 | `bowl.test.ts` › determinismo; `venue:build` determinístico (saída idêntica byte a byte, ciclo 5); E2E desktop e celular | PASS | i18n não implementado (só pt-BR) |

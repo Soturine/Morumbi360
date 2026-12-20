@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 async function open(page: Page, url = './') {
@@ -135,6 +136,89 @@ test('órbita pelo teclado: setas giram e inclinam, + e − aproximam e afastam'
   expect(d.radius).toBeLessThan(c.radius);
   await page.keyboard.press('-');
   expect((await orbitGoal(page)).radius).toBeGreaterThan(d.radius);
+});
+
+test('gestos de toque: um dedo gira e inclina, pinça aproxima e afasta (RF02)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'toque real só no projeto de celular (Pixel 7, hasTouch)');
+  const errors = await open(page);
+  await page.waitForFunction(() => !!(window as unknown as { __m360?: unknown }).__m360);
+  // ponto do canvas que não esteja coberto pelo painel, pela barra ou por botões
+  const pt = await page.evaluate(() => {
+    const c = document.querySelector('canvas.gl')!.getBoundingClientRect();
+    for (let fy = 0.3; fy < 0.7; fy += 0.05) for (let fx = 0.3; fx <= 0.7; fx += 0.1) {
+      const x = c.left + c.width * fx, y = c.top + c.height * fy;
+      const ok = [[0, 0], [-130, 0], [130, 0], [0, 60]].every(([dx, dy]) => document.elementFromPoint(x + dx!, y + dy!)?.matches('canvas.gl'));
+      if (ok) return { x: Math.round(x), y: Math.round(y) };
+    }
+    return null;
+  });
+  expect(pt, 'área livre do canvas para tocar').not.toBeNull();
+  const { x, y } = pt!;
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', pts: [number, number][]) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([px, py], id) => ({ x: px, y: py, id })) });
+  const steps = async (from: [number, number][], to: [number, number][], n = 8) => {
+    for (let i = 1; i <= n; i++) await touch('touchMove', from.map(([fx, fy], k) => [fx + ((to[k]![0] - fx) * i) / n, fy + ((to[k]![1] - fy) * i) / n] as [number, number]));
+  };
+
+  // um dedo para a direita: gira (theta aumenta 0,005 rad por pixel)
+  const a = await orbitGoal(page);
+  await touch('touchStart', [[x, y]]);
+  await steps([[x, y]], [[x + 100, y]]);
+  await touch('touchEnd', []);
+  const b = await orbitGoal(page);
+  expect(b.theta - a.theta).toBeGreaterThan(0.3);
+  expect(b.radius).toBeCloseTo(a.radius, 5);
+
+  // um dedo para baixo: inclina (phi diminui)
+  await touch('touchStart', [[x, y]]);
+  await steps([[x, y]], [[x, y + 60]]);
+  await touch('touchEnd', []);
+  const c = await orbitGoal(page);
+  expect(c.phi).toBeLessThan(b.phi);
+
+  // pinça abrindo: aproxima; fechando: afasta. A órbita não deve girar durante a pinça.
+  await touch('touchStart', [[x - 30, y], [x + 30, y]]);
+  await steps([[x - 30, y], [x + 30, y]], [[x - 120, y], [x + 120, y]]);
+  await touch('touchEnd', []);
+  const d = await orbitGoal(page);
+  expect(d.radius).toBeLessThan(c.radius * 0.8);
+  expect(Math.abs(d.theta - c.theta)).toBeLessThan(0.05);
+  await touch('touchStart', [[x - 120, y], [x + 120, y]]);
+  await steps([[x - 120, y], [x + 120, y]], [[x - 30, y], [x + 30, y]]);
+  await touch('touchEnd', []);
+  expect((await orbitGoal(page)).radius).toBeGreaterThan(d.radius * 1.5);
+  expect(errors).toEqual([]);
+});
+
+test('venue pack importado: carrega só no navegador, recusa arquivo inválido, bloqueia link e volta ao Morumbi (M12)', async ({ page }) => {
+  const errors = await open(page);
+  await page.waitForFunction(() => !!(window as unknown as { __m360?: unknown }).__m360);
+  await tab(page, 'Ajustes');
+  const file = page.getByLabel('Abrir venue pack de um arquivo JSON');
+
+  // arquivo recusado: JSON quebrado
+  await file.setInputFiles({ name: 'quebrado.json', mimeType: 'application/json', buffer: Buffer.from('{"schemaVersion":') });
+  await expect(page.getByRole('alert', { name: 'Pack recusado' })).toContainText('não é um JSON válido');
+
+  // pack válido de outro estádio (o oval sintético do repositório)
+  const synth = readFileSync(new URL('../../../venues/synthetic-oval/venue.json', import.meta.url));
+  await file.setInputFiles({ name: 'oval.venue.json', mimeType: 'application/json', buffer: synth });
+  await expect(page.getByText('Pack importado · não verificado')).toBeVisible({ timeout: 30000 });
+  await expect(page.getByRole('alert', { name: 'Pack recusado' })).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __m360: { venue: { pack: { id: string } } } }).__m360.venue.pack.id)).toBe('synthetic-oval');
+
+  // link compartilhável bloqueado para pack importado
+  await tab(page, 'Planejar');
+  await page.getByRole('button', { name: /compartilhar|copiar/i }).first().click();
+  await expect(page.getByRole('status').filter({ hasText: 'não funcionam com um pack importado' })).toBeVisible();
+
+  // volta aos dados do projeto
+  await tab(page, 'Ajustes');
+  await page.getByRole('button', { name: 'Voltar aos dados do projeto' }).click();
+  await expect(page.getByText('Projeto independente · não oficial').first()).toBeAttached({ timeout: 30000 });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __m360: { venue: { pack: { id: string } } } }).__m360.venue.pack.id)).toBe('morumbi');
+  expect(errors).toEqual([]);
 });
 
 test('perda do contexto WebGL: aviso aparece e some quando o contexto volta, sem erro', async ({ page }) => {

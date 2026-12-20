@@ -45,6 +45,7 @@ a { color: #ff8a8f; }
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.2px; }
 .brand small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+.badge-unofficial.badge-imported { color: #ffd27a; border-color: #b8860b; }
 .badge-unofficial { margin-left: auto; font-size: 12px; color: var(--muted); border: 1px solid var(--line); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
 .main { display: grid; grid-template-columns: 1fr var(--sidebar); min-height: 0; }
 .stage { position: relative; min-width: 0; min-height: 0; background: #0a0b0d; }
@@ -145,6 +146,7 @@ th { color: var(--muted); font-weight: 600; }
   .minimap { display: none; }
   .seatbar { bottom: calc(92px + 10px); right: 12px; }
   .badge-unofficial { display: none; }
+  .badge-unofficial.badge-imported { display: inline-block; }
   .tabs button { padding: 10px 8px; }
 }
 @media (prefers-reduced-motion: reduce) {

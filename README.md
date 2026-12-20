@@ -1,61 +1,96 @@
-# Morumbi360
+<div align="center">
 
-> Conheça seu lugar. Viva o Morumbi.
+# 🏟️ Morumbi360
 
-Explorador 3D/2D independente e **não oficial** do Estádio Cícero Pompeu de Toledo (Morumbi/MorumBIS). Mostra a vista de cada setor, o sol e a sombra no horário do jogo e ajuda o torcedor a escolher onde sentar. O motor é genérico: o Morumbi é o primeiro estádio, não o único possível.
+### Conheça seu lugar. Viva o Morumbi.
 
-## Para que serve
+**Veja o campo de qualquer setor, descubra se o seu lugar pega sol ou sombra no horário do jogo e escolha onde sentar, antes de comprar o ingresso.**
 
-A pergunta que o projeto responde é **"como é a vista deste lugar, e qual lugar combina comigo?"**. A ideia é responder antes de comprar o ingresso ou de chegar ao estádio.
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![React 19](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest_+_fast--check-6E9F18?logo=vitest&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright_E2E-2EAD33?logo=playwright&logoColor=white)
+![Dados](https://img.shields.io/badge/dados-LiDAR_GeoSampa_+_OSM-c8102e)
+![Não oficial](https://img.shields.io/badge/projeto-independente_e_n%C3%A3o_oficial-555)
+
+<img src="docs/media/orbita.gif" alt="Órbita de 360° em volta do Morumbi, com o entorno medido no LiDAR" width="100%">
+
+<sub>Órbita em volta do estádio no app rodando no navegador. Relevo, prédios e árvores medidos na nuvem LiDAR 2020 da Prefeitura de São Paulo.</sub>
+
+</div>
+
+---
+
+## 📸 Por dentro do app
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/06-jogo-noturno.png" alt="Jogo noturno"><br><b>🌙 Jogo noturno</b>: refletores, telões, anel de LED e placas acesos.</td>
+    <td width="50%"><img src="docs/media/02-visao-do-lugar.png" alt="Visão do lugar"><br><b>👀 Visão do lugar</b>: a vista na altura dos olhos, com as métricas da posição.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/03-mapa-de-sombra.png" alt="Mapa de sombra"><br><b>☀️ Sol e sombra</b>: mapa de calor por assento para a data e a hora do jogo.</td>
+    <td><img src="docs/media/04-recomendacao.png" alt="Recomendação"><br><b>🎯 Recomendação</b>: você escolhe os critérios, e o app explica cada sugestão.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/01-visao-geral.png" alt="Visão geral"><br><b>🗺️ Visão geral</b>: estádio, entorno e lista de setores.</td>
+    <td><img src="docs/media/05-planta-2d.png" alt="Planta 2D"><br><b>📐 Planta 2D</b>: sincronizada com o 3D; funciona até sem WebGL.</td>
+  </tr>
+</table>
+
+<sub>Capturas em desktop (1440×900). O conteúdo das telas é ilustrativo, sem anúncios reais. Escudo e letreiro sob a autorização de uso privado da <a href="docs/decisions/adr-log.md">ADR-021</a>. Mapa e ruas: © OpenStreetMap contributors (ODbL). Relevo, prédios e árvores: © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (GeoSampa).</sub>
+
+---
+
+## ⚡ O que dá para fazer
+
+| | |
+|---|---|
+| 🏟️ **Explorar em 3D** | Órbita livre em 360°, atalhos de câmera (aérea, lados, fachada) e níveis térreo, intermediário e superior que podem ser ocultados. Inclui telões, anel de LED, treliças de refletores, placas de LED, bancos, tribunas, escudo, letreiro, pista e raias, túneis, fosso e portões. |
+| 👀 **Sentar no lugar** | Câmera na altura dos olhos, sentado ou em pé, com campo de visão ajustável. Mostra a porcentagem do gramado visível, o C-value (a linha de visão por cima da cabeça da fileira da frente) e a margem de incerteza de cada medida. |
+| ☀️ **Sol e sombra** | Calculados para a data e a hora do jogo, com mapa de calor por assento e uma linha do tempo do seu lugar, de 30 min antes do início até o fim do jogo. |
+| 🎯 **Recomendação explicável** | Você pesa vista, sombra, distância e preço anotado. O app diz por que sugeriu cada lugar, onde faltam dados e se o 1º lugar muda quando os pesos mudam. Também encontra lugares lado a lado para um grupo. |
+| ⚖️ **Comparar** | Dois lugares com as vistas lado a lado. |
+| 🔗 **Guardar e compartilhar** | Favoritos, preços anotados, histórico opcional e links que reabrem a mesma vista. Tudo fica no navegador, sem conta e sem servidor. |
+| 🌙 **Ambientação** | Torcida, bandeiras, jogadores, som de estádio, nuvens opcionais e jogo noturno com tudo aceso. É ilustração, não simulação. |
+| 📚 **Fontes à vista** | Um painel mostra de onde veio cada dado e o grau de confiança dele. |
+
+---
+
+## 🎯 Para que serve
+
+A pergunta que o projeto responde é **"como é a vista deste lugar, e qual lugar combina comigo?"**, antes de comprar o ingresso ou de chegar ao estádio.
 
 - **Para o torcedor:**
-  - ver o campo a partir de qualquer setor;
-  - saber se o lugar fica ao sol ou na sombra;
-  - comparar opções e achar lugares juntos para um grupo;
+  - ver o campo de qualquer setor;
+  - saber se o lugar pega sol;
+  - comparar opções e achar lugares juntos para o grupo;
   - seguir para o canal oficial de venda.
 - **Para quem desenvolve:** um motor de estádio reutilizável.
   - Cada estádio é um *venue pack*: dados versionados em que cada medida traz a fonte e o grau de confiança.
   - Para outro estádio, basta um novo pack; o motor não muda.
 
-## Funcionalidades
+## 🧭 Fiel ao estádio, sem inventar
 
-- **Exploração 3D:**
-  - órbita livre em 360° e atalhos de câmera (aérea, lados, fachada);
-  - níveis térreo, intermediário e superior que podem ser ocultados;
-  - elementos do estádio: telões, anel de LED, treliças de refletores medidas no LiDAR, placas de LED à beira do campo, bancos de reservas, tribunas, escudo, letreiro, pista de atletismo e raias, túneis dos jogadores, fosso, a pintura em ondas ao redor do campo e os portões de acesso;
-  - entorno com ruas, prédios, casas e árvores, sobre o relevo real do terreno.
-- **Planta 2D sincronizada:** a seleção feita no 3D aparece na planta, e a feita na planta aparece no 3D. A planta funciona sem WebGL.
-- **Visão do lugar:**
-  - câmera na altura dos olhos, sentado ou em pé, com campo de visão ajustável;
-  - porcentagem do gramado visível;
-  - C-value, que mede a linha de visão por cima da cabeça da fileira da frente;
-  - margem de incerteza de cada medida, herdada do perfil do nível.
-- **Sol e sombra** calculados para a data e a hora do jogo, com mapa de calor por assento e uma linha do tempo do seu lugar, de 30 min antes do início até o fim do jogo.
-- **Recomendação explicável:**
-  - você escolhe os critérios: vista, sombra, distância e preço que você anotou;
-  - o app mostra por que sugeriu cada lugar e onde faltam dados;
-  - também encontra grupos de lugares lado a lado.
-- **Comparador** de dois lugares, com a vista de cada um lado a lado.
-- **Favoritos, preços anotados, histórico opcional e links compartilháveis** que reabrem a mesma vista. Tudo fica no navegador, sem conta e sem servidor. O histórico vem desligado e pode ser apagado.
-- **Ambientação:** torcida, bandeiras, jogadores, som de estádio, nuvens opcionais e jogo noturno com refletores, telões, anel de LED e placas acesos. O conteúdo das telas é genérico, sem anúncios reais. É ilustração, não simulação.
-- **Fontes à vista:** um painel mostra de onde veio cada dado e o grau de confiança dele.
+Cada dado é classificado como `VERIFIED`, `DOCUMENTED`, `RECONSTRUCTED`, `ESTIMATED`, `SYNTHETIC` ou `UNKNOWN`, e o app nunca apresenta uma estimativa como medida real.
 
-## Como funciona
+- **Relevo, perfis das arquibancadas, interior, treliças, telões, prédios e árvores:** medidos na nuvem LiDAR 2020 do GeoSampa.
+- **Contornos, gramado e ruas:** OpenStreetMap (erro de ajuste de ~0,2 m).
+- **Capacidades, setores, tribunas e pista:** documentos públicos, todos citados no pack.
+- **O que ainda é estimado aparece rotulado:** o perfil do nível intermediário, as divisas dos setores e as placas móveis da beira do campo. Veja a [matriz de fidelidade](docs/research/fidelity-matrix.md).
 
-1. **Dados:**
-   - contornos e ruas vêm do OpenStreetMap;
-   - relevo, perfil das arquibancadas, interior do estádio, prédios e árvores foram medidos na nuvem LiDAR de 2020 da Prefeitura de São Paulo (GeoSampa);
-   - capacidades, setores, tribunas e pista vêm de documentos públicos, todos citados no pack;
-   - um script (`tools/venue-build`) gera o venue pack e o contexto do entorno.
+## ⚙️ Como funciona
+
+1. **Dados:** `tools/venue-build` junta OpenStreetMap, LiDAR e documentos públicos num venue pack e num contexto do entorno.
 2. **Motor (`@m360/stadium-core`):**
    - transforma o pack em geometria: contornos por série de Fourier, perfis dos degraus, fileiras e posições;
    - converte coordenadas geográficas para o campo com precisão milimétrica;
    - calcula oclusão (com uma BVH própria), visibilidade, sol e recomendação.
 3. **App web:** desenha o modelo com three.js e roda as análises pesadas em Web Workers, para não travar a interface.
 
-Cada dado é classificado como VERIFIED, DOCUMENTED, RECONSTRUCTED, ESTIMATED, SYNTHETIC ou UNKNOWN, e o app nunca apresenta uma estimativa como medida real.
-
-## Stack
+## 🛠️ Stack
 
 | Camada | Tecnologia |
 |---|---|
@@ -64,21 +99,10 @@ Cada dado é classificado como VERIFIED, DOCUMENTED, RECONSTRUCTED, ESTIMATED, S
 | 3D | three.js, usado diretamente; Web Workers para as análises |
 | Motor | TypeScript puro, sem dependência de renderização |
 | Dados | OpenStreetMap (ODbL); LiDAR MDT/MDS 2020 do GeoSampa (CC BY-SA), processado em Python (laspy, pyproj, numpy, scipy, shapely) |
-| Testes | vitest + fast-check (unitários e de propriedade), Playwright (E2E), axe-core (acessibilidade WCAG A/AA) |
+| Testes | vitest + fast-check (unitários e de propriedade), Playwright (E2E em desktop e celular), axe-core (acessibilidade WCAG A/AA) |
 | Entrega | PWA estático, sem backend |
 
-## Estrutura
-
-```text
-packages/stadium-core/   motor: contratos, geometria, análise, ambiente, planejamento
-apps/web/                app React + three.js (engine, panels, map2d, workers, storage); E2E em e2e/
-venues/morumbi/          venue pack: curated.json (curadoria com fontes); venue.json e context.json (gerados)
-tools/venue-build/       geração dos packs; pipeline LiDAR em lidar/
-tools/benchmarks/        benchmarks do motor
-docs/                    pesquisa, arquitetura, decisões (ADRs) e qualidade
-```
-
-## Como rodar
+## 🚀 Como rodar
 
 Requisitos: Node 24 e npm.
 
@@ -93,23 +117,36 @@ npm run venue:validate -- <arquivo|pasta>         # valida qualquer venue pack (
 npm run bench                                     # benchmarks do motor (exige árvore limpa)
 ```
 
-## Limites conhecidos
+<details>
+<summary><b>📁 Estrutura do repositório</b></summary>
 
-- A fidelidade é parcial. Contornos, pista, capacidades, relevo e os perfis dos níveis térreo e superior têm fonte ou medição LiDAR. O perfil do nível intermediário, as divisas dos setores e a posição de vários elementos continuam estimativas rotuladas. As placas junto ao campo são móveis: posição e altura são estimadas. Quatro portões (2, 15, 16, 18) só têm a rua conhecida. Veja a [matriz de fidelidade](docs/research/fidelity-matrix.md).
-- Não há preço nem disponibilidade oficial de ingressos. O app só leva ao canal oficial.
-- O desempenho ainda não foi medido em GPUs e celulares reais.
+```text
+packages/stadium-core/   motor: contratos, geometria, análise, ambiente, planejamento
+apps/web/                app React + three.js (engine, panels, map2d, workers, storage); E2E em e2e/
+venues/morumbi/          venue pack: curated.json (curadoria com fontes); venue.json e context.json (gerados)
+tools/venue-build/       geração dos packs; pipeline LiDAR em lidar/
+tools/benchmarks/        benchmarks do motor
+docs/                    pesquisa, arquitetura, decisões (ADRs) e qualidade
+```
 
-## Documentação
+</details>
+
+## 🚧 Limites conhecidos
+
+- **Fidelidade parcial:** o que não tem fonte nem medição continua estimativa rotulada. Quatro portões (2, 15, 16, 18) só têm a rua conhecida.
+- **Ingressos:** não há preço nem disponibilidade oficial. O app só leva ao canal oficial.
+- **Desempenho:** ainda não medido em GPUs e celulares reais.
+
+## 📖 Documentação
 
 - [HANDOFF](docs/quality/HANDOFF.md): estado atual e próximos passos.
-- [Arquitetura](docs/architecture/current-architecture.md).
+- [Arquitetura](docs/architecture/current-architecture.md) e [decisões (ADRs)](docs/decisions/adr-log.md).
 - [Matriz de fidelidade](docs/research/fidelity-matrix.md) e [fontes do Morumbi](docs/research/morumbi-sources.md).
-- [Decisões (ADRs)](docs/decisions/adr-log.md).
-- [Roadmap](docs/roadmap.md) e [rastreabilidade](docs/quality/traceability.md).
+- [Roadmap](docs/roadmap.md), [rastreabilidade](docs/quality/traceability.md) e [revisão de segurança das entradas](docs/quality/security-review-inputs-2026-12-20.md).
 - [Histórico de trabalho](docs/quality/BUILD_LEDGER.md) e [CHANGELOG](CHANGELOG.md).
 - Planejamento inicial: [PRD](docs/specifications/prd.md), [UX](docs/specifications/ux-and-feature-catalog.md), [arquitetura-alvo](docs/architecture/architecture.md) e [plano de qualidade](docs/quality/quality-plan.md).
 
-## Princípios
+## 🧱 Princípios
 
 1. Fidelidade geométrica antes de efeitos visuais.
 2. Dado real, estimado e simulado sempre diferenciados.
@@ -117,36 +154,16 @@ npm run bench                                     # benchmarks do motor (exige �
 4. Sem venda, reserva ou credencial sem integração autorizada.
 5. Sem prometer assento marcado em setor de livre ocupação.
 
-## Aviso
+## ⚠️ Aviso
 
-Projeto independente e não oficial, sem afiliação com o São Paulo FC ou com operadores de ingresso. O escudo e o letreiro são uma representação própria e simplificada, autorizada pelo dono do projeto só para uso privado e não comercial ([ADR-021](docs/decisions/adr-log.md)). Antes de qualquer publicação é preciso revisar marca, licença de código e direitos de dados (OSM: ODbL; GeoSampa: CC BY-SA, "© Produzido por SMUL-PMSP-PRODAM - CC-BY-SA", que exige compartilhar os derivados pela mesma licença). Este README não concede licença de redistribuição.
+Projeto independente e **não oficial**, sem afiliação com o São Paulo FC ou com operadores de ingresso.
 
-## Imagens
+- **Escudo e letreiro:** representação própria e simplificada, autorizada pelo dono do projeto só para uso privado e não comercial ([ADR-021](docs/decisions/adr-log.md)).
+- **Antes de qualquer publicação**, é preciso revisar:
+  - a marca;
+  - a licença do código;
+  - os direitos de dados:
+    - OSM: ODbL;
+    - GeoSampa: CC BY-SA, "© Produzido por SMUL-PMSP-PRODAM - CC-BY-SA", que exige compartilhar os derivados pela mesma licença.
 
-Capturas do app rodando no navegador (desktop, 1440×900). O escudo e o letreiro aparecem sob a autorização de uso privado da [ADR-021](docs/decisions/adr-log.md). Mapa e ruas: © OpenStreetMap contributors (ODbL). Relevo, prédios e árvores: © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (GeoSampa).
-
-![Órbita em volta do estádio](docs/media/orbita.gif)
-
-**Visão geral** com o entorno medido no LiDAR e a lista de setores:
-
-![Visão geral](docs/media/01-visao-geral.png)
-
-**Visão do lugar**, na altura dos olhos, com as métricas da posição:
-
-![Visão do lugar](docs/media/02-visao-do-lugar.png)
-
-**Mapa de sombra** para a data e a hora do jogo:
-
-![Mapa de sombra](docs/media/03-mapa-de-sombra.png)
-
-**Recomendação** explicável, com os pesos de cada critério:
-
-![Recomendação](docs/media/04-recomendacao.png)
-
-**Planta 2D**, que também funciona sem WebGL:
-
-![Planta 2D](docs/media/05-planta-2d.png)
-
-**Jogo noturno**, com refletores, telões, anel de LED e placas acesos. O conteúdo das telas é ilustrativo:
-
-![Jogo noturno](docs/media/06-jogo-noturno.png)
+Este README não concede licença de redistribuição.

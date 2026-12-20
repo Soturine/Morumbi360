@@ -2,7 +2,27 @@
 
 Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi publicado.
 
-## [Não lançado] — `main` (PR #2 integrada) e branch `feat/ambience-prd-gaps`
+## [Não lançado] — `main` (PRs #2 e #3 integradas) e branch `feat/cycle-11`
+
+### Segurança (ciclo 11: revisão das entradas)
+- Preços: a tela aceitava até R$ 999.999,99, mas a leitura recusava a partir de R$ 100.000,00, e um único preço alto apagava todos os preços na próxima abertura. Os tetos foram alinhados.
+- Favoritos, histórico e preços guardados são validados entrada a entrada: uma entrada corrompida não apaga mais a lista inteira. Configurações são lidas campo a campo (um volume forjado não chega mais ao áudio).
+- `?venue=constructor` (e outras chaves do protótipo) não quebram mais a carga; caem no Morumbi.
+- O aviso de link com versão desconhecida não repete mais o texto livre do link.
+- Links de fontes e links oficiais dos venue packs só aceitam https (antes `javascript:` passaria no schema).
+- Relatório: `docs/quality/security-review-inputs-2026-12-20.md`.
+
+### Adicionado (ciclo 11)
+- M12: importar um venue pack de arquivo e exportar o pack em uso (Ajustes → Venue pack). O arquivo é lido só no navegador, sem upload, com o mesmo schema e um orçamento de tamanho e geometria. A tela mostra "Pack importado · não verificado"; o entorno do Morumbi não é aplicado e os links compartilháveis ficam bloqueados.
+
+### Corrigido (ciclo 11)
+- A planta 2D guardava o nível escolhido entre estádios e quebrava ao trocar de venue pack.
+- O card "O que é real e o que é estimado" da aba Fontes aparecia também no oval sintético e ainda chamava o escudo de volume neutro.
+
+### Testes (ciclo 11)
+- Achados de uma auditoria com o Assertiva: o teste contra o SunCalc agora exige que a comparação aconteça (≥ 36 de 48 amostras), e as entradas inválidas exigem `RangeError`.
+- RF02: E2E de gestos de toque no celular emulado, com eventos reais de toque: um dedo gira e inclina, a pinça aproxima e afasta sem girar a órbita.
+
 
 ### Adicionado (ciclo 10: PRD e ambientação)
 - RF11.2: linha do tempo de sol e sombra do lugar escolhido, de 30 min antes do início até o minuto 120, de 15 em 15 min, com texto para leitor de tela.

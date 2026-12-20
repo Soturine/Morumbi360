@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IMPORTED_SHARE_MSG } from '../data/venues.ts';
 import { encodeShare, resolvePosition } from '@m360/stadium-core';
 import { useVenue } from '../app/context.tsx';
 import { useApp } from '../state/store.ts';
@@ -80,6 +81,7 @@ export function PositionPanel() {
   const ticket = pack.officialLinks.find((l) => l.id === 'ingressos');
 
   const share = async () => {
+    if (venue.origin === 'imported') { s.notify(IMPORTED_SHARE_MSG); return; }
     const hash = encodeShare({ venue: pack.id, pack: pack.packVersion, layout: model.layout.id, pos: pos.id, posture: s.posture, fov: s.fovDeg, when: s.scenario.when });
     const url = `${location.origin}${location.pathname}${location.search}#${hash}`;
     try {

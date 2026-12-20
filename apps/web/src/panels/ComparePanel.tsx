@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IMPORTED_SHARE_MSG } from '../data/venues.ts';
 import { encodeShare, resolvePosition, seatPose, SEATED, STANDING } from '@m360/stadium-core';
 import { useVenue } from '../app/context.tsx';
 import { useApp } from '../state/store.ts';
@@ -50,6 +51,7 @@ export function ComparePanel() {
 
   const view = (id: string | null) => { if (id) { s.selectPosition(id); if (!s.view2dOnly) s.setMode('seat'); } };
   const shareCmp = async () => {
+    if (venue.origin === 'imported') { s.notify(IMPORTED_SHARE_MSG); return; }
     const hash = encodeShare({ venue: pack.id, pack: pack.packVersion, layout: model.layout.id, ...(a ? { pos: a } : {}), ...(b ? { cmp: b } : {}), posture: s.posture, fov: s.fovDeg, when: s.scenario.when });
     try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}${location.search}#${hash}`); s.notify('Link da comparação copiado.'); }
     catch { history.replaceState(null, '', `#${hash}`); s.notify('Link na barra de endereço.'); }
