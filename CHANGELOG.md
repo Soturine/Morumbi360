@@ -12,6 +12,8 @@ Formato baseado em Keep a Changelog. Nenhuma versão teve release; há uma [demo
 - Bandeiras decorativas tapavam o gramado em lugares atrás dos gols.
 - Abertura do app cerca de 3,5× mais rápida: a geração dos assentos caiu de ~1,8 s para ~0,2 s, com a mesma saída byte a byte.
 - Visão geral mais leve: malhas simples de longe, sombras redesenhadas só quando algo muda e holofotes apagados fora da cena (ADR-041).
+- 60 quadros por segundo na qualidade média em GPU integrada, de dia, à noite e com a câmera perto (ADR-044). Na Radeon testada, 95% dos quadros da órbita levam até 14,3 ms; antes, 18,3 ms.
+- Trocar só o ícone ou o manifesto agora renova a cópia offline do app.
 - Nomes de ruas não cobrem mais o estádio nem saem cortados na borda.
 
 ### Adicionado

@@ -5,17 +5,19 @@
 | ID | Situação | Resultado |
 |---|---|---|
 | B05, B10 | PASS | Node, commit `28dcbc8` |
-| B02 | PASS na RTX 3050; na Radeon integrada, PASS só na qualidade baixa | p95 em alta, média e baixa: 7,8 / 6,8 / 5,8 ms na RTX; 22,0 / 18,3 / 15,2 ms na Radeon (meta: 16,7 ms) |
-| B03 | PASS nas duas | p95 de 21,9 ms e 54,2 ms (meta: 100 ms) |
-| B04 | PASS nas duas | mediana a frio de 1,6 s nas duas (meta: 3 s). A primeira abertura do navegador leva de 4,5 a 5,6 s |
-| B06 | PASS na RTX 3050; FAIL na Radeon integrada | pior p95 na qualidade média: 7,9 ms e 20,6 ms |
-| B07 | INCONCLUSIVE | sem meta acordada; mapa de calor completo em 4,4 a 5,0 s, link de comparação em 2,3 a 2,4 s |
+| B02 | PASS na RTX 3050; na Radeon integrada, PASS nas qualidades média e baixa | p95 em alta, média e baixa: 5,5 / 4,9 / 4,2 ms na RTX; 17,9 / 14,3 / 12,0 ms na Radeon (meta: 16,7 ms). De perto (250, 170 e 90 m, qualidade média): até 5,3 ms na RTX; 16,1 / 15,4 / 13,3 ms na Radeon |
+| B03 | PASS nas duas | p95 de 22,7 ms e 43,1 ms (meta: 100 ms) |
+| B04 | PASS nas duas | mediana a frio de 1,7 s nas duas (meta: 3 s). A primeira abertura do navegador leva de 4,4 a 5,8 s |
+| B06 | PASS nas duas | pior p95 na qualidade média: 4,9 ms e 14,4 ms |
+| B07 | INCONCLUSIVE | sem meta acordada; mapa de calor completo em 4,6 a 5,0 s (mediana), link de comparação em 2,3 a 2,4 s |
 | B09 | Coberto por E2E | perda de contexto WebGL |
 | B01, B12 | NOT_RUN | B12 exige participantes |
 | B08, B11 | BLOCKED | celular físico; fotos calibradas |
 | B13, B14 | NOT_APPLICABLE | — |
 
-B02 a B07: Ryzen 5 7535HS, 1920×1080, Chromium sem interface, commit `c1e3b2c` (o mesmo código da `main` em `37f8aef`). Outros programas usavam de 22% a 37% da CPU na rodada da Radeon; a carga de cada rodada está no arquivo.
+B02 a B07: Ryzen 5 7535HS, 1920×1080, Chromium sem interface, commit `8c27a99`. Outros programas usavam de 21% a 24% da CPU; a carga de cada rodada está no arquivo.
+
+**Folga na Radeon.** A rodada anterior do mesmo código (`b4f6dcc`) passou em 7 dos 9 cenários de qualidade média; os outros dois (órbita a 170 m e torcida de 50% à noite) deram 17,0 ms. A mediana é estável, de 11 a 14 ms; o p95 varia de 1 a 3 ms com o que mais roda na máquina. Antes da ADR-044 (`c1e3b2c`), a órbita na qualidade média dava 18,3 ms e o pior caso do B06, 20,6 ms.
 
 **Não compare direto com as rodadas de `08663d7`.** Elas não registraram a carga da máquina, e até o mapa de calor, que não mudou de código, foi duas vezes mais lento nelas. O ganho da ADR-041 foi medido à parte, na mesma sessão: de 26,4 para cerca de 20 ms por quadro na Radeon.
 
