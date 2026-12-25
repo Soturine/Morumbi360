@@ -1,11 +1,11 @@
 # HANDOFF — estado para retomada
 
-Atualizado em 2026-12-24. Branch de trabalho: `feat/portfolio-evolution`, a partir da `main` em `3c2337d`. A entrega é a [PR #5](https://github.com/Soturine/Morumbi360/pull/5), versão candidata `0.2.0-rc.1`.
+Atualizado em 2026-12-24. A PR #5 (`0.2.0-rc.1`) foi integrada na `main` em `37f8aef`, a pedido do dono, com o CI verde.
 
 ## Leia primeiro
-[AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md) (as decisões desta branch são da ADR-030 à ADR-042).
+[AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md) (as decisões da PR #5 são da ADR-030 à ADR-042).
 
-## O que a branch já tem
+## O que a PR #5 trouxe
 - **Licenças e marca:** entorno separado por licença; escudo e letreiro fora do produto.
 - **Cálculo:** bancos, placas, telões, mastros e anel de LED contam na visão e na sombra; faixa de incerteza por deslocamento da arquibancada; passeio de 4 m no topo medido no LiDAR.
 - **Cena:** céu e luz procedurais, fachada aberta com vigas, rótulos sem sobreposição.
@@ -16,7 +16,7 @@ Atualizado em 2026-12-24. Branch de trabalho: `feat/portfolio-evolution`, a part
 - **Portfólio:** README em dois idiomas, estudo de caso, roteiro de vídeo, CI em PR e demonstração por disparo manual (nunca executada).
 
 ## Fila
-1. Integrar a PR #5: precisa do CI verde e do pedido do dono, como nas PRs anteriores.
+1. GPU integrada: chegar a 60 qps na qualidade média (hoje p95 de 18,3 ms na órbita; meta de 16,7). O que mais pesa é o entorno e o número de pixels.
 2. Segundo estádio real (M13): BLOCKED. Precisa das folhas LiDAR de outra área (o portal pede CAPTCHA, só o dono baixa) ou de outra fonte aberta com alturas.
 3. Portões 2/15/16/18: falta fonte com posição.
 4. Perfil do nível intermediário e luminárias dos postes: falta fonte.

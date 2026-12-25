@@ -28,7 +28,7 @@ O anel intermediário fica embaixo do superior, e o LiDAR, que vê de cima, não
 
 ## O que deu errado
 
-Estes erros passaram por testes verdes. Quase todos apareceram ao olhar a tela ou ao desconfiar de um número bom demais.
+Quase todos estes erros passaram por testes verdes. A maioria apareceu ao olhar a tela ou ao desconfiar de um número bom demais.
 
 | Erro | Como apareceu | Correção |
 |---|---|---|
@@ -37,6 +37,7 @@ Estes erros passaram por testes verdes. Quase todos apareceram ao olhar a tela o
 | Uma bandeira decorativa tapava o gramado enquanto o painel dizia 100% | Captura de tela da visão do lugar | A bandeira foi para a última fileira |
 | A margem de incerteza ia de 0% a 100% em lugares bons | O número era absurdo para a imagem ao lado | O teste movia uma arquibancada e deixava o anel de LED parado na frente dos olhos. Agora o conjunto se move junto |
 | Ao comparar dois lugares, a coluna A nunca carregava | Captura de tela do painel | Um cálculo cancelava o outro. Cada lugar ganhou a própria fila |
+| Em máquina lenta, o aviso de link inválido sumia antes de ser lido | O primeiro CI, sem placa de vídeo, reprovou por tempo | O aviso conta só o tempo em que a tela responde, e a animação da torcida para quando pesa |
 
 A lição prática: o teste automatizado confirma o que alguém já pensou em perguntar. Aqui, olhar a imagem ao lado do número achou mais defeitos.
 
