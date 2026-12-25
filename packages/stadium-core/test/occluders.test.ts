@@ -81,15 +81,14 @@ describe('obstáculos fora das arquibancadas (ADR-033)', () => {
 
 describe('passeio e parapeito do anel superior', () => {
   it('a parede externa fica depois do passeio medido, não colada na última fileira', () => {
-    const p = JSON.parse(readFileSync(new URL('../../../venues/morumbi/venue.json', import.meta.url), 'utf8')) as VenuePack;
-    const farthest = (pack: VenuePack) => {
-      const { positions } = buildTierMesh(buildBowlModel(pack));
+    const farthest = (p: typeof pack) => {
+      const { positions } = buildTierMesh(buildBowlModel(p));
       let r = 0;
       for (let i = 0; i < positions.length; i += 3) r = Math.max(r, Math.hypot(positions[i]!, positions[i + 2]!));
       return r;
     };
-    const { rimWalkway, ...bowl } = p.bowl;
+    const { rimWalkway, ...bowl } = pack.bowl;
     expect(rimWalkway?.widthM).toBe(4);
-    expect(farthest(p) - farthest({ ...p, bowl })).toBeCloseTo(4, 1);
+    expect(farthest(pack) - farthest({ ...pack, bowl })).toBeCloseTo(4, 1);
   });
 });
