@@ -10,6 +10,9 @@ export const CHUNKS = 12;
  */
 export const FAR_DETAIL_M = 70;
 
+/** Distância (m) a partir da qual a torcida usa a malha mínima: em 1080p, uma pessoa sentada tem uns 3 × 4 pixels. */
+export const TINY_DETAIL_M = 150;
+
 /** Bloco (0 a CHUNKS − 1) de um ponto do campo, pelo ângulo em volta do centro. */
 export const chunkOf = (x: number, z: number): number => Math.floor((((Math.atan2(x, z) / (2 * Math.PI)) % 1) + 1) % 1 * CHUNKS) % CHUNKS;
 
@@ -19,13 +22,14 @@ export function distanceToChunk(eye: Vec3, sphere: THREE.Sphere): number {
   return Math.hypot(eye[0] - x, eye[1] - y, eye[2] - z) - sphere.radius;
 }
 
-/** Malha instanciada com duas versões da geometria; a esfera envolvente permite ao three.js pular o que está fora da tela. */
-export interface DetailMesh { readonly mesh: THREE.InstancedMesh; readonly near: THREE.BufferGeometry; readonly far: THREE.BufferGeometry }
+/** Malha instanciada com versões da geometria para perto, longe e, se houver, muito longe; a esfera envolvente permite ao three.js pular o que está fora da tela. */
+export interface DetailMesh { readonly mesh: THREE.InstancedMesh; readonly near: THREE.BufferGeometry; readonly far: THREE.BufferGeometry; readonly tiny?: THREE.BufferGeometry }
 
 /** Escolhe a malha de cada bloco para uma câmera no frame do campo. */
 export function updateDetail(items: readonly DetailMesh[], eye: Vec3) {
-  for (const { mesh, near, far } of items) {
+  for (const { mesh, near, far, tiny = far } of items) {
     if (!mesh.boundingSphere) mesh.computeBoundingSphere();
-    mesh.geometry = distanceToChunk(eye, mesh.boundingSphere!) > FAR_DETAIL_M ? far : near;
+    const d = distanceToChunk(eye, mesh.boundingSphere!);
+    mesh.geometry = d > TINY_DETAIL_M ? tiny : d > FAR_DETAIL_M ? far : near;
   }
 }

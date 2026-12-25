@@ -57,3 +57,24 @@ export function farHeadGeometry(radius: number, y: number): THREE.BufferGeometry
   g.translate(0, y, 0);
   return g;
 }
+
+/** Figuras de poucos pixels: tronco de 3 lados com a face larga para as costas e topo das pernas (8 triângulos). */
+export function tinyBodyGeometry(): THREE.BufferGeometry {
+  const torso = new THREE.CylinderGeometry(0.24, 0.19, 0.55, 3, 1, true);
+  torso.scale(1, 1, 0.62);
+  torso.translate(0, 0.275, 0.02);
+  const legs = new THREE.PlaneGeometry(0.32, 0.42);
+  legs.rotateX(-Math.PI / 2);
+  legs.translate(0, 0.125, 0.24);
+  const m = mergeGeometries([torso, legs]);
+  torso.dispose();
+  legs.dispose();
+  return m;
+}
+
+/** Cabeça de poucos pixels: pirâmide de 4 lados que cobre a mesma altura (4 triângulos). */
+export function tinyHeadGeometry(radius: number, y: number): THREE.BufferGeometry {
+  const g = new THREE.ConeGeometry(radius * 1.15, radius * 2, 4, 1, true);
+  g.translate(0, y, 0);
+  return g;
+}

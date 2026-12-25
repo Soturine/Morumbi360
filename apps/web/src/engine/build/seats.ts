@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Vec3, VisualSeats } from '@m360/stadium-core';
 import { NO_SECTOR, mulberry32 } from '@m360/stadium-core';
 import { CHUNKS, type DetailMesh, chunkOf, updateDetail } from './chunks.ts';
-import { SKIN, farBodyGeometry, farHeadGeometry, headGeometry, seatedBodyGeometry } from './people.ts';
+import { SKIN, farBodyGeometry, farHeadGeometry, headGeometry, seatedBodyGeometry, tinyBodyGeometry, tinyHeadGeometry } from './people.ts';
 
 /** Geometria de cadeira simples (assento + encosto), voltada para +Z local. */
 export function seatGeometry(): THREE.BufferGeometry {
@@ -180,6 +180,8 @@ export class CrowdLayer {
   // só quem está perto do observador ganha malha lisa: de longe a diferença não aparece
   private readonly farBody = farBodyGeometry();
   private readonly farHead = farHeadGeometry(0.11, 0.68);
+  private readonly tinyBody = tinyBodyGeometry();
+  private readonly tinyHead = tinyHeadGeometry(0.11, 0.68);
   private readonly nearBody = seatedBodyGeometry(true);
   private readonly nearHead = headGeometry(0.11, 0.68, 20);
   private readonly mat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
@@ -242,7 +244,7 @@ export class CrowdLayer {
     }
     this.meshes = sets.flatMap(({ bodies, heads, used }, i): DetailMesh[] => (!used ? [] : i === NEAR
       ? [{ mesh: bodies, near: this.nearBody, far: this.nearBody }, { mesh: heads, near: this.nearHead, far: this.nearHead }]
-      : [{ mesh: bodies, near: this.body, far: this.farBody }, { mesh: heads, near: this.head, far: this.farHead }]));
+      : [{ mesh: bodies, near: this.body, far: this.farBody, tiny: this.tinyBody }, { mesh: heads, near: this.head, far: this.farHead, tiny: this.tinyHead }]));
     for (const { mesh } of this.meshes) {
       mesh.instanceMatrix.needsUpdate = true;
       mesh.receiveShadow = true;
@@ -264,6 +266,8 @@ export class CrowdLayer {
     this.head.dispose();
     this.farBody.dispose();
     this.farHead.dispose();
+    this.tinyBody.dispose();
+    this.tinyHead.dispose();
     this.nearBody.dispose();
     this.nearHead.dispose();
     this.mat.dispose();
