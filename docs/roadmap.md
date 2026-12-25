@@ -13,7 +13,7 @@ Nenhum marco é "concluído": todos ainda têm gates sem evidência, como dispos
 
 | Marco | Escopo | Situação | Evidência | Falta para o gate |
 |---|---|---|---|---|
-| M0 | Discovery, fontes, PRD, ADRs, riscos | Avançado | `docs/research`, `docs/specifications`, PR #1 e PR #2 integradas | Licença do código; plantas oficiais (pedido à FAU-USP/clube) |
+| M0 | Discovery, fontes, PRD, ADRs, riscos | Avançado | `docs/research`, `docs/specifications`, PR #1 e PR #2 integradas | Plantas oficiais (pedido à FAU-USP/clube) |
 | M1 | Fundação: workspace, contratos, fixture sintética, testes matemáticos | Avançado | Contratos Zod 1.1.0, venue sintético, mais de 200 unitários; CI em PR para a `main` | — |
 | M2 | Modelo do Morumbi: perfis, campo, exterior/interior, níveis | Avançado | Contornos OSM (RMSE 0,2 m); relevo, perfis do térreo e do superior, interior, treliças, telões, postes, prédios e árvores medidos no LiDAR 2020 do GeoSampa (ADR-028/029) | Perfil do intermediário estimado; B11 (comparação com fotos calibradas) BLOCKED |
 | M3 | Setores, fileiras, posições, câmeras, ocupação | Parcial | IDs virtuais estáveis, invariantes testados | Limites angulares dos setores estimados; sem numeração real de assentos |
@@ -23,7 +23,7 @@ Nenhum marco é "concluído": todos ainda têm gates sem evidência, como dispos
 | M7 | Planejamento: preços com fonte, favoritos, links, canal oficial | Parcial | Favoritos, histórico opcional e links (E2E); preços só do usuário (ADR-016); portões com logradouro | Partidas e preços com fonte autorizada; posição de 4 portões |
 | M8 | Grupos | Parcial | B10 PASS em inventário sintético | Sem inventário real (só região no Morumbi) |
 | M9 | Qualificação | Parcial | npm audit 0; axe 0; auditoria externa respondida; benchmarks em GPU real; CI com E2E completo aprovado na PR #5 | 60 qps em GPU integrada; celular físico (B08); usabilidade (B12); revisão de segurança completa |
-| M10 | Versão pública | Parcial | `DATA_LICENSES.md`, [demonstração pública](https://soturine.github.io/Morumbi360/) (`demo.yml`, 2026-12-25) | Decisão do dono sobre a licença do código; gates do M9. Marca e licenças de dados revisadas (ADR-030, ADR-031); demonstração no ar, atualizada só por disparo manual |
+| M10 | Versão pública | Parcial | `DATA_LICENSES.md`, [demonstração pública](https://soturine.github.io/Morumbi360/) (`demo.yml`, 2026-12-25) | Gates do M9. Código sob MIT (ADR-032). Marca e licenças de dados revisadas (ADR-030, ADR-031); demonstração no ar, atualizada só por disparo manual |
 | M11 | Comunidade | Pendente | — | Backend, moderação e LGPD |
 | M12 | Editor/CLI de venue packs | Parcial | `npm run venue:validate -- <arquivo|pasta>` valida qualquer pack e resume a evidência por classe; o app importa um pack de arquivo (só no navegador, mesmo schema, orçamento de tamanho e geometria) e exporta o pack em uso; editor das medidas das arquibancadas com desfazer (testados, unitário e E2E) | Editar contornos e setores |
 | M13 | Segundo estádio e eventos | Parcial (preparado) | Venue sintético roda no mesmo motor | Segundo estádio real com fontes; layouts de show |
