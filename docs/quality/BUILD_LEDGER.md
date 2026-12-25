@@ -193,9 +193,9 @@ Cada entrada registra o que foi executado, o resultado real e o que **não** foi
 - Unitários 218/218, tipos e validação dos packs: OK.
 - E2E completo (desktop e celular, RTX 3050), no código da ADR-041: 45 aprovados, 9 pulados (só desktop, só celular ou sem `MEDIA_DIR`), nenhuma falha, em 3,5 min.
 - CI da PR #5 no commit `366619d` ([execução 51710938702](https://github.com/Soturine/Morumbi360/actions/runs/51710938702)): checkout limpo, 218 unitários e 46 E2E aprovados por software, 8 pulados, nenhuma falha. Integrada em `37f8aef`.
+- Benchmarks em GPU real no commit `c1e3b2c` (código igual ao da `main`): a RTX 3050 passa em todos os que têm meta. A Radeon integrada passa em B03, B04 e B02 na qualidade baixa, e reprova por pouco nas demais. Ver [benchmark-protocol](benchmark-protocol.md).
 
 **Não feito**
-- Benchmarks completos depois da ADR-041: a máquina estava ocupada com outros programas. Os números no repositório são de `08663d7`.
 - B08 (celular físico), B11 (fotos calibradas), B12 (estudo com pessoas) e leitor de tela real.
 - Segundo estádio real: o portal do LiDAR pede CAPTCHA.
 - Publicação da demonstração e licença do código: dependem do dono.

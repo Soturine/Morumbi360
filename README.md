@@ -101,6 +101,7 @@ Cada dado é classificado como `VERIFIED`, `DOCUMENTED`, `RECONSTRUCTED`, `ESTIM
 | Pergunta | Resultado |
 |---|---|
 | Quanto os bancos de reservas escondem do térreo? | 6,1 pontos percentuais do gramado em média; 31,4 no pior lugar ([dados](docs/quality/occluder-effect-2026-12-24.json)) |
+| Roda liso? | Numa RTX 3050 de notebook, quadro de até 8 ms em qualquer qualidade (95% dos quadros). Numa Radeon integrada, 60 quadros por segundo só na qualidade baixa; na alta, cerca de 45 ([dados](docs/quality/benchmark-protocol.md)) |
 | A posição do sol está certa? | Até 0,05° de diferença para a biblioteca SunCalc, testado |
 | O contorno do estádio bate com o mapa? | Erro médio (RMSE) de 0,2 m contra o OpenStreetMap |
 

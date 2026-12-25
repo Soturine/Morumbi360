@@ -16,7 +16,7 @@ Atualizado em 2026-12-24. A PR #5 (`0.2.0-rc.1`) foi integrada na `main` em `37f
 - **Portfólio:** README em dois idiomas, estudo de caso, roteiro de vídeo, CI em PR e demonstração por disparo manual (nunca executada).
 
 ## Fila
-1. Repetir `npm run bench:browser` nas duas GPUs com a máquina ociosa: os números no repositório são anteriores à ADR-041.
+1. GPU integrada: chegar a 60 qps na qualidade média (hoje p95 de 18,3 ms na órbita; meta de 16,7). O que mais pesa é o entorno e o número de pixels.
 2. Segundo estádio real (M13): BLOCKED. Precisa das folhas LiDAR de outra área (o portal pede CAPTCHA, só o dono baixa) ou de outra fonte aberta com alturas.
 3. Portões 2/15/16/18: falta fonte com posição.
 4. Perfil do nível intermediário e luminárias dos postes: falta fonte.
