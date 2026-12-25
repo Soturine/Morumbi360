@@ -30,4 +30,12 @@ Nenhum marco é "concluído": todos ainda têm gates sem evidência, como GPU re
 | M14 | Fotogrametria, 3DGS, VR/AR | Pendente | — | Dados, licenças e orçamento |
 | M15 | Sandbox ou integração de bilheteria | Pendente | B13 NOT_APPLICABLE | Decisão do dono; sem pagamento real nem QR válido |
 
+## Avaliação de M11, M14 e M15 (2026-12-24)
+
+Nenhum dos três entra agora. Os motivos e o que mudaria a decisão:
+
+- **M11, comunidade (fotos, avaliações, correções).** Exige servidor, contas, moderação e tratamento de dados pessoais (LGPD). Hoje o app não tem servidor nem coleta nada, e isso é uma vantagem dele. O primeiro passo barato já existe: exportar o venue pack e enviar uma correção com fonte por PR. Reavaliar se houver uso real e alguém para moderar.
+- **M14, fotogrametria, 3D Gaussian Splatting e VR/AR.** Fotogrametria e splatting dependem de fotos autorizadas do interior, que não existem. O resultado seria uma imagem mais realista, sem melhorar as medidas de visão. O VR precisa de quadros estáveis em dois olhos, e a GPU integrada ainda fica abaixo de 60 quadros por segundo em uma tela. Reavaliar com fotos licenciadas ou com um visitante autorizado a fotografar.
+- **M15, simulação ou integração de bilheteria.** Uma integração real exige contrato com o clube ou com a operadora. Uma simulação com ingressos fictícios poderia ser confundida com venda real e não ajuda a escolher lugar. O app mantém só o link para o canal oficial.
+
 Próximos passos estão no [HANDOFF](quality/HANDOFF.md). Não há datas nem custos garantidos.

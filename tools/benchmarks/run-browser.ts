@@ -85,8 +85,8 @@ const frames = (page: import('@playwright/test').Page, ms: number, spin: boolean
     tris = Math.max(tris, r.renderer.info.render.triangles);
     if (now - t0 > ms + 1000) return done({ dts, calls, tris });
     if (spin) r.controls.orbitGoal.theta += 0.01;
-    r.invalidate();
-    requestAnimationFrame(step);
+    else r.invalidate();
+    requestAnimationFrame(step); // girando, o próprio movimento pede o quadro, como no uso real
   };
   requestAnimationFrame(step);
 }), { ms, spin });

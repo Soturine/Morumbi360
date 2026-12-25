@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import type { VisualSeats } from '@m360/stadium-core';
 import { NO_SECTOR, mulberry32 } from '@m360/stadium-core';
-import { SKIN, headGeometry, seatedBodyGeometry } from './people.ts';
+import { SKIN, farBodyGeometry, farHeadGeometry, headGeometry, seatedBodyGeometry } from './people.ts';
 
 /** Geometria de cadeira simples (assento + encosto), voltada para +Z local. */
-function seatGeometry(): THREE.BufferGeometry {
+export function seatGeometry(): THREE.BufferGeometry {
   const seat = new THREE.BoxGeometry(0.44, 0.06, 0.4);
   seat.translate(0, 0.42, 0.05);
   const back = new THREE.BoxGeometry(0.44, 0.42, 0.05);
@@ -14,6 +14,28 @@ function seatGeometry(): THREE.BufferGeometry {
   back.dispose();
   return merged;
 }
+
+/**
+ * Cadeira vista de longe: só as faces que aparecem (topo do assento, frente, costas e topo do encosto). A mais de
+ * FAR_DETAIL_M do centro ela ocupa uns 2 pixels, e as faces laterais não fazem diferença.
+ */
+export function farSeatGeometry(): THREE.BufferGeometry {
+  const w = 0.22, q = (pts: readonly (readonly [number, number, number])[]) => pts.flat();
+  const faces: [number[], [number, number, number]][] = [
+    [q([[-w, 0.45, 0.25], [w, 0.45, 0.25], [w, 0.45, -0.15], [-w, 0.45, -0.15]]), [0, 1, 0]],
+    [q([[-w, 0.45, -0.145], [w, 0.45, -0.145], [w, 0.87, -0.145], [-w, 0.87, -0.145]]), [0, 0, 1]],
+    [q([[w, 0.45, -0.195], [-w, 0.45, -0.195], [-w, 0.87, -0.195], [w, 0.87, -0.195]]), [0, 0, -1]],
+    [q([[-w, 0.87, -0.145], [w, 0.87, -0.145], [w, 0.87, -0.195], [-w, 0.87, -0.195]]), [0, 1, 0]],
+  ];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(faces.flatMap(([p]) => p), 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(faces.flatMap(([, n]) => [...n, ...n, ...n, ...n]), 3));
+  g.setIndex(faces.flatMap((_, i) => [0, 1, 2, 0, 2, 3].map((k) => k + 4 * i)));
+  return g;
+}
+
+/** Distância da câmera ao centro do campo (m) a partir da qual cadeiras e torcida usam a malha simples. */
+export const FAR_DETAIL_M = 280;
 
 export function mergeGeometries(list: THREE.BufferGeometry[]): THREE.BufferGeometry {
   const pos: number[] = [];
@@ -55,9 +77,10 @@ export class SeatLayer {
   /** por nível: índices globais (SoA) de cada instância */
   private readonly globalIndex: Uint32Array[] = [];
   private colors: THREE.Color[] = [];
+  private readonly near = seatGeometry();
+  private readonly far = farSeatGeometry();
 
   constructor(readonly seats: VisualSeats, levelCount: number, stride: number) {
-    const geo = seatGeometry();
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0.05 });
     const per: number[][] = Array.from({ length: levelCount }, () => []);
     for (let i = 0; i < seats.count; i += stride) per[seats.levelIndex[i]!]!.push(i);
@@ -67,7 +90,7 @@ export class SeatLayer {
     const p = new THREE.Vector3();
     const up = new THREE.Vector3(0, 1, 0);
     per.forEach((list, li) => {
-      const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+      const mesh = new THREE.InstancedMesh(this.near, mat, list.length);
       mesh.name = `seats-level-${li}`;
       list.forEach((gi, k) => {
         p.set(seats.positions[gi * 3]!, seats.positions[gi * 3 + 1]!, seats.positions[gi * 3 + 2]!);
@@ -84,6 +107,10 @@ export class SeatLayer {
       this.group.add(mesh);
     });
     this.colors = [];
+  }
+
+  setFar(far: boolean) {
+    for (const m of this.meshes) m.geometry = far ? this.far : this.near;
   }
 
   setLevelVisible(levelIndex: number, visible: boolean) {
@@ -117,8 +144,9 @@ export class SeatLayer {
   }
 
   dispose() {
+    this.near.dispose();
+    this.far.dispose();
     for (const m of this.meshes) {
-      m.geometry.dispose();
       (m.material as THREE.Material).dispose();
       m.dispose();
     }
@@ -144,6 +172,9 @@ export class CrowdLayer {
   private readonly body = seatedBodyGeometry();
   private readonly head = headGeometry(0.11, 0.68);
   // só quem está perto do observador ganha malha lisa: de longe a diferença não aparece
+  private readonly farBody = farBodyGeometry();
+  private readonly farHead = farHeadGeometry(0.11, 0.68);
+  private isFar = false;
   private readonly nearBody = seatedBodyGeometry(true);
   private readonly nearHead = headGeometry(0.11, 0.68, 20);
   private readonly mat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
@@ -205,6 +236,16 @@ export class CrowdLayer {
       m.receiveShadow = true;
       this.group.add(m);
     }
+    this.setFar(this.isFar);
+  }
+
+  /** Troca só a malha das figuras comuns; quem está perto do observador já usa a detalhada. */
+  setFar(far: boolean) {
+    this.isFar = far;
+    for (const m of this.meshes) {
+      if (m.geometry === this.body || m.geometry === this.farBody) m.geometry = far ? this.farBody : this.body;
+      else if (m.geometry === this.head || m.geometry === this.farHead) m.geometry = far ? this.farHead : this.head;
+    }
   }
 
   private clear() {
@@ -216,6 +257,8 @@ export class CrowdLayer {
     this.clear();
     this.body.dispose();
     this.head.dispose();
+    this.farBody.dispose();
+    this.farHead.dispose();
     this.nearBody.dispose();
     this.nearHead.dispose();
     this.mat.dispose();

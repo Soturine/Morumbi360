@@ -37,3 +37,23 @@ export function seatedBodyGeometry(near = false): THREE.BufferGeometry {
   legs.dispose();
   return m;
 }
+
+/** Figuras vistas de longe: cone truncado de 5 lados, só o topo das pernas, e cabeça de octaedro (20 triângulos ao todo). */
+export function farBodyGeometry(): THREE.BufferGeometry {
+  const torso = new THREE.CylinderGeometry(0.21, 0.16, 0.55, 5, 1, true);
+  torso.scale(1, 1, 0.62);
+  torso.translate(0, 0.275, 0);
+  const legs = new THREE.PlaneGeometry(0.32, 0.42);
+  legs.rotateX(-Math.PI / 2);
+  legs.translate(0, 0.125, 0.24);
+  const m = mergeGeometries([torso, legs]);
+  torso.dispose();
+  legs.dispose();
+  return m;
+}
+
+export function farHeadGeometry(radius: number, y: number): THREE.BufferGeometry {
+  const g = new THREE.OctahedronGeometry(radius * 1.1);
+  g.translate(0, y, 0);
+  return g;
+}

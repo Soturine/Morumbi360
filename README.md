@@ -97,12 +97,22 @@ Mais sobre as decisões e os erros do caminho no [estudo de caso](docs/case-stud
 
 ## ⚙️ Como funciona
 
-1. **Dados:** `tools/venue-build` junta OpenStreetMap, LiDAR e documentos públicos num venue pack e num contexto do entorno.
-2. **Motor (`@m360/stadium-core`):**
-   - transforma o pack em geometria: contornos por série de Fourier, perfis dos degraus, fileiras e posições;
-   - converte coordenadas geográficas para o campo com precisão milimétrica;
-   - calcula oclusão (com uma BVH própria), visibilidade, sol e recomendação.
-3. **App web:** desenha o modelo com three.js e roda as análises pesadas em Web Workers, para não travar a interface.
+```mermaid
+flowchart LR
+  L[LiDAR 2020<br>GeoSampa] --> V[tools/venue-build]
+  O[OpenStreetMap] --> V
+  D[Documentos<br>com fonte] --> V
+  V --> P[(venue pack<br>+ entorno)]
+  P --> C[stadium-core<br>geometria, visão, sol]
+  C --> R[Cena 3D<br>three.js]
+  C --> W[Web Worker<br>métricas e mapas de calor]
+  R --> U[Interface<br>React]
+  W --> U
+```
+
+1. **Dados:** `tools/venue-build` junta OpenStreetMap, LiDAR e documentos públicos num venue pack, com fonte e margem em cada medida.
+2. **Motor (`@m360/stadium-core`):** transforma o pack em arquibancadas, fileiras e lugares. Calcula a visão com raios contra a mesma malha do 3D, a posição do sol e a recomendação.
+3. **App web:** desenha o modelo com three.js e roda as análises pesadas em Web Workers, para a tela não travar.
 
 ## 🛠️ Stack
 
