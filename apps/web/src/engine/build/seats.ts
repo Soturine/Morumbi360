@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import type { VisualSeats } from '@m360/stadium-core';
+import type { Vec3, VisualSeats } from '@m360/stadium-core';
 import { NO_SECTOR, mulberry32 } from '@m360/stadium-core';
+import { CHUNKS, type DetailMesh, chunkOf, updateDetail } from './chunks.ts';
 import { SKIN, farBodyGeometry, farHeadGeometry, headGeometry, seatedBodyGeometry } from './people.ts';
 
 /** Geometria de cadeira simples (assento + encosto), voltada para +Z local. */
@@ -16,16 +17,17 @@ export function seatGeometry(): THREE.BufferGeometry {
 }
 
 /**
- * Cadeira vista de longe: só as faces que aparecem (topo do assento, frente, costas e topo do encosto). A mais de
- * FAR_DETAIL_M do centro ela ocupa uns 2 pixels, e as faces laterais não fazem diferença.
+ * Cadeira vista de longe: só as faces que aparecem (assento, frente e costas do encosto). A mais de
+ * FAR_DETAIL_M da câmera as faces laterais têm menos de 1 pixel.
  */
 export function farSeatGeometry(): THREE.BufferGeometry {
-  const w = 0.22, q = (pts: readonly (readonly [number, number, number])[]) => pts.flat();
+  const w = 0.235, q = (pts: readonly (readonly [number, number, number])[]) => pts.flat();
   const faces: [number[], [number, number, number]][] = [
-    [q([[-w, 0.45, 0.25], [w, 0.45, 0.25], [w, 0.45, -0.15], [-w, 0.45, -0.15]]), [0, 1, 0]],
-    [q([[-w, 0.45, -0.145], [w, 0.45, -0.145], [w, 0.87, -0.145], [-w, 0.87, -0.145]]), [0, 0, 1]],
+    // o assento desce até a base da borda frontal: sem isso o concreto aparece como uma linha clara entre as fileiras
+    [q([[-w, 0.39, 0.25], [w, 0.39, 0.25], [w, 0.45, -0.15], [-w, 0.45, -0.15]]), [0, 1, 0]],
+    // a frente do encosto se inclina até a borda de trás e cobre também o topo dele
+    [q([[-w, 0.45, -0.145], [w, 0.45, -0.145], [w, 0.87, -0.195], [-w, 0.87, -0.195]]), [0, 0, 1]],
     [q([[w, 0.45, -0.195], [-w, 0.45, -0.195], [-w, 0.87, -0.195], [w, 0.87, -0.195]]), [0, 0, -1]],
-    [q([[-w, 0.87, -0.145], [w, 0.87, -0.145], [w, 0.87, -0.195], [-w, 0.87, -0.195]]), [0, 1, 0]],
   ];
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(faces.flatMap(([p]) => p), 3));
@@ -33,9 +35,6 @@ export function farSeatGeometry(): THREE.BufferGeometry {
   g.setIndex(faces.flatMap((_, i) => [0, 1, 2, 0, 2, 3].map((k) => k + 4 * i)));
   return g;
 }
-
-/** Distância da câmera ao centro do campo (m) a partir da qual cadeiras e torcida usam a malha simples. */
-export const FAR_DETAIL_M = 280;
 
 export function mergeGeometries(list: THREE.BufferGeometry[]): THREE.BufferGeometry {
   const pos: number[] = [];
@@ -68,13 +67,15 @@ const HIGHLIGHT = new THREE.Color('#ffd23f');
 const HOVER = new THREE.Color('#ff7a59');
 
 /**
- * Assentos visuais instanciados por nível (permite ocultar níveis sem reconstruir).
+ * Assentos visuais instanciados por nível (permite ocultar níveis sem reconstruir) e por bloco em volta do estádio
+ * (o que está fora da tela não é desenhado, e só os blocos próximos usam a malha detalhada).
  * Mantém mapa instância → (nível, fileira, t, setor) da SoA do core; nunca usa índice de GPU como ID.
  */
 export class SeatLayer {
   readonly group = new THREE.Group();
-  private readonly meshes: THREE.InstancedMesh[] = [];
-  /** por nível: índices globais (SoA) de cada instância */
+  private readonly levels: THREE.Group[] = [];
+  private readonly meshes: DetailMesh[] = [];
+  /** por malha: índices globais (SoA) de cada instância */
   private readonly globalIndex: Uint32Array[] = [];
   private colors: THREE.Color[] = [];
   private readonly near = seatGeometry();
@@ -82,16 +83,22 @@ export class SeatLayer {
 
   constructor(readonly seats: VisualSeats, levelCount: number, stride: number) {
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0.05 });
-    const per: number[][] = Array.from({ length: levelCount }, () => []);
-    for (let i = 0; i < seats.count; i += stride) per[seats.levelIndex[i]!]!.push(i);
+    for (let l = 0; l < levelCount; l++) {
+      const g = new THREE.Group();
+      g.name = `seats-level-${l}`;
+      this.levels.push(g);
+      this.group.add(g);
+    }
+    const per: number[][] = Array.from({ length: levelCount * CHUNKS }, () => []);
+    for (let i = 0; i < seats.count; i += stride) per[seats.levelIndex[i]! * CHUNKS + chunkOf(seats.positions[i * 3]!, seats.positions[i * 3 + 2]!)]!.push(i);
     const m4 = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const one = new THREE.Vector3(1, 1, 1);
     const p = new THREE.Vector3();
     const up = new THREE.Vector3(0, 1, 0);
-    per.forEach((list, li) => {
+    per.forEach((list, k0) => {
+      if (!list.length) return;
       const mesh = new THREE.InstancedMesh(this.near, mat, list.length);
-      mesh.name = `seats-level-${li}`;
       list.forEach((gi, k) => {
         p.set(seats.positions[gi * 3]!, seats.positions[gi * 3 + 1]!, seats.positions[gi * 3 + 2]!);
         q.setFromAxisAngle(up, seats.yaw[gi]!);
@@ -102,20 +109,19 @@ export class SeatLayer {
       mesh.instanceMatrix.needsUpdate = true;
       mesh.receiveShadow = true;
       mesh.castShadow = false;
-      this.meshes.push(mesh);
+      this.meshes.push({ mesh, near: this.near, far: this.far });
       this.globalIndex.push(Uint32Array.from(list));
-      this.group.add(mesh);
+      this.levels[Math.floor(k0 / CHUNKS)]!.add(mesh);
     });
     this.colors = [];
   }
 
-  setFar(far: boolean) {
-    for (const m of this.meshes) m.geometry = far ? this.far : this.near;
-  }
+  /** Ajusta o detalhe de cada bloco à câmera (`eye` no frame do campo). */
+  updateDetail(eye: Vec3) { updateDetail(this.meshes, eye); }
 
   setLevelVisible(levelIndex: number, visible: boolean) {
-    const m = this.meshes[levelIndex];
-    if (m) m.visible = visible;
+    const g = this.levels[levelIndex];
+    if (g) g.visible = visible;
   }
 
   /**
@@ -123,8 +129,8 @@ export class SeatLayer {
    */
   paint(opts: { selectedSector: number | null; hoverSector: number | null; heat?: ((gi: number) => number) | null; dimOthers: boolean }) {
     const c = new THREE.Color();
-    this.meshes.forEach((mesh, li) => {
-      const gidx = this.globalIndex[li]!;
+    this.meshes.forEach(({ mesh }, mi) => {
+      const gidx = this.globalIndex[mi]!;
       for (let k = 0; k < gidx.length; k++) {
         const gi = gidx[k]!;
         const sec = this.seats.sectorIndex[gi]!;
@@ -146,9 +152,9 @@ export class SeatLayer {
   dispose() {
     this.near.dispose();
     this.far.dispose();
-    for (const m of this.meshes) {
-      (m.material as THREE.Material).dispose();
-      m.dispose();
+    for (const { mesh } of this.meshes) {
+      (mesh.material as THREE.Material).dispose();
+      mesh.dispose();
     }
   }
 }
@@ -168,13 +174,12 @@ const NEAR_CROWD_M = 12;
 /** Torcida simulada (ilustrativa): ocupação determinística por seed; não representa público real. */
 export class CrowdLayer {
   readonly group = new THREE.Group();
-  private meshes: THREE.InstancedMesh[] = [];
+  private meshes: DetailMesh[] = [];
   private readonly body = seatedBodyGeometry();
   private readonly head = headGeometry(0.11, 0.68);
   // só quem está perto do observador ganha malha lisa: de longe a diferença não aparece
   private readonly farBody = farBodyGeometry();
   private readonly farHead = farHeadGeometry(0.11, 0.68);
-  private isFar = false;
   private readonly nearBody = seatedBodyGeometry(true);
   private readonly nearHead = headGeometry(0.11, 0.68, 20);
   private readonly mat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
@@ -202,11 +207,16 @@ export class CrowdLayer {
     const n = Math.ceil(chosen.length / step);
     const isNear = (gi: number) => !!exclude
       && Math.hypot(this.seats.positions[gi * 3]! - exclude.x, this.seats.positions[gi * 3 + 1]! - exclude.y, this.seats.positions[gi * 3 + 2]! - exclude.z) < NEAR_CROWD_M;
-    let nearCount = 0;
-    for (let k = 0; k < n; k++) if (isNear(chosen[k * step]!)) nearCount++;
-    const pair = (b: THREE.BufferGeometry, h: THREE.BufferGeometry, count: number) => ({ bodies: new THREE.InstancedMesh(b, this.mat, count), heads: new THREE.InstancedMesh(h, this.mat, count), used: 0 });
-    const far = pair(this.body, this.head, n - nearCount);
-    const near = pair(this.nearBody, this.nearHead, nearCount);
+    // um conjunto por bloco, mais um para quem está perto do observador
+    const NEAR = CHUNKS;
+    const setOf = (gi: number) => (isNear(gi) ? NEAR : chunkOf(this.seats.positions[gi * 3]!, this.seats.positions[gi * 3 + 2]!));
+    const counts = new Array<number>(CHUNKS + 1).fill(0);
+    for (let k = 0; k < n; k++) counts[setOf(chosen[k * step]!)]!++;
+    const sets = counts.map((count, i) => ({
+      bodies: new THREE.InstancedMesh(i === NEAR ? this.nearBody : this.body, this.mat, count),
+      heads: new THREE.InstancedMesh(i === NEAR ? this.nearHead : this.head, this.mat, count),
+      used: 0,
+    }));
     const m4 = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const p = new THREE.Vector3();
@@ -222,7 +232,7 @@ export class CrowdLayer {
       q.setFromAxisAngle(up, this.seats.yaw[gi]! + (rnd() - 0.5) * 0.5);
       s.set(1, standing ? 1.35 : 1, 1);
       m4.compose(p, q, s);
-      const set = isNear(gi) ? near : far;
+      const set = sets[setOf(gi)]!;
       const j = set.used++;
       set.bodies.setMatrixAt(j, m4);
       set.heads.setMatrixAt(j, m4);
@@ -230,26 +240,21 @@ export class CrowdLayer {
       set.bodies.setColorAt(j, c);
       set.heads.setColorAt(j, SKIN[Math.floor(rnd() * SKIN.length)]!);
     }
-    this.meshes = [far, near].flatMap((x) => (x.used ? [x.bodies, x.heads] : []));
-    for (const m of this.meshes) {
-      m.instanceMatrix.needsUpdate = true;
-      m.receiveShadow = true;
-      this.group.add(m);
+    this.meshes = sets.flatMap(({ bodies, heads, used }, i): DetailMesh[] => (!used ? [] : i === NEAR
+      ? [{ mesh: bodies, near: this.nearBody, far: this.nearBody }, { mesh: heads, near: this.nearHead, far: this.nearHead }]
+      : [{ mesh: bodies, near: this.body, far: this.farBody }, { mesh: heads, near: this.head, far: this.farHead }]));
+    for (const { mesh } of this.meshes) {
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.receiveShadow = true;
+      this.group.add(mesh);
     }
-    this.setFar(this.isFar);
   }
 
-  /** Troca só a malha das figuras comuns; quem está perto do observador já usa a detalhada. */
-  setFar(far: boolean) {
-    this.isFar = far;
-    for (const m of this.meshes) {
-      if (m.geometry === this.body || m.geometry === this.farBody) m.geometry = far ? this.farBody : this.body;
-      else if (m.geometry === this.head || m.geometry === this.farHead) m.geometry = far ? this.farHead : this.head;
-    }
-  }
+  /** Ajusta o detalhe de cada bloco à câmera (`eye` no frame do campo). */
+  updateDetail(eye: Vec3) { updateDetail(this.meshes, eye); }
 
   private clear() {
-    for (const m of this.meshes) { this.group.remove(m); m.dispose(); }
+    for (const { mesh } of this.meshes) { this.group.remove(mesh); mesh.dispose(); }
     this.meshes = [];
   }
 

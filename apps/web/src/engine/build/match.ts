@@ -99,20 +99,21 @@ export class FlagLayer {
     this.group.name = 'flags';
     const geo = new THREE.PlaneGeometry(2.4, 1.6, 12, 4);
     geo.translate(1.2, 0, 0);
-    for (const s of spots) {
-      const mat = new THREE.MeshStandardMaterial({ color: s.color, side: THREE.DoubleSide, roughness: 0.8 });
-      mat.onBeforeCompile = (shader) => {
-        shader.uniforms.uTime = this.uniforms.uTime;
-        shader.vertexShader = 'uniform float uTime;\n' + shader.vertexShader.replace(
-          '#include <begin_vertex>',
-          '#include <begin_vertex>\n float w = position.x / 2.4; transformed.z += sin(position.x * 2.6 - uTime * 3.0) * 0.18 * w;',
-        );
-      };
-      const m = new THREE.Mesh(geo, mat);
-      m.position.set(s.x, s.y, s.z);
-      m.rotation.y = s.yaw;
-      this.group.add(m);
-    }
+    const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8 });
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uTime = this.uniforms.uTime;
+      shader.vertexShader = 'uniform float uTime;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n float w = position.x / 2.4; transformed.z += sin(position.x * 2.6 - uTime * 3.0) * 0.18 * w;',
+      );
+    };
+    const flags = new THREE.InstancedMesh(geo, mat, spots.length);
+    const m4 = new THREE.Matrix4(), color = new THREE.Color();
+    spots.forEach((s, i) => {
+      flags.setMatrixAt(i, m4.makeRotationY(s.yaw).setPosition(s.x, s.y, s.z));
+      flags.setColorAt(i, color.set(s.color));
+    });
+    this.group.add(flags);
   }
   step(t: number) {
     this.uniforms.uTime.value = t;

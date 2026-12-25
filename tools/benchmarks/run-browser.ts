@@ -69,7 +69,7 @@ interface Renderer {
   setEnvironment(when: string): void;
   setScenario(o: Record<string, unknown>): void;
   renderer: { info: { render: { calls: number; triangles: number } }; getContext(): WebGL2RenderingContext };
-  controls: { orbitGoal: { theta: number }; setOrbitPreset(...a: number[]): void };
+  controls: { orbitGoal: { theta: number; radius: number }; setOrbitPreset(...a: number[]): void };
 }
 declare global { interface Window { __m360: { renderer: Renderer } } }
 
@@ -149,6 +149,17 @@ try {
     await page.evaluate((q) => window.__m360.renderer.setQuality(q), q);
     const f = await frames(page, 6000, true);
     add({ benchmarkId: 'B02', scenario: `órbita, qualidade ${q}`, unit: 'ms/quadro', threshold: 'p95 ≤ 16,7 ms (60 fps)', samples: f.dts, status: frameStatus(f.dts), notes: `${f.calls} draw calls, ${f.tris} triângulos` });
+  }
+
+  // de perto entram mais cadeiras detalhadas, e a arquibancada enche a tela: a órbita padrão não mostra esse custo
+  if (run('B02')) {
+    await page.evaluate(() => window.__m360.renderer.setQuality('media'));
+    for (const m of [250, 170, 90]) {
+      await page.evaluate((m) => { window.__m360.renderer.controls.orbitGoal.radius = m; }, m);
+      const f = await frames(page, 4000, true);
+      add({ benchmarkId: 'B02', scenario: `órbita a ${m} m, qualidade media`, unit: 'ms/quadro', threshold: 'p95 ≤ 16,7 ms (60 fps)', samples: f.dts, status: frameStatus(f.dts), notes: `${f.calls} draw calls, ${f.tris} triângulos` });
+    }
+    await page.evaluate(() => { window.__m360.renderer.controls.orbitGoal.radius = 360; });
   }
 
   if (run('B06')) for (const when of ['2026-12-20T16:00', '2026-12-20T21:30']) for (const density of [0, 0.5, 1]) {

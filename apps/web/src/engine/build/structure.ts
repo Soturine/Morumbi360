@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { BowlModel, TriMesh } from '@m360/stadium-core';
 import { OCC_TAG, distanceToCurve, evalCurve, outwardNormal, buildArcTable, tAtArc } from '@m360/stadium-core';
+import { mergeStatic } from './merge.ts';
 
 /**
  * Concreto dos níveis: a mesma malha da análise de oclusão, menos a parede que fecha o balanço por fora
@@ -18,6 +19,7 @@ export function buildTiers(mesh: TriMesh): THREE.Mesh {
   m.castShadow = true;
   m.receiveShadow = true;
   m.name = 'tiers';
+  m.renderOrder = 0.5; // depois das cadeiras e da torcida, que o cobrem quase todo
   return m;
 }
 
@@ -104,7 +106,7 @@ export function buildFacade(model: BowlModel, heightM: number, beamSpacingM = 6)
   band(concOff - 1.8, concTop - 5.2, concTop - 5.2, concDark, concOff + 0.6);
   band(concOff - 0.4, CONCOURSE.baseM, concTop - 8, glass);
   band(concOff + 0.3, -5, CONCOURSE.baseM, concDark);
-  return g;
+  return mergeStatic(g);
 }
 
 /**
@@ -151,6 +153,7 @@ export function buildGround(model: BowlModel): THREE.Group {
   outside.position.y = -0.1;
   outside.receiveShadow = true;
   outside.name = 'ground-outside';
+  outside.renderOrder = 1.5; // depois do terreno, que o cobre quase todo
   g.add(outside);
   return g;
 }
