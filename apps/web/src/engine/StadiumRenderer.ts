@@ -165,6 +165,7 @@ export class StadiumRenderer {
       if (plain) plain.position.y = -0.1;
       this.controls.groundAt = null;
     }
+    this.precompileOtherLighting(); // os materiais do entorno chegam depois dos do estádio
     this.invalidate();
   }
 

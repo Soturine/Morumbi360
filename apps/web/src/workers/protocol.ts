@@ -5,7 +5,7 @@ export interface PositionMetrics {
   readonly posture: 'seated' | 'standing';
   readonly distances: DistanceMetrics;
   readonly visibility: VisibilityResult;
-  /** Visibilidade se cada nível estiver mais baixo ou mais alto que o modelado, na incerteza do perfil. null = sem margem. */
+  /** Visibilidade se a arquibancada inteira estiver mais baixa ou mais alta que a modelada, na incerteza do perfil do nível de quem olha. null = sem margem. */
   readonly visibilityRange: { readonly lo: number; readonly hi: number } | null;
   /** Visibilidade com as placas móveis de dia de jogo (null se o pack não tem placas). */
   readonly visibilityMatchday: number | null;

@@ -159,3 +159,39 @@ Cada entrada registra o que foi executado, o resultado real e o que **não** foi
 - Verificação:
   - `npm test` 180/180; typecheck limpo; `venue:validate` com 2 layouts válidos.
   - E2E completo da branch (desktop e celular): 36 aprovados, 6 pulados (previstos: só desktop, só celular ou sem `MEDIA_DIR`) e nenhuma falha, em 26,9 min.
+
+## 2026-12-24 — ciclo 12 (branch `feat/portfolio-evolution`, a partir de `3c2337d`)
+
+**Conformidade para publicação**
+- O repositório já era público. O desenho do escudo e do letreiro saiu (ADR-030), e o entorno foi separado em dois arquivos, um por licença (ADR-031).
+
+**Defeitos encontrados e corrigidos**
+- Comparar com dois lugares: a coluna A nunca carregava, porque um cálculo cancelava o outro (também na `main`).
+- Bancos, telões, mastros, postes e anel de LED não contavam na visão nem na sombra. Medido em 508 posições: os bancos escondem 6,1 p.p. do gramado em média no térreo.
+- A faixa de incerteza dava de 0% a 100% em lugares bons. O teste movia um nível só e deixava o anel de LED na frente dos olhos.
+- Uma bandeira decorativa tapava o gramado em lugares atrás dos gols.
+- 25 testes de propriedade não aguardavam o `fc.assert` (o fast-check 5 devolve uma Promise). Nenhum escondia defeito, e agora um teste impede a volta.
+- Arrastar o horário para a noite travava a tela por 1,9 s, por causa da compilação dos shaders. Defeito criado e corrigido neste ciclo, na otimização dos holofotes.
+
+**Desempenho**
+- Geração dos assentos: de 1,5–2,3 s para 0,21 s, com o mesmo hash da saída.
+- Visão geral: malhas simples de longe, sombras sob demanda e holofotes apagados fora da cena (ADR-041).
+- Benchmarks em GPU real: ver [benchmark-protocol](benchmark-protocol.md).
+- Três rodadas de benchmark foram descartadas: uma media duas páginas ao mesmo tempo, e duas rodaram com outros programas ocupando a CPU. O script agora recusa medir com a CPU acima de 25% e grava a carga.
+
+**Dogfood do Assertiva 1.3.7** (auditoria estática; relatório fora do repositório)
+- A primeira execução se recusou a gerar relatório, porque o E2E escrevia na pasta durante a leitura. Correto. A segunda rodou com o projeto parado, em 13 s.
+- Achados que procediam:
+  - o `package.json` aceitava Node 22, que nenhum CI testa; agora pede Node 24;
+  - dois testes E2E (favorito e grupo sem inventário) só verificavam que um texto existia; agora verificam o que foi salvo, a remoção e a ausência de lugares ou preços.
+- Achados sem ação: `bench`, `test:watch` e `venue:build` fora do CI (não são gates); esperas fixas nas capturas; proveniência do deploy (o workflow nunca rodou).
+- Defeito no Assertiva: ele listava `cp` e `playwright install` como verificações do CI. Corrigido lá, na PR #53 (integrada em `c2a742d`).
+
+**Verificação**
+- Unitários 218/218, tipos e validação dos packs: OK.
+- E2E completo (desktop e celular, RTX 3050), no código da ADR-041: 45 aprovados, 9 pulados (só desktop, só celular ou sem `MEDIA_DIR`), nenhuma falha, em 3,5 min.
+
+**Não feito**
+- B08 (celular físico), B11 (fotos calibradas), B12 (estudo com pessoas) e leitor de tela real.
+- Segundo estádio real: o portal do LiDAR pede CAPTCHA.
+- Publicação da demonstração e licença do código: dependem do dono.
