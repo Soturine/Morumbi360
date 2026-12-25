@@ -66,9 +66,8 @@ for (let i = 0; ; i++) {
   if (i > 60) throw new Error('o servidor de preview não subiu');
   await new Promise((r) => setTimeout(r, 250));
 }
-const browser = await chromium.launch({ args: [...ARGS[gpu]!, '--disable-frame-rate-limit', '--disable-gpu-vsync'] });
 const viewport = { width: 1920, height: 1080 };
-let device = '';
+let device = '', version = '';
 
 /** Quadros durante `ms`, com `gl.finish` no fim de cada um para contar o trabalho da GPU, não só o envio. */
 const frames = (page: import('@playwright/test').Page, ms: number, spin: boolean) => page.evaluate(({ ms, spin }) => new Promise<{ dts: number[]; calls: number; tris: number }>((done) => {
@@ -97,8 +96,13 @@ const ready = async (page: import('@playwright/test').Page, hash = '') => {
   await page.waitForFunction(() => (window.__m360?.renderer.renderer.info.render.triangles ?? 0) > 100_000, undefined, { timeout: 60_000, polling: 50 });
 };
 
+/** Com GPU, `close()` às vezes não volta: segue depois de 3 s. */
+const closeSoon = (b: import('@playwright/test').Browser) => Promise.race([b.close(), new Promise<void>((r) => setTimeout(r, 3000))]);
+
 try {
+  // B04 num navegador comum: sem limite de quadros, a página anterior disputaria a GPU com a carga da seguinte
   if (run('B04')) {
+    const browser = await chromium.launch({ args: ARGS[gpu]! });
     const cold: number[] = [], warm: number[] = [];
     for (let i = 0; i < 5; i++) {
       const ctx = await browser.newContext({ viewport, locale: 'pt-BR' });
@@ -106,13 +110,19 @@ try {
       for (const into of [cold, warm]) {
         await ready(page);
         into.push(await page.evaluate(() => performance.now()));
+        // a visita seguinte de uma pessoa acontece depois que o service worker terminou de guardar os arquivos
+        await page.evaluate(() => navigator.serviceWorker?.ready.then(() => undefined));
+        await page.waitForTimeout(1500);
       }
       await ctx.close();
     }
+    await closeSoon(browser);
     const note = 'da navegação até o 3D desenhado com o estádio; servidor local (sem rede); arredondado para cima em até 50 ms';
     for (const [scenario, samples] of [['início frio', cold], ['início com cache', warm]] as const) add({ benchmarkId: 'B04', scenario, unit: 'ms', threshold: 'mediana ≤ 3000 ms', samples, status: stats(samples).p50 <= 3000 ? 'PASS' : 'FAIL', notes: note });
   }
 
+  const browser = await chromium.launch({ args: [...ARGS[gpu]!, '--disable-frame-rate-limit', '--disable-gpu-vsync'] });
+  version = browser.version();
   const ctx = await browser.newContext({ viewport, locale: 'pt-BR' });
   const page = await ctx.newPage();
   await ready(page);
@@ -181,10 +191,11 @@ try {
     add({ benchmarkId: 'B07', scenario: 'abrir link de comparação até ter as duas vistas e os números', unit: 'ms', threshold: null, samples: cmp, status: 'INCONCLUSIVE', notes: 'sem meta acordada; inclui a carga do app' });
   }
 
+  await closeSoon(browser);
   const sha = sh('git rev-parse --short HEAD'), day = new Date().toISOString().slice(0, 10);
   const out = {
     protocol: 'docs/quality/benchmark-protocol.md', commit: sha, dirty, date: new Date().toISOString(), venueVersion: JSON.parse(readFileSync(join(root, 'venues', 'morumbi', 'venue.json'), 'utf8')).packVersion,
-    environment: { gpuRequested: gpu, gpuReported: device, software: /swiftshader|llvmpipe|basic render/i.test(device), cpu: os.cpus()[0]!.model, ramGB: Math.round(os.totalmem() / 2 ** 30), os: `${os.type()} ${os.release()}`, browser: `Chromium ${browser.version()} headless`, viewport, dpr: 1 },
+    environment: { gpuRequested: gpu, gpuReported: device, software: /swiftshader|llvmpipe|basic render/i.test(device), cpu: os.cpus()[0]!.model, ramGB: Math.round(os.totalmem() / 2 ** 30), os: `${os.type()} ${os.release()}`, browser: `Chromium ${version} headless`, viewport, dpr: 1 },
     limitations: ['Chromium headless, sem o compositor do monitor', 'Janelas de 3 a 6 s por cenário, menores que os 30 s do protocolo', 'Sem medição de temperatura nem de consumo', 'Não vale para celulares'],
     notRun: { B01: 'instâncias sintéticas: o estádio real (B02) já exercita ~90 mil', B08: 'BLOCKED: precisa de celular físico', B09: 'coberto por E2E (perda de contexto WebGL)' },
     results,
@@ -198,6 +209,5 @@ try {
 } finally {
   clearTimeout(hardStop);
   server.kill();
-  await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 3000))]); // com GPU, close() pode travar
   process.exit(process.exitCode ?? 0);
 }

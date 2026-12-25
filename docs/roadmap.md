@@ -25,7 +25,7 @@ Nenhum marco é "concluído": todos ainda têm gates sem evidência, como GPU re
 | M9 | Qualificação | Parcial | npm audit 0; axe 0; auditoria externa respondida; benchmarks em árvore limpa; E2E completo antes do merge da PR #2 | B01–B04 e B06–B09 em GPU real; usabilidade (B12); revisão de segurança completa |
 | M10 | Versão pública | Parcial | `DATA_LICENSES.md`, `.github/workflows/demo.yml` (nunca executado) | Decisão do dono sobre a licença do código e a publicação; gates do M9. Marca e licenças de dados revisadas (ADR-030, ADR-031); publicação da demonstração pronta, só por disparo manual |
 | M11 | Comunidade | Pendente | — | Backend, moderação e LGPD |
-| M12 | Editor/CLI de venue packs | Parcial | `npm run venue:validate -- <arquivo|pasta>` valida qualquer pack e resume a evidência por classe; o app importa um pack de arquivo (só no navegador, mesmo schema, orçamento de tamanho e geometria) e exporta o pack em uso (testados, unitário e E2E) | Editor visual |
+| M12 | Editor/CLI de venue packs | Parcial | `npm run venue:validate -- <arquivo|pasta>` valida qualquer pack e resume a evidência por classe; o app importa um pack de arquivo (só no navegador, mesmo schema, orçamento de tamanho e geometria) e exporta o pack em uso; editor das medidas das arquibancadas com desfazer (testados, unitário e E2E) | Editar contornos e setores |
 | M13 | Segundo estádio e eventos | Parcial (preparado) | Venue sintético roda no mesmo motor | Segundo estádio real com fontes; layouts de show |
 | M14 | Fotogrametria, 3DGS, VR/AR | Pendente | — | Dados, licenças e orçamento |
 | M15 | Sandbox ou integração de bilheteria | Pendente | B13 NOT_APPLICABLE | Decisão do dono; sem pagamento real nem QR válido |

@@ -49,16 +49,16 @@ describe('referenciais geográficos (GAP-02)', () => {
     expect(curvatureRadii(0).n).toBeCloseTo(6378137, 3);
   });
 
-  it('enuToGeo é a inversa de geoToEnu (ida e volta < 0,1 mm em ±2 km)', () => {
-    fc.assert(fc.property(fc.double({ min: -2000, max: 2000, noNaN: true }), fc.double({ min: -2000, max: 2000, noNaN: true }), (e, n) => {
+  it('enuToGeo é a inversa de geoToEnu (ida e volta < 0,1 mm em ±2 km)', async () => {
+    await fc.assert(fc.property(fc.double({ min: -2000, max: 2000, noNaN: true }), fc.double({ min: -2000, max: 2000, noNaN: true }), (e, n) => {
       const g = enuToGeo(O, [e, n]);
       const [e2, n2] = geoToEnu(O, g.lat, g.lon);
       return Math.hypot(e2 - e, n2 - n) < 1e-4;
     }));
   });
 
-  it('frame do campo: rotação preserva distâncias e é inversível', () => {
-    fc.assert(fc.property(fc.double({ min: -1000, max: 1000, noNaN: true }), fc.double({ min: -1000, max: 1000, noNaN: true }), (x, z) => {
+  it('frame do campo: rotação preserva distâncias e é inversível', async () => {
+    await fc.assert(fc.property(fc.double({ min: -1000, max: 1000, noNaN: true }), fc.double({ min: -1000, max: 1000, noNaN: true }), (x, z) => {
       const en = fieldToEnu(O, [x, z]);
       const back = enuToField(O, en);
       return Math.abs(Math.hypot(...en) - Math.hypot(x, z)) < 1e-9 && Math.hypot(back[0] - x, back[1] - z) < 1e-9;

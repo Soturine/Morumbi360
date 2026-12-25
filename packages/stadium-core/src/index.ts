@@ -13,4 +13,5 @@ export * from './planning/recommend.ts';
 export * from './planning/groups.ts';
 export * from './planning/share.ts';
 export * from './planning/pack-import.ts';
+export * from './planning/pack-edit.ts';
 export * from './context.ts';

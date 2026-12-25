@@ -257,6 +257,38 @@ test('venue pack importado: carrega só no navegador, recusa arquivo inválido, 
   expect(errors).toEqual([]);
 });
 
+test('editor de medidas: rascunho, desfazer, aplicar ao 3D como não verificado e voltar (M12)', async ({ page }) => {
+  const errors = await open(page);
+  await page.waitForFunction(() => !!(window as unknown as { __m360?: unknown }).__m360);
+  const rows = () => page.evaluate(() => (window as unknown as { __m360: { venue: { model: { levelById(id: string): { profile: { rows: number } } } } } }).__m360.venue.model.levelById('superior').profile.rows);
+  const before = await rows();
+  await tab(page, 'Ajustes');
+  await page.getByText('Experimentar outras medidas').click();
+  const editor = page.locator('.pack-editor');
+  await editor.getByRole('group', { name: 'Nível', exact: true }).getByRole('button', { name: 'Superior' }).click();
+  const field = editor.getByLabel('Fileiras');
+  await expect(field).toHaveValue(String(before));
+  await field.fill('500');
+  await field.press('Enter');
+  await expect(editor.getByRole('alert')).toContainText('use um valor de 1 a 80');
+  await field.fill('20');
+  await field.press('Enter');
+  await editor.getByRole('button', { name: 'Desfazer' }).click();
+  await expect(field).toHaveValue(String(before));
+  await editor.getByRole('button', { name: 'Refazer' }).click();
+  await expect(field).toHaveValue('20');
+  expect(await rows()).toBe(before); // o 3D só muda ao aplicar
+  await editor.getByRole('button', { name: 'Aplicar ao 3D' }).click();
+  await expect(page.getByText('Pack importado, não verificado')).toBeVisible({ timeout: 30000 });
+  await expect.poll(rows).toBe(20);
+  // continua no editor, e o histórico sobrevive
+  await editor.getByRole('button', { name: 'Desfazer' }).click();
+  await expect(field).toHaveValue(String(before));
+  await page.getByRole('button', { name: 'Voltar aos dados do projeto' }).click();
+  await expect.poll(rows).toBe(before);
+  expect(errors).toEqual([]);
+});
+
 test('perda do contexto WebGL: aviso aparece e some quando o contexto volta, sem erro', async ({ page }) => {
   const errors = await open(page);
   await page.waitForFunction(() => !!(window as unknown as { __m360?: unknown }).__m360);

@@ -64,17 +64,17 @@ export function App() {
   }, [activate]);
 
   /** Seleção, comparação e heatmap pertencem ao estádio anterior: voltam ao início na troca. */
-  const resetSelection = () => {
+  const resetSelection = (tab: PanelTab = 'explorar') => {
     if (location.hash) history.replaceState(null, '', `${location.pathname}${location.search}`);
     useApp.setState({
       selectedSectorId: null, selectedLevelId: null, positionId: null, compareIds: [null, null], hoverSectorId: null,
-      hiddenLevels: [], heat: 'none', heatRange: null, mode: 'orbit', tab: 'explorar',
+      hiddenLevels: [], heat: 'none', heatRange: null, mode: 'orbit', tab,
     });
   };
-  const importPack = useCallback(async (file: File): Promise<string | null> => {
+  const importPack = useCallback(async (file: File, opts: { stayInSettings?: boolean } = {}): Promise<string | null> => {
     try {
       const v = await loadVenueFromFile(file);
-      resetSelection();
+      resetSelection(opts.stayInSettings ? 'ajustes' : 'explorar');
       activate(v);
       useApp.getState().notify(t('Pack “{n}” carregado deste arquivo. Não foi verificado pelo projeto.', { n: v.pack.name }));
       return null;

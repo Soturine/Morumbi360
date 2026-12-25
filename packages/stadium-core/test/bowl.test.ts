@@ -19,9 +19,9 @@ describe.each([['morumbi', morumbi], ['synthetic-oval', synthetic]])('modelo do 
       }
     }
   });
-  it('ID de posição virtual: ida e volta estável', () => {
+  it('ID de posição virtual: ida e volta estável', async () => {
     const l = model.levels[0]!;
-    fc.assert(fc.property(fc.integer({ min: 1, max: l.profile.rows }), fc.double({ min: 0, max: 0.99999, noNaN: true }), (row, t) => {
+    await fc.assert(fc.property(fc.integer({ min: 1, max: l.profile.rows }), fc.double({ min: 0, max: 0.99999, noNaN: true }), (row, t) => {
       const p = makePosition(model, l.id, row, t);
       const parsed = parseVirtualPositionId(p.id)!;
       const again = makePosition(model, parsed.levelId, parsed.row, parsed.t);
@@ -113,17 +113,17 @@ describe('polígonos em planta e posição representativa', () => {
 });
 
 describe('insideOuter: o atalho por células dá o mesmo resultado da conta completa', () => {
-  for (const id of ['morumbi', 'synthetic-oval']) it(id, () => {
+  for (const id of ['morumbi', 'synthetic-oval']) it(id, async () => {
     const model = buildBowlModel(loadPack(id));
     const poly = model.outerPolygon;
     const full = (p: Vec2, margin: number) => pointInPolygon(p, poly) && (margin <= 0 || Math.min(...poly.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1]))) >= margin);
     // folgas até 1 m usam o atalho; 2,5 m obriga a conta completa. O primeiro caso concentra pontos na faixa do contorno
-    fc.assert(fc.property(fc.integer({ min: 0, max: 719 }), fc.double({ min: -12, max: 12, noNaN: true }), fc.constantFrom(0, 0.3, 0.5, 1, 2.5), (k, d, m) => {
+    await fc.assert(fc.property(fc.integer({ min: 0, max: 719 }), fc.double({ min: -12, max: 12, noNaN: true }), fc.constantFrom(0, 0.3, 0.5, 1, 2.5), (k, d, m) => {
       const q = poly[k]!, l = Math.hypot(q[0], q[1]);
       const p: Vec2 = [q[0] + (q[0] / l) * d, q[1] + (q[1] / l) * d];
       expect(model.insideOuter(p, m)).toBe(full(p, m));
     }), { numRuns: 1500 });
-    fc.assert(fc.property(fc.double({ min: -220, max: 220, noNaN: true }), fc.double({ min: -220, max: 220, noNaN: true }), (x, z) => {
+    await fc.assert(fc.property(fc.double({ min: -220, max: 220, noNaN: true }), fc.double({ min: -220, max: 220, noNaN: true }), (x, z) => {
       expect(model.insideOuter([x, z], 0.5)).toBe(full([x, z], 0.5));
     }), { numRuns: 500 });
   });

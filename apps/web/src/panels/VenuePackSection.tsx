@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { IMPORT_LIMITS } from '@m360/stadium-core';
 import { useVenue } from '../app/context.tsx';
 import { t, tx } from '../i18n/index.ts';
+import { PackEditor } from './PackEditor.tsx';
 
 /**
  * Importar e exportar venue packs (M12). O arquivo é lido só neste navegador, sem upload, e passa pelo mesmo
@@ -56,6 +57,7 @@ export function VenuePackSection() {
       <p className="hint">
         {t('O arquivo é lido só neste navegador e passa pela mesma validação dos dados do projeto: até {mb} MB, {l} níveis, {r} fileiras e raio de {m} m. Um pack importado não traz o entorno e não gera links.', { mb: IMPORT_LIMITS.bytes / 1024 / 1024, l: IMPORT_LIMITS.levelsPerLayout, r: IMPORT_LIMITS.rowsPerLayout, m: IMPORT_LIMITS.maxRadiusM })}
       </p>
+      <PackEditor />
     </section>
   );
 }

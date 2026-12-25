@@ -21,8 +21,8 @@ describe('C-value', () => {
   it('exemplo documentado: D=10, T=0,8, N=0,2, R=2 → ≈0,037 m', () => {
     expect(cValue(10, 0.8, 0.2, 2)).toBeCloseTo(0.0370, 4);
   });
-  it('confere com oráculo geométrico independente (interseção da linha de visão)', () => {
-    fc.assert(fc.property(
+  it('confere com oráculo geométrico independente (interseção da linha de visão)', async () => {
+    await fc.assert(fc.property(
       fc.double({ min: 5, max: 150, noNaN: true }), fc.double({ min: 0.5, max: 1.2, noNaN: true }),
       fc.double({ min: 0, max: 0.8, noNaN: true }), fc.double({ min: 0.5, max: 40, noNaN: true }),
       (D, T, N, R) => {
@@ -47,8 +47,8 @@ describe('BVH', () => {
   const model = buildBowlModel(loadPack('synthetic-oval'));
   const mesh = buildTierMesh(model, 48);
   const bvh = buildBvh(mesh);
-  it('equivale à força bruta em segmentos aleatórios (property-based)', () => {
-    fc.assert(fc.property(
+  it('equivale à força bruta em segmentos aleatórios (property-based)', async () => {
+    await fc.assert(fc.property(
       fc.tuple(fc.double({ min: -90, max: 90, noNaN: true }), fc.double({ min: 0, max: 25, noNaN: true }), fc.double({ min: -110, max: 110, noNaN: true })),
       fc.tuple(fc.double({ min: -90, max: 90, noNaN: true }), fc.double({ min: 0, max: 25, noNaN: true }), fc.double({ min: -110, max: 110, noNaN: true })),
       (a, b) => {
@@ -140,8 +140,8 @@ describe('câmera', () => {
     expect(projectToNdc(pose, 1.5, [-5, 10, 0])![0]).toBeGreaterThan(0);
     expect(projectToNdc(pose, 1.5, [0, 10, -100])).toBeNull();
   });
-  it('conversão FOV vertical ↔ horizontal é inversível', () => {
-    fc.assert(fc.property(fc.double({ min: 30, max: 90, noNaN: true }), fc.double({ min: 0.4, max: 3, noNaN: true }), (v, a) =>
+  it('conversão FOV vertical ↔ horizontal é inversível', async () => {
+    await fc.assert(fc.property(fc.double({ min: 30, max: 90, noNaN: true }), fc.double({ min: 0.4, max: 3, noNaN: true }), (v, a) =>
       Math.abs(vFovFromH(hFovFromV(v, a), a) - v) < 1e-9));
   });
   it('interpolação respeita extremos e caminho angular mais curto', () => {

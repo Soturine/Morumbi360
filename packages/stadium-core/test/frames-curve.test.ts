@@ -9,15 +9,15 @@ import { loadPack } from './helpers.ts';
 const O = { lat: -23.6, lon: -46.72, fieldBearingDeg: 352.84 };
 
 describe('referenciais', () => {
-  it('geo ↔ ENU ida e volta (erro < 1 mm em 500 m)', () => {
-    fc.assert(fc.property(fc.double({ min: -500, max: 500, noNaN: true }), fc.double({ min: -500, max: 500, noNaN: true }), (e, n) => {
+  it('geo ↔ ENU ida e volta (erro < 1 mm em 500 m)', async () => {
+    await fc.assert(fc.property(fc.double({ min: -500, max: 500, noNaN: true }), fc.double({ min: -500, max: 500, noNaN: true }), (e, n) => {
       const g = enuToGeo(O, [e, n]);
       const back = geoToEnu(O, g.lat, g.lon);
       return Math.abs(back[0] - e) < 1e-3 && Math.abs(back[1] - n) < 1e-3;
     }));
   });
-  it('ENU ↔ campo é rotação inversível que preserva distância', () => {
-    fc.assert(fc.property(fc.double({ min: -300, max: 300, noNaN: true }), fc.double({ min: -300, max: 300, noNaN: true }), (e, n) => {
+  it('ENU ↔ campo é rotação inversível que preserva distância', async () => {
+    await fc.assert(fc.property(fc.double({ min: -300, max: 300, noNaN: true }), fc.double({ min: -300, max: 300, noNaN: true }), (e, n) => {
       const f = enuToField(O, [e, n]);
       const b = fieldToEnu(O, f);
       return Math.abs(b[0] - e) < 1e-9 && Math.abs(b[1] - n) < 1e-9 && Math.abs(Math.hypot(...f) - Math.hypot(e, n)) < 1e-9;

@@ -26,9 +26,9 @@ describe('GAP-01 — BVH com malha vazia ou degenerada', () => {
     const h = segmentHit(buildBvh(m), [0.3, 0.3, -1], [0.3, 0.3, 1]);
     expect(h?.u).toBeCloseTo(segmentHitBrute(m, [0.3, 0.3, -1], [0.3, 0.3, 1])!.u, 9);
   });
-  it('propriedade: BVH = força bruta em nuvens aleatórias de triângulos (inclui 0 triângulos)', () => {
+  it('propriedade: BVH = força bruta em nuvens aleatórias de triângulos (inclui 0 triângulos)', async () => {
     const coord = fc.double({ min: -10, max: 10, noNaN: true });
-    fc.assert(fc.property(fc.array(fc.array(coord, { minLength: 9, maxLength: 9 }), { minLength: 0, maxLength: 40 }), fc.array(coord, { minLength: 6, maxLength: 6 }), (tris, s) => {
+    await fc.assert(fc.property(fc.array(fc.array(coord, { minLength: 9, maxLength: 9 }), { minLength: 0, maxLength: 40 }), fc.array(coord, { minLength: 6, maxLength: 6 }), (tris, s) => {
       const m = mesh(tris.flat(), tris.flatMap((_, i) => [i * 3, i * 3 + 1, i * 3 + 2]));
       const a = [s[0]!, s[1]!, s[2]!] as const, b = [s[3]!, s[4]!, s[5]!] as const;
       const h1 = segmentHit(buildBvh(m), [...a], [...b]);
@@ -71,9 +71,9 @@ describe('GAP-03 — recomendador e dados incompletos', () => {
     expect(r.ranked.map((x) => x.candidate.id)).toEqual(['a']);
     expect(r.excluded[0]!.reason).toMatch(/cobertura 50%/);
   });
-  it('metamórfico: multiplicar todos os pesos por k não muda scores nem ordem', () => {
+  it('metamórfico: multiplicar todos os pesos por k não muda scores nem ordem', async () => {
     const vals = fc.option(fc.double({ min: 0, max: 1, noNaN: true }), { nil: undefined });
-    fc.assert(fc.property(fc.array(fc.tuple(vals, vals, fc.option(fc.integer({ min: 0, max: 50000 }), { nil: undefined })), { minLength: 1, maxLength: 8 }), fc.double({ min: 0.1, max: 10, noNaN: true }), (rows, k) => {
+    await fc.assert(fc.property(fc.array(fc.tuple(vals, vals, fc.option(fc.integer({ min: 0, max: 50000 }), { nil: undefined })), { minLength: 1, maxLength: 8 }), fc.double({ min: 0.1, max: 10, noNaN: true }), (rows, k) => {
       const cs = rows.map(([v, p, price], i) => cand(`c${i}`, { ...(v !== undefined ? { visibility: v } : {}), ...(p !== undefined ? { proximity: p } : {}) }, price));
       const w = { visibility: 2, proximity: 1, price: 1 };
       const r1 = recommend(cs, { weights: w });
@@ -81,8 +81,8 @@ describe('GAP-03 — recomendador e dados incompletos', () => {
       return r1.ranked.every((x, i) => x.candidate.id === r2.ranked[i]!.candidate.id && (x.score === null ? r2.ranked[i]!.score === null : Math.abs(x.score - r2.ranked[i]!.score!) < 1e-9));
     }));
   });
-  it('metamórfico: acrescentar um critério constante para todos não muda a ordem', () => {
-    fc.assert(fc.property(fc.array(fc.double({ min: 0, max: 1, noNaN: true }), { minLength: 2, maxLength: 8 }), (vis) => {
+  it('metamórfico: acrescentar um critério constante para todos não muda a ordem', async () => {
+    await fc.assert(fc.property(fc.array(fc.double({ min: 0, max: 1, noNaN: true }), { minLength: 2, maxLength: 8 }), (vis) => {
       const base = vis.map((v, i) => cand(`c${i}`, { visibility: v }));
       const withConst = vis.map((v, i) => cand(`c${i}`, { visibility: v, height: 7 }));
       const a = recommend(base, { weights: { visibility: 1 } }).ranked.map((x) => x.candidate.id);
@@ -90,9 +90,9 @@ describe('GAP-03 — recomendador e dados incompletos', () => {
       return a.join() === b.join();
     }));
   });
-  it('propriedade: score dentro do intervalo, intervalo em [0,1], cobertura em [0,1]', () => {
+  it('propriedade: score dentro do intervalo, intervalo em [0,1], cobertura em [0,1]', async () => {
     const vals = fc.option(fc.double({ min: -100, max: 100, noNaN: true }), { nil: undefined });
-    fc.assert(fc.property(fc.array(fc.tuple(vals, vals, vals), { minLength: 1, maxLength: 10 }), (rows) => {
+    await fc.assert(fc.property(fc.array(fc.tuple(vals, vals, vals), { minLength: 1, maxLength: 10 }), (rows) => {
       const cs = rows.map(([a, b, c], i) => cand(`c${i}`, { ...(a !== undefined ? { visibility: a } : {}), ...(b !== undefined ? { proximity: b } : {}), ...(c !== undefined ? { shade: c } : {}) }));
       return recommend(cs, { weights: { visibility: 1, proximity: 2, shade: 0.5 } }).ranked.every((r) =>
         r.coverage >= 0 && r.coverage <= 1 &&
@@ -118,8 +118,8 @@ describe('GAP-05 — datas dos links', () => {
       expect(r.warnings.some((w) => w.includes('Data/hora'))).toBe(true);
     }
   });
-  it('propriedade: aceita exatamente as datas que o calendário (Date UTC) reconhece', () => {
-    fc.assert(fc.property(fc.integer({ min: 1900, max: 2200 }), fc.integer({ min: 0, max: 13 }), fc.integer({ min: 0, max: 32 }), fc.integer({ min: 0, max: 25 }), fc.integer({ min: 0, max: 61 }), (y, mo, d, h, mi) => {
+  it('propriedade: aceita exatamente as datas que o calendário (Date UTC) reconhece', async () => {
+    await fc.assert(fc.property(fc.integer({ min: 1900, max: 2200 }), fc.integer({ min: 0, max: 13 }), fc.integer({ min: 0, max: 32 }), fc.integer({ min: 0, max: 25 }), fc.integer({ min: 0, max: 61 }), (y, mo, d, h, mi) => {
       const p = (n: number, w = 2) => String(n).padStart(w, '0');
       const s = `${p(y, 4)}-${p(mo)}-${p(d)}T${p(h)}:${p(mi)}`;
       const dt = new Date(Date.UTC(y, mo - 1, d, h, mi));

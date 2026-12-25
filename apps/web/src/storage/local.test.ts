@@ -21,8 +21,8 @@ describe('GAP-04 — preços em reais', () => {
     for (const bad of ['10,999', '12.34', '1234.567', '1.23,4', '-10', '+10', '', ' ', ',50', '10,', '1.000.000', '1000000', '10 000', '1e3', 'abc', '10,5,0'])
       expect(parseBrlToMinor(bad), JSON.stringify(bad)).toBeNull();
   });
-  it('propriedade: formatar e reler devolve o mesmo valor', () => {
-    fc.assert(fc.property(fc.integer({ min: 0, max: 99_999_999 }), (minor) => {
+  it('propriedade: formatar e reler devolve o mesmo valor', async () => {
+    await fc.assert(fc.property(fc.integer({ min: 0, max: 99_999_999 }), (minor) => {
       const s = formatBrl(minor).replace(/\u00a0/g, ' ');
       return parseBrlToMinor(s) === minor;
     }));

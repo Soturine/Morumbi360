@@ -114,6 +114,8 @@ summary { cursor: pointer; padding: 6px 0; font-weight: 600; font-size: 14px; }
 .segmented button:focus-visible { outline-offset: -3px; }
 label.field { display: grid; gap: 4px; margin: 10px 0; font-size: 14px; color: var(--ink-2); }
 label.field.inline { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+/* no editor, a última linha de cada rótulo alinha os campos lado a lado */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: end; }
 label.weight { grid-template-columns: 1fr auto; gap: 0 10px; color: var(--ink); margin: 6px 0; }
 label.weight input { grid-column: 1 / -1; }
 label.weight output { color: var(--ink-2); font-variant-numeric: tabular-nums; }

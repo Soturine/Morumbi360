@@ -28,7 +28,7 @@ Valores de "Situação":
 | RF13 / RN02 / RN04 preços e canal oficial | TC-EVT-01 | `app.spec.ts` › canal oficial com rel seguro; recomendação com preço do usuário; `local.test.ts` › GAP-04 | PARCIAL | Partidas e preços com fonte autorizada não existem (ADR-016) |
 | RF14 portões, acessos, serviços | TC-POI-01 | `bowl.test.ts` › portões OSM 4–6 a leste; `gates.test.ts` (logradouros, trechos de rua, Portão 12) | PARCIAL | Posição dos portões 2/15/16/18; banheiros, alimentação e rotas acessíveis sem fonte |
 | RF15 comunidade | TC-COMM-01 | — | N/A | M11 |
-| RF16 editor | TC-EDIT-01 | `validate.test.ts` › CLI `venue:validate`; `pack-import.test.ts` › orçamento (tamanho, números, níveis, fileiras, raio, campo), JSON quebrado e fundo, propriedade "nunca lança"; `app.spec.ts` › pack importado carrega, arquivo inválido é recusado, link bloqueado, volta ao Morumbi | PARCIAL | Importação e exportação prontas; edição visual pendente (M12) |
+| RF16 editor | TC-EDIT-01 | `pack-edit.test.ts` (edição, evidência, histórico, ida e volta); `app.spec.ts` › editor de medidas; `validate.test.ts` › CLI `venue:validate`; `pack-import.test.ts` › orçamento (tamanho, números, níveis, fileiras, raio, campo), JSON quebrado e fundo, propriedade "nunca lança"; `app.spec.ts` › pack importado carrega, arquivo inválido é recusado, link bloqueado, volta ao Morumbi | PARCIAL | Importação e exportação prontas; edição visual pendente (M12) |
 | RF17 segundo venue e layouts | TC-VENUE-01 | `contracts.test.ts` › packs versionados válidos (Morumbi e sintético); `app.spec.ts` › venue sintético | PARCIAL | Segundo estádio real |
 | RF18 VR/AR/experimental | TC-EXP-01 | — | N/A | M14 |
 | RF19 / RN09 sandbox de bilheteria | TC-HOLD-01 | — | N/A | M15; B13 NOT_APPLICABLE |

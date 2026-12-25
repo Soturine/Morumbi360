@@ -16,9 +16,13 @@ Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi
 - Faixa de incerteza do gramado visível (ADR-034) e número separado para dia de jogo, com as placas de publicidade.
 - Barra de horário sobre a cena, que muda sol e sombra na hora.
 - Céu, luz e sombras novos, fachada aberta com vigas radiais e passeio de 4 m no topo, medido no LiDAR (ADR-035, ADR-036).
+- Editor das medidas das arquibancadas (Ajustes): rascunho no corte, desfazer e refazer, aplicar ao 3D e exportar. O valor digitado perde a evidência original e aparece como não verificado (ADR-040).
 - `npm run bench:browser`: benchmarks do app em GPU real.
 - CI em PR para a `main` e publicação da demonstração só por disparo manual.
 - README em inglês, estudo de caso e roteiro de vídeo.
+
+### Testes
+- Os 25 testes de propriedade não aguardavam o `fc.assert`, que devolve uma Promise desde o fast-check 5: uma propriedade quebrada aparecia como teste aprovado e só o código de saída acusava. Todos aguardam agora, e um teste impede a volta.
 
 ### Dados e licenças
 - Entorno separado por licença: `context-osm.json` (ODbL) e `context-surface.json` (CC BY-SA 4.0), no lugar de `context.json` (ADR-031).

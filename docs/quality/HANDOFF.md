@@ -1,22 +1,27 @@
 # HANDOFF — estado para retomada
 
-Atualizado em 2026-12-20 (ciclo 11). A `main` integrou as PRs #2 (merge `4fde687`) e #3 (merge `07c229d`), ambas depois do E2E completo sem falhas. Branch de trabalho: `feat/cycle-11`, enviada ao remoto privado.
+Atualizado em 2026-12-24. Branch de trabalho: `feat/portfolio-evolution`, a partir da `main` em `3c2337d`. A meta é uma PR única para a `main`.
 
-## Estado atual
-- O core, os venue packs (Morumbi 0.6.0 e sintético), o app web, os elementos do estádio e o entorno estão implementados e testados. O relevo, os perfis, o interior (escudo, bancos, túneis, fosso, pintura), as treliças de refletores, os telões, os postes da fachada e os prédios e árvores do entorno foram medidos na nuvem LiDAR 2020 do GeoSampa (ADR-028, ADR-029).
-- Unitários: 180 (`npm test`; não use `npx vitest` direto de um cwd `c:\`). E2E: 36 aprovados e 6 pulados (ciclo 11, sem falhas). Benchmarks em árvore limpa: `docs/quality/benchmarks/core-2026-12-19-28dcbc8.json`.
-- Itens do PRD fechados no ciclo 10: RF06 (incerteza por métrica), RF10 (histórico opcional), RF11.2 (linha do tempo de sol e sombra), RF02/RNF03 (E2E de teclado e de perda de contexto), RF08 (robustez do 1º lugar) e a CLI genérica de validação (M12, parcial).
-- Ambientação ilustrativa: placas de LED à beira do campo (geometria estimada), placar genérico nos telões, nuvens opcionais e atalho de jogo noturno.
-- Leia primeiro, nesta ordem: [AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md).
+## Leia primeiro
+[AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md) (as decisões desta branch são da ADR-030 à ADR-040).
 
-## Próximos passos (em ordem)
-1. Ciclo 11 integrado na `main` (PR da `feat/cycle-11`). Próxima branch a partir da `main` atualizada.
-2. Portões 2/15/16/18: só a rua é conhecida. O LiDAR não resolve. Falta uma fonte com posição (foto de rua datada, planta do clube ou mapeamento no OSM).
-3. Benchmarks de navegador em GPU real: precisam da máquina do dono (B01–B04, B06–B09).
-4. Fidelidade: perfil do nível intermediário (o único ainda estimado), função dos 24 postes da fachada. Só avançar com fonte.
-5. PRD ainda aberto: editor visual de packs (M12; importação e exportação feitas no ciclo 11), segundo estádio real (M13).
-6. Auditorias: a revisão de segurança das entradas foi feita no ciclo 11 ([relatório](security-review-inputs-2026-12-20.md)). Falta o teste com leitor de tela real.
-7. CI remoto (GitHub Actions): precisa de decisão do dono por causa de possível custo em repo privado.
+## O que a branch já tem
+- **Licenças e marca:** entorno separado por licença; escudo e letreiro fora do produto.
+- **Cálculo:** bancos, placas, telões, mastros e anel de LED contam na visão e na sombra; faixa de incerteza por deslocamento da arquibancada; passeio de 4 m no topo medido no LiDAR.
+- **Cena:** céu e luz procedurais, fachada aberta com vigas, rótulos sem sobreposição.
+- **Interface:** redesenho claro e escuro, português e inglês, corte interativo, barra de horário, layout a partir de 320 px.
+- **Correções:** Comparar com dois lugares, link de comparação, bandeiras que tapavam o campo.
+- **Editor (M12):** medidas das arquibancadas com prévia no corte, desfazer e exportar.
+- **Desempenho:** início ~3,5× mais rápido e benchmarks em GPU real (`npm run bench:browser`).
+- **Portfólio:** README em dois idiomas, estudo de caso, roteiro de vídeo, CI em PR e demonstração por disparo manual (nunca executada).
+
+## Fila
+1. Integrar a PR depois do CI verde.
+2. Segundo estádio real (M13): BLOCKED. Precisa das folhas LiDAR de outra área (o portal pede CAPTCHA, só o dono baixa) ou de outra fonte aberta com alturas.
+3. Portões 2/15/16/18: falta fonte com posição.
+4. Perfil do nível intermediário e luminárias dos postes: falta fonte.
+5. B08 (celular físico), B11 (fotos calibradas) e B12 (estudo com pessoas): dependem do dono.
+6. Teste com leitor de tela real.
 
 ## Como reprocessar o LiDAR do GeoSampa (manual)
 Os derivados já estão no repositório (ADR-028). Só é preciso refazer se mudar o método ou a área.
@@ -33,13 +38,14 @@ Os derivados já estão no repositório (ADR-028). Só é preciso refazer se mud
 5. Licença: CC BY-SA, "© Produzido por SMUL-PMSP-PRODAM - CC-BY-SA". Antes de publicar, ver a condição da ADR-028.
 
 ## Decisões pendentes do dono
-- Publicação de dados GeoSampa (CC BY-SA) junto com o OSM (ODbL) no mesmo arquivo: revisar antes de publicar (ADR-028).
-- Licença do código e publicação: o repositório segue privado e nada foi publicado.
-- Escudo e letreiro: autorizados pelo dono só para uso não comercial e privado (ADR-021). Qualquer publicação pública exige revisão de direitos.
-- Fonte de preços: hoje só o usuário informa.
-- Pedido de plantas à FAU-USP ou ao clube para validar os perfis (B11).
+- **Licença do código** (ADR-032). A recomendação é MIT.
+- **Histórico do Git:** commits antigos ainda têm o desenho do escudo e o arquivo de entorno com licenças misturadas. Remover exige reescrever o histórico.
+- **Demonstração pública:** o workflow `demo.yml` está pronto e só roda por disparo manual.
+- **Plantas:** pedido à FAU-USP ou ao clube para validar os perfis (B11).
 
 ## Armadilhas conhecidas
 - Rode os testes com `npm test`. Com cwd `c:\` (letra minúscula), o `npx vitest` direto falha em todos os arquivos com "reading 'config'" (GAP-06).
 - O Overpass público pode retornar 502 por falta de capacidade. O script tenta 3 vezes com espera exponencial.
+- `npm run bench:browser` mede o `dist`: faça o build antes, feche outros programas e não rode outra coisa junto.
+- A porta 4190 é bloqueada pelos navegadores. O preview do Vite sai se a entrada padrão fechar.
 - O CSP de produção só é injetado no build, então o `vite dev` não o aplica.
