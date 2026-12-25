@@ -32,7 +32,7 @@ export function SettingsPanel() {
         <button className="btn small" aria-pressed={sc.flags} onClick={() => s.setScenario({ flags: !sc.flags })}>{t('Bandeiras')}</button>
         <button className="btn small" aria-pressed={sc.labels} onClick={() => s.setScenario({ labels: !sc.labels })}>{t('Nomes no mapa')}</button>
       </div>
-      <p className="hint">{t('Torcida, jogadores e bandeiras são ilustrativos: não representam público, escalação nem jogo real.')}</p>
+      <p className="hint">{t('Torcida, jogadores e bandeiras são ilustrativos: não representam público, escalação nem jogo real.')} {t('Se o aparelho desenhar devagar, eles param de se mexer.')}</p>
 
       <h3>{t('Som')}</h3>
       <AudioControls />

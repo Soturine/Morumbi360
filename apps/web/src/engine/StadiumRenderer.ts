@@ -31,6 +31,9 @@ const QUALITY: Record<QualityLevel, { dpr: number; shadows: number; seatStride: 
   alta: { dpr: 2, shadows: 4096, seatStride: 1, crowdMax: 60000 },
 };
 
+/** Abaixo de 10 quadros por segundo, jogadores e bandeiras param (ADR-042). */
+const SLOW_FRAME_MS = 100;
+
 /**
  * Adaptador de renderização. Não guarda estado de negócio: recebe comandos da UI
  * (seleção, pose, cenário) e emite eventos (pick, hover, falhas).
@@ -62,7 +65,9 @@ export class StadiumRenderer {
   private simTime = 0;
   private quality: QualityLevel = 'media';
   private animateSim = false;
-  private frameTimes: number[] = [];
+  /** Quadros lentos seguidos em que só a animação decorativa pediu desenho; `animPaused` a interrompe. */
+  private slowIdleFrames = 0;
+  private animPaused = false;
   private shadowsDirty = true;
   private simFrame = 0;
   private farDetail = false;
@@ -171,6 +176,8 @@ export class StadiumRenderer {
 
   setQuality(q: QualityLevel) {
     this.quality = q;
+    this.animPaused = false; // com outra qualidade a máquina pode dar conta
+    this.slowIdleFrames = 0;
     const cfg = QUALITY[q];
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cfg.dpr));
     this.renderer.shadowMap.enabled = cfg.shadows > 0;
@@ -396,18 +403,24 @@ export class StadiumRenderer {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(this.loop);
     const now = performance.now();
-    const dt = Math.min(0.1, (now - this.last) / 1000);
+    const gap = now - this.last;
+    const dt = Math.min(0.1, gap / 1000);
     this.last = now;
     const moving = this.controls.update(now, dt);
-    if (this.animateSim && !this.controls.reducedMotion) {
+    const animating = this.animateSim && !this.controls.reducedMotion && !this.animPaused;
+    if (animating && !moving && !this.needsRender) {
+      this.slowIdleFrames = gap > SLOW_FRAME_MS ? this.slowIdleFrames + 1 : 0;
+      if (this.slowIdleFrames >= 6) this.animPaused = true; // enfeite não pode travar o painel de quem tem máquina lenta
+    }
+    if (animating) {
       this.simTime += dt;
       this.match?.step(dt);
       this.flags?.step(this.simTime);
     }
-    if (!(moving || this.needsRender || (this.animateSim && !this.controls.reducedMotion))) return;
+    if (!(moving || this.needsRender || animating)) return;
     this.needsRender = false;
     // o sol não anda entre quadros; com jogadores e bandeiras em movimento, 1 quadro em 4 basta para as sombras deles
-    if (this.shadowsDirty || (this.animateSim && !this.controls.reducedMotion && ++this.simFrame % 4 === 0)) {
+    if (this.shadowsDirty || (animating && ++this.simFrame % 4 === 0)) {
       this.renderer.shadowMap.needsUpdate = true;
       this.shadowsDirty = false;
     }
@@ -427,13 +440,8 @@ export class StadiumRenderer {
     const t0 = performance.now();
     this.renderer.render(this.scene, this.camera);
     const frameMs = performance.now() - t0;
-    this.frameTimes.push(dt * 1000);
-    if (this.frameTimes.length > 120) this.frameTimes.shift();
     this.onFrame({ drawCalls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, frameMs });
   };
-
-  /** Intervalos recentes entre frames renderizados (ms) — base para benchmark B02. */
-  recentFrameIntervals(): number[] { return [...this.frameTimes]; }
 
   dispose() {
     this.disposed = true;

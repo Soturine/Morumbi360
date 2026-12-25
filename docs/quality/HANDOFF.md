@@ -3,7 +3,7 @@
 Atualizado em 2026-12-24. Branch de trabalho: `feat/portfolio-evolution`, a partir da `main` em `3c2337d`. A entrega é a [PR #5](https://github.com/Soturine/Morumbi360/pull/5), versão candidata `0.2.0-rc.1`.
 
 ## Leia primeiro
-[AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md) (as decisões desta branch são da ADR-030 à ADR-041).
+[AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md) (as decisões desta branch são da ADR-030 à ADR-042).
 
 ## O que a branch já tem
 - **Licenças e marca:** entorno separado por licença; escudo e letreiro fora do produto.

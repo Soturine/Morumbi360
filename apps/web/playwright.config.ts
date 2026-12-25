@@ -15,8 +15,8 @@ const port = Number(process.env.M360_PORT ?? 4173);
 
 export default defineConfig({
   testDir: './e2e',
-  timeout: 90_000,
-  expect: { timeout: 20_000 },
+  timeout: gpuArgs ? 90_000 : 240_000, // por software cada quadro pode levar mais de um segundo
+  expect: { timeout: gpuArgs ? 20_000 : 45_000 },
   fullyParallel: workers > 1,
   workers,
   reporter: [['list']],

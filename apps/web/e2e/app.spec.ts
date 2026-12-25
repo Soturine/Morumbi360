@@ -127,6 +127,25 @@ test('atalho de teclado para o painel leva o foco e não vira link compartilhado
   expect(new URL(page.url()).hash).toBe('');
 });
 
+test('máquina lenta: a animação decorativa para e a câmera continua respondendo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page);
+  await page.waitForFunction(() => ((window as any).__m360?.renderer.renderer.info.render.triangles ?? 0) > 100_000, undefined, { timeout: 60_000 });
+  const frame = () => page.evaluate(() => (window as any).__m360.renderer.renderer.info.render.frame as number);
+  await page.evaluate(() => {
+    const r = (window as any).__m360.renderer;
+    r.setQuality('baixa'); // recomeça a contagem de quadros lentos
+    const draw = r.renderer.render.bind(r.renderer);
+    r.renderer.render = (...a: unknown[]) => { const t = performance.now(); draw(...a); while (performance.now() - t < 130); };
+  });
+  // cada quadro passa a custar 130 ms; sem a pausa, o contador nunca para de subir
+  await expect.poll(async () => { const a = await frame(); await page.waitForTimeout(700); return (await frame()) - a; }, { timeout: 30_000 }).toBe(0);
+  // mexer na câmera continua desenhando
+  const before = await frame();
+  await page.evaluate(() => { (window as any).__m360.renderer.controls.orbitGoal.theta += 0.3; });
+  await expect.poll(frame).toBeGreaterThan(before);
+});
+
 test('favorito persiste após recarregar e some de vez ao remover (armazenamento local)', async ({ page }) => {
   await open(page, './#v=1&venue=morumbi&pack=0.2.0&layout=futebol-2024&pos=v.intermediario.f5.t75000');
   await tab(page, 'Lugar');

@@ -171,6 +171,8 @@ Cada entrada registra o que foi executado, o resultado real e o que **não** foi
 - A faixa de incerteza dava de 0% a 100% em lugares bons. O teste movia um nível só e deixava o anel de LED na frente dos olhos.
 - Uma bandeira decorativa tapava o gramado em lugares atrás dos gols.
 - 25 testes de propriedade não aguardavam o `fc.assert` (o fast-check 5 devolve uma Promise). Nenhum escondia defeito, e agora um teste impede a volta.
+- O primeiro CI (sem GPU, [execução 51706212149](https://github.com/Soturine/Morumbi360/actions/runs/51706212149)) reprovou 3 testes em cada tela, por tempo. A causa apontou dois defeitos do app em máquinas lentas: a animação decorativa ocupava a CPU sem parar, e os avisos sumiam antes de aparecer (ADR-042). Depois da correção, os mesmos testes passam por software.
+- O atalho de teclado "Pular para o painel" mostrava "Link sem versão" e não movia o foco (também na `main`).
 - Arrastar o horário para a noite travava a tela por 1,9 s, por causa da compilação dos shaders. Defeito criado e corrigido neste ciclo, na otimização dos holofotes.
 
 **Desempenho**

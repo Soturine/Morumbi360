@@ -112,8 +112,16 @@ export function App() {
 
   useEffect(() => {
     if (!s.toast) return;
-    const t = setTimeout(() => useApp.getState().notify(null), 3200);
-    return () => clearTimeout(t);
+    // conta só o tempo em que a tela está respondendo: com o 3D ainda carregando, um relógio comum apagaria o aviso sem ninguém ver
+    let left = 3200, last = performance.now(), raf = 0;
+    const tick = () => {
+      const now = performance.now();
+      left -= Math.min(100, now - last);
+      last = now;
+      if (left <= 0) useApp.getState().notify(null); else raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, [s.toast]);
 
   useEffect(() => {

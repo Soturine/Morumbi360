@@ -152,6 +152,7 @@ export const EN: Record<string, string> = {
   'A posição do sol é calculada para o dia, a hora e o lugar. Nuvens são só ambiente: não mudam o cálculo de sol e sombra.': 'The sun position is computed for the date, time and place. Clouds are only atmosphere: they do not change the sun and shade calculation.',
   'Torcida simulada: {n}%': 'Simulated crowd: {n}%', 'Torcida em pé': 'Standing crowd', 'Jogadores (ilustrativo)': 'Players (illustrative)', 'Bandeiras': 'Flags', 'Nomes no mapa': 'Map names',
   'Torcida, jogadores e bandeiras são ilustrativos: não representam público, escalação nem jogo real.': 'Crowd, players and flags are illustrative: they do not represent real attendance, line-ups or matches.',
+  'Se o aparelho desenhar devagar, eles param de se mexer.': 'If your device draws slowly, they stop moving.',
   // editor de medidas
   'Altura da primeira fileira (m)': 'Height of the first row (m)',
   'Recuo a partir da borda (m)': 'Setback from the edge (m)',
