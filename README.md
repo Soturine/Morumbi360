@@ -200,4 +200,4 @@ Projeto independente e **não oficial**, sem afiliação com o São Paulo FC ou 
 
 - **Marca:** o escudo e o letreiro do clube não são reproduzidos ([ADR-030](docs/decisions/adr-log.md)).
 - **Dados:** cada arquivo tem uma licença só. OpenStreetMap: ODbL 1.0. GeoSampa: CC BY-SA 4.0, "© Produzido por SMUL-PMSP-PRODAM - CC-BY-SA". Detalhes em [DATA_LICENSES.md](DATA_LICENSES.md).
-- **Código:** ainda sem licença, então todos os direitos são reservados ([ADR-032](docs/decisions/adr-log.md)).
+- **Código:** [licença MIT](LICENSE). Ela não cobre os dados em `venues/`, que seguem o [DATA_LICENSES.md](DATA_LICENSES.md).

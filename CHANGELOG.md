@@ -28,6 +28,7 @@ Formato baseado em Keep a Changelog. Nenhuma versão teve release; há uma [demo
 - Os 25 testes de propriedade não aguardavam o `fc.assert`, que devolve uma Promise desde o fast-check 5: uma propriedade quebrada aparecia como teste aprovado e só o código de saída acusava. Todos aguardam agora, e um teste impede a volta.
 
 ### Dados e licenças
+- Código sob a licença MIT (ADR-032). Os dados de `venues/` mantêm as próprias licenças.
 - Entorno separado por licença: `context-osm.json` (ODbL) e `context-surface.json` (CC BY-SA 4.0), no lugar de `context.json` (ADR-031).
 - O escudo e o letreiro do clube saíram do produto (ADR-030).
 - Venue pack do Morumbi 0.8.0.

@@ -31,7 +31,7 @@ Isto é uma leitura técnica das licenças, não um parecer jurídico.
 Archivo Variable, © The Archivo Project Authors, [SIL Open Font License 1.1](https://openfontlicense.org/), pelo pacote `@fontsource-variable/archivo`. Os arquivos vão junto com o build.
 
 ## Código
-O código ainda **não tem licença**: por padrão, todos os direitos são reservados. A escolha é do dono do projeto (opções comparadas na [ADR-032](docs/decisions/adr-log.md)).
+O código está sob a [licença MIT](https://github.com/Soturine/Morumbi360/blob/main/LICENSE) ([ADR-032](docs/decisions/adr-log.md)). Ela não cobre os arquivos de `venues/`: cada um segue a tabela acima.
 
 ## Marcas
 O projeto não é do São Paulo FC nem é afiliado ao clube. Escudo e letreiro não são reproduzidos ([ADR-030](docs/decisions/adr-log.md)). Nomes de setores e patrocinadores aparecem só como identificação, com fonte.

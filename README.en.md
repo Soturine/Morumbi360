@@ -55,4 +55,4 @@ Requires Node 24. The [case study](docs/case-study.en.md) covers the decisions a
 
 ## Rights
 
-Not affiliated with São Paulo FC or any ticket seller. The club crest and lettering are not reproduced. Map data © OpenStreetMap contributors (ODbL 1.0). Terrain, buildings and trees © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (GeoSampa, CC BY-SA 4.0). See [DATA_LICENSES.md](DATA_LICENSES.md). The code has no licence yet, so all rights are reserved.
+Not affiliated with São Paulo FC or any ticket seller. The club crest and lettering are not reproduced. Map data © OpenStreetMap contributors (ODbL 1.0). Terrain, buildings and trees © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (GeoSampa, CC BY-SA 4.0). See [DATA_LICENSES.md](DATA_LICENSES.md). The code is released under the [MIT licence](LICENSE), which does not cover the data in `venues/`.

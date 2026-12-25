@@ -41,7 +41,6 @@ Os derivados já estão no repositório (ADR-028). Só é preciso refazer se mud
 No ar desde 2026-12-25 em [soturine.github.io/Morumbi360](https://soturine.github.io/Morumbi360/), a partir do commit `ba9220f`. Ela não se atualiza sozinha: para publicar a `main` atual, o dono dispara `demo.yml` e digita `PUBLICAR`.
 
 ## Decisões pendentes do dono
-- **Licença do código** (ADR-032). A recomendação é MIT.
 - **Histórico do Git:** commits antigos ainda têm o desenho do escudo e o arquivo de entorno com licenças misturadas. Remover exige reescrever o histórico.
 - **Plantas:** pedido à FAU-USP ou ao clube para validar os perfis (B11).
 
