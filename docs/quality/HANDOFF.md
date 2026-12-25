@@ -12,11 +12,11 @@ Atualizado em 2026-12-24. A PR #5 (`0.2.0-rc.1`) foi integrada na `main` em `37f
 - **Interface:** redesenho claro e escuro, português e inglês, corte interativo, barra de horário, layout a partir de 320 px.
 - **Correções:** Comparar com dois lugares, link de comparação, bandeiras que tapavam o campo.
 - **Editor (M12):** medidas das arquibancadas com prévia no corte, desfazer e exportar.
-- **Desempenho:** início ~3,5× mais rápido, cena mais leve de longe (ADR-041) e benchmarks em GPU real (`npm run bench:browser`).
+- **Desempenho:** início ~3,5× mais rápido, 60 quadros por segundo na qualidade média em GPU integrada (ADR-041, ADR-044) e benchmarks em GPU real (`npm run bench:browser`).
 - **Portfólio:** README em dois idiomas, estudo de caso, roteiro de vídeo, CI em PR e site que se publica sozinho.
 
 ## Fila
-1. GPU integrada: chegar a 60 qps na qualidade média (hoje p95 de 18,3 ms na órbita; meta de 16,7). O que mais pesa é o entorno e o número de pixels.
+1. GPU integrada na qualidade alta: p95 de 17,9 ms na órbita (meta de 16,7). O que resta é quase só pixel: em 1080p, o que mais pesa são as cadeiras e a torcida.
 2. Segundo estádio real (M13): BLOCKED. Precisa das folhas LiDAR de outra área (o portal pede CAPTCHA, só o dono baixa) ou de outra fonte aberta com alturas.
 3. Portões 2/15/16/18: falta fonte com posição.
 4. Perfil do nível intermediário e luminárias dos postes: falta fonte.

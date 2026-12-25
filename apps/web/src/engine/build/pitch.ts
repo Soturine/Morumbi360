@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { FourierCurve } from '@m360/stadium-core';
 import { evalCurve } from '@m360/stadium-core';
+import { mergeStatic } from './merge.ts';
 
 /**
  * Gramado com marcações da Regra 1 (IFAB) nas dimensões do venue pack.
@@ -86,7 +87,7 @@ export function buildPitch(lengthM: number, widthM: number, anisotropy: number):
   g.add(mesh);
   // Traves (7,32 × 2,44 m, Regra 1)
   const postMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-  const netMats = netMaterials();
+  const netMat = netMaterial();
   for (const s of [1, -1]) {
     const goal = new THREE.Group();
     const r = 0.06;
@@ -103,17 +104,17 @@ export function buildPitch(lengthM: number, widthM: number, anisotropy: number):
     bar.castShadow = true;
     goal.add(bar);
     // rede: malha de fios em textura com recorte alfa (a caixa translúcida parecia vidro)
-    const net = new THREE.Mesh(new THREE.BoxGeometry(7.32, 2.44, 2), netMats);
+    const net = new THREE.Mesh(netGeometry(7.32, 2.44, 2), netMat);
     net.position.set(0, 1.22, s * 1);
     goal.add(net);
     goal.position.z = s * (lengthM / 2);
     g.add(goal);
   }
-  return g;
+  return mergeStatic(g);
 }
 
-/** Um material por face da caixa (±x, ±y, ±z), com malha de ~20 cm em cada uma. */
-function netMaterials(): THREE.Material[] {
+/** Malha de ~20 cm; a repetição por face vai nas coordenadas de textura (ver netGeometry), para bastar um material. */
+function netMaterial(): THREE.Material {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
   const x = c.getContext('2d');
@@ -122,13 +123,21 @@ function netMaterials(): THREE.Material[] {
     x.lineWidth = 7;
     x.strokeRect(0, 0, 64, 64);
   }
-  return ([[2, 2.44], [2, 2.44], [7.32, 2], [7.32, 2], [7.32, 2.44], [7.32, 2.44]] as const).map(([w, h]) => {
-    const t = new THREE.CanvasTexture(c);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(Math.round(w / 0.2), Math.round(h / 0.2));
-    t.colorSpace = THREE.SRGBColorSpace;
-    return new THREE.MeshStandardMaterial({ map: t, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide, roughness: 1 });
+  const map = new THREE.CanvasTexture(c);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshStandardMaterial({ map, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, roughness: 1 });
+}
+
+/** Caixa da rede: 4 vértices por face, na ordem ±x, ±y, ±z. */
+function netGeometry(w: number, h: number, d: number): THREE.BufferGeometry {
+  const g = new THREE.BoxGeometry(w, h, d);
+  const uv = g.getAttribute('uv');
+  ([[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]] as const).forEach(([a, b], face) => {
+    for (let i = face * 4; i < face * 4 + 4; i++) uv.setXY(i, uv.getX(i) * Math.round(a / 0.2), uv.getY(i) * Math.round(b / 0.2));
   });
+  g.clearGroups();
+  return g;
 }
 
 /** Faixa entre gramado e arquibancada: pista (contorno OSM) e piso. Estado atual da pista não verificado. */

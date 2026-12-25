@@ -59,7 +59,7 @@ export class SkyEnvironment {
   constructor(renderer: THREE.WebGLRenderer, private readonly scene: THREE.Scene, radius = 2700) {
     this.mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 24), this.mat);
     this.mesh.name = 'sky';
-    this.mesh.renderOrder = -2;
+    this.mesh.renderOrder = 2; // por último entre os opacos: só pinta os pixels em que nada foi desenhado
     this.mesh.frustumCulled = false;
     this.probe.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), this.probeMat));
     this.probeMat.uniforms.disc!.value = 0; // o disco do sol é a luz direcional; aqui duplicaria a energia

@@ -199,3 +199,11 @@ Cada entrada registra o que foi executado, o resultado real e o que **não** foi
 - B08 (celular físico), B11 (fotos calibradas), B12 (estudo com pessoas) e leitor de tela real.
 - Segundo estádio real: o portal do LiDAR pede CAPTCHA.
 - Publicação da demonstração e licença do código: dependem do dono.
+
+## Ciclo 13 — 60 quadros por segundo na GPU integrada (2026-12-25)
+
+- Perfil na Radeon por ablação (uma parte da cena por vez, com a original entre as medidas) e as mudanças da ADR-044.
+- O benchmark ganhou órbitas a 250, 170 e 90 m: a órbita padrão escondia o custo de perto.
+- Unitários 229/229; E2E completo na RTX 3050: 46 aprovados, 8 pulados. O E2E pegou um erro em estádios sem elementos avulsos; corrigido com teste.
+- Duas rodadas na Radeon, ambas guardadas: 7 de 9 e 9 de 9 cenários de qualidade média dentro da meta. Ver [benchmark-protocol](benchmark-protocol.md).
+- Site com publicação automática a cada mudança na `main` (ADR-043).

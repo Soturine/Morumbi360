@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import type { MapLabel } from './labels.ts';
+import { limitCasters, ringDistance } from './casters.ts';
+import { mergeStatic } from './merge.ts';
 import { mulberry32 } from '@m360/stadium-core';
 import type { BowlModel, Gate, VenueContext, VenueFeature, VenuePack, Vec2 } from '@m360/stadium-core';
 import { arcAt, benchRoofM, buildArcTable, evalCurve, outwardNormal, tAtArc, tAtPolarAngle, terrainHeight } from '@m360/stadium-core';
@@ -129,6 +131,7 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
   const screenTex = videoBoardTexture();
   const screenMat = new THREE.MeshStandardMaterial({ color: 0x0b0d10, emissive: 0xffffff, emissiveMap: screenTex, emissiveIntensity: 0.55, roughness: 0.35, metalness: 0.2 });
   const ledMats: THREE.MeshStandardMaterial[] = [];
+  const benchGlass = new THREE.MeshPhysicalMaterial({ color: 0xbfd4e6, transparent: true, opacity: 0.35, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false });
   const adMat = new THREE.MeshStandardMaterial({ color: 0x0b0d10, emissive: 0xffffff, emissiveMap: adBoardTexture(), emissiveIntensity: 0.8, roughness: 0.5, side: THREE.DoubleSide });
 
   // gramado entre o campo e a pista (antes era piso cinza)
@@ -224,9 +227,8 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
         roof.position.set(x, roofY - 0.04, z);
         roof.castShadow = true;
         grp.add(roof);
-        const glass = new THREE.MeshPhysicalMaterial({ color: 0xbfd4e6, transparent: true, opacity: 0.35, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false });
         const pane = (w: number, px: number, pz: number, ry: number) => {
-          const m = new THREE.Mesh(new THREE.PlaneGeometry(w, roofY - 0.08), glass);
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(w, roofY - 0.08), benchGlass);
           m.position.set(px, (roofY - 0.08) / 2, pz);
           m.rotation.y = ry;
           grp.add(m);
@@ -536,15 +538,12 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
           paintMats.set(key, mat);
         }
         const m = flatArea(f.polygonXZ, 0.035 + Math.min(layer, 8) * 0.002, mat);
-        m.name = f.id;
         g.add(m);
         break;
       }
       case 'track-decoration': {
         const color = new THREE.Color(f.colors[0] ?? '#ffffff');
-        const m = ribbon(f.pathXZ, f.widthM, 0.03, new THREE.MeshStandardMaterial({ color, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2 }));
-        m.name = f.id;
-        g.add(m);
+        g.add(ribbon(f.pathXZ, f.widthM, 0.03, new THREE.MeshStandardMaterial({ color, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -2 })));
         break;
       }
     }
@@ -552,6 +551,7 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
   g.add(trusses.build(steel(), 'truss'), masts.build(new THREE.MeshStandardMaterial({ color: 0xb8bcc0, roughness: 0.6, metalness: 0.4 }), 'masts'));
   g.add(lamps.build(lampMat, 'lamps'), frames.build(steel(), 'frames'));
   g.add(benchSeats.build(new THREE.MeshStandardMaterial({ color: 0xb3131f, roughness: 0.6 }), 'bench-seats'), benchPosts.build(new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: 0.5 }), 'bench-posts'));
+  mergeStatic(g);
   return {
     group: g,
     setNight(night: boolean) {
@@ -637,6 +637,7 @@ export function buildContext(ctx: VenueContext, gates: readonly Gate[] = []): TH
     const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
     mesh.receiveShadow = true;
     mesh.name = 'terrain';
+    mesh.renderOrder = 1; // depois do estádio e dos prédios: os pixels que eles cobrem não são calculados duas vezes
     g.add(mesh);
   } else {
     const heights: Record<string, number> = { residential: 0.01, wood: 0.04, park: 0.05, club: 0.06, parking: 0.08, pitch: 0.1, pool: 0.12 };
@@ -683,7 +684,7 @@ function buildGateMarkers(gates: readonly Gate[], H: (x: number, z: number) => n
     post.name = sign.name = `gate:${gate.id}`;
     g.add(post, sign);
   }
-  return g;
+  return mergeStatic(g);
 }
 
 /**
@@ -694,9 +695,12 @@ function buildBuildings(ctx: VenueContext, H: (x: number, z: number) => number):
   const wall = new THREE.Color('#d3cfc6');
   const defaultRoof = new THREE.Color('#bcb7ad');
   const parts: THREE.BufferGeometry[] = [];
-  for (const a of ctx.areas) {
-    if (a.kind !== 'building') continue;
+  // do mais perto ao mais longe do campo: o mapa de sombras usa só os primeiros
+  const near = ctx.areas.filter((a) => a.kind === 'building').map((a) => {
     const outline = simplifyRing(a.polygonXZ, 1.3);
+    return { a, outline, distance: ringDistance(outline) };
+  }).sort((p, q) => p.distance - q.distance);
+  for (const { a, outline } of near) {
     const hs = outline.map(([x, z]) => H(x, z));
     const base = Math.min(...hs), top = Math.max(...hs);
     const ex = new THREE.ExtrudeGeometry(shapeFromXZ(outline), { depth: (a.heightM ?? 6) + (top - base), bevelEnabled: false });
@@ -723,6 +727,11 @@ function buildBuildings(ctx: VenueContext, H: (x: number, z: number) => number):
   m.name = 'buildings';
   m.castShadow = true;
   m.receiveShadow = true;
+  const ends: number[] = [];
+  for (const p of parts) ends.push((ends.at(-1) ?? 0) + p.getAttribute('position').count);
+  merged.computeBoundingBox();
+  const { min, max } = merged.boundingBox!;
+  limitCasters(m, near.map((b) => b.distance), Math.max(Math.abs(min.y), Math.abs(max.y)), (n) => merged.setDrawRange(0, n ? ends[n - 1]! : 0));
   return m;
 }
 
@@ -793,13 +802,17 @@ function buildTrees(trees: NonNullable<VenueContext['trees']>, H: (x: number, z:
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3();
   const c = new THREE.Color(), fallback = new THREE.Color('#5f8349');
   const rnd = mulberry32(11), yAxis = new THREE.Vector3(0, 1, 0);
-  trees.forEach((t, i) => {
+  // da mais perto à mais longe do campo: o mapa de sombras usa só as primeiras
+  const order = trees.map((t) => ({ t, turn: rnd() * Math.PI * 2, distance: Math.max(0, Math.hypot(...t.atXZ) - t.crownRadiusM) })).sort((a, b) => a.distance - b.distance);
+  let maxAbsY = 0;
+  order.forEach(({ t, turn }, i) => {
     const y0 = H(t.atXZ[0], t.atXZ[1]);
     const r = t.crownRadiusM;
+    maxAbsY = Math.max(maxAbsY, Math.abs(y0), Math.abs(y0 + t.heightM));
     // copa: elipsoide com raio medido; altura vertical até o topo medido (mín. 1,2 m de tronco)
     const crownH = Math.max(1.2, Math.min(t.heightM - 1.2, r * 1.6)) / 2;
     pos.set(t.atXZ[0], y0 + t.heightM - crownH, t.atXZ[1]);
-    q.setFromAxisAngle(yAxis, rnd() * Math.PI * 2); // mesma copa girada: quebra a repetição
+    q.setFromAxisAngle(yAxis, turn); // mesma copa girada: quebra a repetição
     m.compose(pos, q, sc.set(r, crownH, r));
     crowns.setMatrixAt(i, m);
     // cor medida (aérea, lavada), aproximada de um verde de folhagem
@@ -812,6 +825,7 @@ function buildTrees(trees: NonNullable<VenueContext['trees']>, H: (x: number, z:
   crowns.castShadow = true;
   crowns.receiveShadow = true;
   trunks.castShadow = true;
+  for (const im of [crowns, trunks]) limitCasters(im, order.map((o) => o.distance), maxAbsY, (n) => { im.count = n; });
   g.add(trunks, crowns);
   return g;
 }
