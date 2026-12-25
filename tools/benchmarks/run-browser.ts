@@ -152,25 +152,26 @@ try {
   }
 
   // de perto entram mais cadeiras detalhadas, e a arquibancada enche a tela: a órbita padrão não mostra esse custo
-  if (run('B02')) {
-    await page.evaluate(() => window.__m360.renderer.setQuality('media'));
+  if (run('B02')) for (const q of ['alta', 'media']) {
+    await page.evaluate((q) => window.__m360.renderer.setQuality(q), q);
     for (const m of [250, 170, 90]) {
       await page.evaluate((m) => { window.__m360.renderer.controls.orbitGoal.radius = m; }, m);
       const f = await frames(page, 4000, true);
-      add({ benchmarkId: 'B02', scenario: `órbita a ${m} m, qualidade media`, unit: 'ms/quadro', threshold: 'p95 ≤ 16,7 ms (60 fps)', samples: f.dts, status: frameStatus(f.dts), notes: `${f.calls} draw calls, ${f.tris} triângulos` });
+      add({ benchmarkId: 'B02', scenario: `órbita a ${m} m, qualidade ${q}`, unit: 'ms/quadro', threshold: 'p95 ≤ 16,7 ms (60 fps)', samples: f.dts, status: frameStatus(f.dts), notes: `${f.calls} draw calls, ${f.tris} triângulos` });
     }
     await page.evaluate(() => { window.__m360.renderer.controls.orbitGoal.radius = 360; });
   }
 
-  if (run('B06')) for (const when of ['2026-12-20T16:00', '2026-12-20T21:30']) for (const density of [0, 0.5, 1]) {
-    await page.evaluate(({ when, density }) => {
+  // na alta, só o estádio cheio: é o caso mais pesado
+  if (run('B06')) for (const [q, densities] of [['media', [0, 0.5, 1]], ['alta', [1]]] as const) for (const when of ['2026-12-20T16:00', '2026-12-20T21:30']) for (const density of densities) {
+    await page.evaluate(({ q, when, density }) => {
       const r = window.__m360.renderer;
-      r.setQuality('media');
+      r.setQuality(q);
       r.setEnvironment(when);
       r.setScenario({ crowdDensity: density, standing: false, match: true, flags: true, hiddenLevels: new Set(), excludeNear: null });
-    }, { when, density });
+    }, { q, when, density });
     const f = await frames(page, 3000, true);
-    add({ benchmarkId: 'B06', scenario: `torcida ${density * 100}%, ${when.endsWith('21:30') ? 'noite' : 'dia'}`, unit: 'ms/quadro', threshold: 'p95 ≤ 16,7 ms (60 fps)', samples: f.dts, status: frameStatus(f.dts), notes: `qualidade média; ${f.calls} draw calls, ${f.tris} triângulos` });
+    add({ benchmarkId: 'B06', scenario: `torcida ${density * 100}%, ${when.endsWith('21:30') ? 'noite' : 'dia'}${q === 'media' ? '' : `, qualidade ${q}`}`, unit: 'ms/quadro', threshold: 'p95 ≤ 16,7 ms (60 fps)', samples: f.dts, status: frameStatus(f.dts), notes: `qualidade ${q === 'media' ? 'média' : q}; ${f.calls} draw calls, ${f.tris} triângulos` });
   }
 
   if (run('B03')) {

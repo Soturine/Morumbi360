@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { farBodyGeometry, farHeadGeometry, headGeometry, seatedBodyGeometry } from './people.ts';
+import { farBodyGeometry, farHeadGeometry, headGeometry, seatedBodyGeometry, tinyBodyGeometry, tinyHeadGeometry } from './people.ts';
 import { farSeatGeometry, seatGeometry } from './seats.ts';
 
 const triangles = (g: THREE.BufferGeometry) => (g.index?.count ?? g.getAttribute('position').count) / 3;
@@ -24,6 +24,8 @@ describe('malhas de longe (ADR-041)', () => {
     ['cadeira', seatGeometry(), farSeatGeometry()],
     ['corpo', seatedBodyGeometry(), farBodyGeometry()],
     ['cabeça', headGeometry(0.11, 0.68), farHeadGeometry(0.11, 0.68)],
+    ['corpo mínimo', seatedBodyGeometry(), tinyBodyGeometry()],
+    ['cabeça mínima', headGeometry(0.11, 0.68), tinyHeadGeometry(0.11, 0.68)],
   ];
   it.each(pairs)('%s: menos triângulos, mesmo topo e largura parecida', (_, near, far) => {
     expect(triangles(far)).toBeLessThan(triangles(near) / 2);

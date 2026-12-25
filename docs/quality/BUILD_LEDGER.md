@@ -207,3 +207,11 @@ Cada entrada registra o que foi executado, o resultado real e o que **não** foi
 - Unitários 229/229; E2E completo na RTX 3050: 46 aprovados, 8 pulados. O E2E pegou um erro em estádios sem elementos avulsos; corrigido com teste.
 - Duas rodadas na Radeon, ambas guardadas: 7 de 9 e 9 de 9 cenários de qualidade média dentro da meta. Ver [benchmark-protocol](benchmark-protocol.md).
 - Site com publicação automática a cada mudança na `main` (ADR-043).
+
+## Ciclo 14 — qualidade alta na GPU integrada (2026-12-25)
+
+- Sombras ajustadas à distância da câmera, atalhos no shader e torcida distante mais simples (ADR-045).
+- O benchmark ganhou, na qualidade alta, órbitas a 250, 170 e 90 m e o estádio cheio de dia e à noite.
+- Unitários 237/237; E2E completo na RTX 3050: 46 aprovados, 8 pulados.
+- Duas rodadas na Radeon e uma na RTX, todas com 17 de 17 cenários de quadro dentro da meta. Ver [benchmark-protocol](benchmark-protocol.md).
+- Aproximar e afastar a câmera, que troca o mapa de sombras, não criou engasgo: maior quadro de 29 ms, igual ao de antes.

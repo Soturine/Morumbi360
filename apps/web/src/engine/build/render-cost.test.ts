@@ -4,9 +4,10 @@ import * as fc from 'fast-check';
 import type { VisualSeats } from '@m360/stadium-core';
 import { countWithin, limitCasters, ringDistance, shadowReachM } from './casters.ts';
 import { CHUNKS, FAR_DETAIL_M, chunkOf } from './chunks.ts';
-import { useMatteReflections } from './matte.ts';
 import { mergeStatic } from './merge.ts';
 import { CrowdLayer, SeatLayer } from './seats.ts';
+import { patchShaders } from './shader-patches.ts';
+import { SHADOW_HALF_M, createShadowMap, shadowMapSize } from './shadow-map.ts';
 
 /** Triângulos no frame do grupo, com cor, em ordem estável: o que aparece na tela, sem depender de como foi agrupado. */
 function triangles(root: THREE.Group): string[] {
@@ -155,8 +156,39 @@ describe('blocos de cadeiras e torcida', () => {
   });
 });
 
-it('o reflexo simplificado ainda encaixa no shader desta versão do three.js', () => {
-  useMatteReflections();
-  useMatteReflections(); // repetir não aplica duas vezes
-  expect(THREE.ShaderChunk.lights_fragment_maps.match(/m360-matte/g)).toHaveLength(1);
+describe('mapa de sombras', () => {
+  const pixelM = (d: number, h: number, fov: number) => (2 * d * Math.tan((fov * Math.PI) / 360)) / h;
+  it('um ponto do mapa nunca passa de um pixel, salvo no limite da qualidade', async () => {
+    await fc.assert(fc.property(fc.double({ min: 1, max: 900, noNaN: true }), fc.integer({ min: 300, max: 2200 }), fc.constantFrom(2048, 4096), (d, h, max) => {
+      const size = shadowMapSize(max, d, h, 50);
+      expect(size).toBeLessThanOrEqual(max);
+      if (size < max) expect((2 * SHADOW_HALF_M) / size).toBeLessThanOrEqual(pixelM(d, h, 50) + 1e-9);
+    }));
+  });
+  it('na alta, perto usa o mapa cheio e a vista padrão em 1080p usa o menor; a média não muda', () => {
+    expect(shadowMapSize(4096, 90, 1080, 50)).toBe(4096);
+    expect(shadowMapSize(4096, 360, 1080, 50)).toBe(2048);
+    expect([10, 90, 360].map((d) => shadowMapSize(2048, d, 1080, 50))).toEqual([2048, 2048, 2048]);
+  });
+  it('não troca de um lado para o outro perto do limite', () => {
+    let size = 0, changes = 0;
+    const edge = (2 * SHADOW_HALF_M) / 2048 / pixelM(1, 1080, 50);
+    for (let i = 0; i < 50; i++) {
+      const next = shadowMapSize(4096, edge * (i % 2 ? 1.02 : 0.98), 1080, 50, size);
+      if (i && next !== size) changes++;
+      size = next;
+    }
+    expect(changes).toBeLessThanOrEqual(1);
+  });
+  it('16 bits de profundidade, com comparação e filtro', () => {
+    const t = createShadowMap(64).depthTexture!;
+    expect([t.type, t.compareFunction, t.magFilter]).toEqual([THREE.UnsignedShortType, THREE.LessEqualCompare, THREE.LinearFilter]);
+  });
+});
+
+it('os atalhos de shader ainda encaixam nesta versão do three.js', () => {
+  expect(patchShaders()).toEqual([]);
+  const once = THREE.ShaderChunk.shadowmap_pars_fragment;
+  expect(patchShaders()).toEqual([]);
+  expect(THREE.ShaderChunk.shadowmap_pars_fragment).toBe(once); // repetir não aplica duas vezes
 });

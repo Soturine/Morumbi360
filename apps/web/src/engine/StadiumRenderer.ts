@@ -14,7 +14,8 @@ import { terrainHeight, type Gate, type VenueContext } from '@m360/stadium-core'
 import { FlagLayer, MatchSim } from './build/match.ts';
 import { CloudDome } from './build/sky.ts';
 import { SkyEnvironment } from './build/environment.ts';
-import { useMatteReflections } from './build/matte.ts';
+import { patchShaders } from './build/shader-patches.ts';
+import { SHADOW_HALF_M, createShadowMap, shadowMapSize } from './build/shadow-map.ts';
 import { LabelLayer } from './build/labels.ts';
 import { segmentHit } from '@m360/stadium-core';
 
@@ -31,6 +32,9 @@ const QUALITY: Record<QualityLevel, { dpr: number; shadows: number; seatStride: 
   media: { dpr: 1.5, shadows: 2048, seatStride: 1, crowdMax: 30000 },
   alta: { dpr: 2, shadows: 4096, seatStride: 1, crowdMax: 60000 },
 };
+
+/** Distância (m) da câmera ao centro do campo a partir da qual a borda das sombras não é suavizada. */
+const SHARP_SHADOW_M = 150;
 
 /** Abaixo de 10 quadros por segundo, jogadores e bandeiras param (ADR-042). */
 const SLOW_FRAME_MS = 100;
@@ -79,7 +83,7 @@ export class StadiumRenderer {
   onFrame: (stats: RenderStats) => void = () => {};
 
   constructor(readonly canvas: HTMLCanvasElement, private readonly venue: LoadedVenue, quality: QualityLevel) {
-    useMatteReflections(); // antes de compilar qualquer material
+    patchShaders(); // antes de compilar qualquer material
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.NeutralToneMapping;
@@ -184,14 +188,12 @@ export class StadiumRenderer {
     this.renderer.shadowMap.enabled = cfg.shadows > 0;
     this.sun.castShadow = cfg.shadows > 0;
     if (cfg.shadows > 0) {
-      this.sun.shadow.mapSize.set(cfg.shadows, cfg.shadows);
       const s = this.sun.shadow.camera;
-      s.left = -170; s.right = 170; s.top = 170; s.bottom = -170; s.near = 10; s.far = 900;
+      s.left = s.bottom = -SHADOW_HALF_M; s.right = s.top = SHADOW_HALF_M; s.near = 10; s.far = 900;
       s.updateProjectionMatrix();
       this.sun.shadow.bias = -0.0004;
       this.sun.shadow.normalBias = 0.6;
-      this.sun.shadow.map?.dispose();
-      (this.sun.shadow as { map: THREE.WebGLRenderTarget | null }).map = null;
+      this.fitShadowMap();
     }
     // reconstruir assentos (stride depende da qualidade)
     if (this.seats) {
@@ -202,6 +204,22 @@ export class StadiumRenderer {
     this.world.add(this.seats.group);
     this.scene.traverse((o) => { if (o instanceof THREE.Mesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.needsUpdate = true; });
     this.invalidate();
+  }
+
+  /** Troca a resolução das sombras quando a câmera se aproxima ou se afasta (só na qualidade alta há mais de uma). */
+  private fitShadowMap() {
+    const max = QUALITY[this.quality].shadows;
+    if (!max) return;
+    const shadow = this.sun.shadow;
+    const size = shadowMapSize(max, this.camera.position.length(), this.canvas.height, this.camera.fov, shadow.map?.width);
+    // de longe um ponto do mapa é menor que um pixel: suavizar a borda com mais leituras não aparece
+    shadow.radius = this.camera.position.length() > SHARP_SHADOW_M ? 0 : 1;
+    if (shadow.map?.width === size) return;
+    shadow.map?.depthTexture?.dispose();
+    shadow.map?.dispose();
+    shadow.mapSize.set(size, size);
+    shadow.map = createShadowMap(size);
+    this.shadowsDirty = true;
   }
 
   resize(w: number, h: number) {
@@ -428,6 +446,7 @@ export class StadiumRenderer {
     }
     if (!(moving || this.needsRender || animating)) return;
     this.needsRender = false;
+    this.fitShadowMap();
     // o sol não anda entre quadros; para as sombras dos jogadores basta 1 quadro em 4, ou 1 em 8 de longe (atraso de ~2 pixels)
     const every = this.camera.position.length() > 150 ? 8 : 4;
     if (this.shadowsDirty || (animating && ++this.simFrame % every === 0)) {
