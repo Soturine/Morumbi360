@@ -27,7 +27,7 @@ const ARGS: Record<string, string[]> = {
 if (!ARGS[gpu]) throw new Error(`--gpu inválido: ${gpu}`);
 if (!existsSync(join(web, 'dist', 'index.html'))) throw new Error('falta o build: npm run build -w @m360/web');
 const sh = (c: string) => execSync(c, { cwd: root, encoding: 'utf8' }).trim();
-const dirty = sh('git status --porcelain') !== '';
+const dirty = sh('git status --porcelain -- . ":(exclude)docs" ":(exclude)*.md"') !== ''; // documentação não muda o que é medido
 if (dirty && !process.argv.includes('--allow-dirty')) throw new Error('árvore com alterações: faça commit antes de medir (ou use --allow-dirty para um ensaio, que não é gravado)');
 
 const { chromium } = createRequire(join(web, 'package.json'))('@playwright/test') as typeof import('@playwright/test');
@@ -168,6 +168,8 @@ try {
       heat.push(performance.now() - t0);
     }
     add({ benchmarkId: 'B07', scenario: 'mapa de calor de visibilidade completo', unit: 'ms', threshold: null, samples: heat, status: 'INCONCLUSIVE', notes: 'sem meta acordada; calculado no worker, a tela segue respondendo. A primeira amostra é sem cache' });
+    // sem outra página aberta: sem limite de quadros, ela disputaria a GPU com a medida
+    await page.close();
     const cmp: number[] = [];
     for (let i = 0; i < 5; i++) {
       const p = await ctx.newPage();
