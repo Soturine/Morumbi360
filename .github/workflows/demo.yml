@@ -1,24 +1,23 @@
-# Demonstração estática no GitHub Pages. SÓ disparo manual, pelo dono do projeto, e exige digitar a confirmação.
-# Antes do primeiro uso: Settings → Pages → Source: GitHub Actions, e revisar DATA_LICENSES.md.
-name: Publicar demonstração
+# Site no GitHub Pages: publica sozinho a cada mudança na main (ADR-043). O E2E já rodou no CI da PR; aqui rodam
+# tipos, testes unitários e validação dos venues, e se algo falhar o site continua na versão anterior.
+name: Publicar site
 
 on:
+  push:
+    branches: [main]
+    paths: ['**', '!docs/**', '!**.md', 'DATA_LICENSES.md'] # só documentação não muda o site
   workflow_dispatch:
-    inputs:
-      confirmar:
-        description: 'Digite PUBLICAR para confirmar'
-        required: true
 
 permissions:
   contents: read
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: false # um deploy em andamento termina; dos que esperam, só o mais novo roda
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' && inputs.confirmar == 'PUBLICAR'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

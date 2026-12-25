@@ -13,7 +13,7 @@ Atualizado em 2026-12-24. A PR #5 (`0.2.0-rc.1`) foi integrada na `main` em `37f
 - **Correções:** Comparar com dois lugares, link de comparação, bandeiras que tapavam o campo.
 - **Editor (M12):** medidas das arquibancadas com prévia no corte, desfazer e exportar.
 - **Desempenho:** início ~3,5× mais rápido, cena mais leve de longe (ADR-041) e benchmarks em GPU real (`npm run bench:browser`).
-- **Portfólio:** README em dois idiomas, estudo de caso, roteiro de vídeo, CI em PR e demonstração por disparo manual (nunca executada).
+- **Portfólio:** README em dois idiomas, estudo de caso, roteiro de vídeo, CI em PR e site que se publica sozinho.
 
 ## Fila
 1. GPU integrada: chegar a 60 qps na qualidade média (hoje p95 de 18,3 ms na órbita; meta de 16,7). O que mais pesa é o entorno e o número de pixels.
@@ -38,7 +38,7 @@ Os derivados já estão no repositório (ADR-028). Só é preciso refazer se mud
 5. Licença: CC BY-SA, "© Produzido por SMUL-PMSP-PRODAM - CC-BY-SA". Antes de publicar, ver a condição da ADR-028.
 
 ## Demonstração pública
-No ar desde 2026-12-25 em [soturine.github.io/Morumbi360](https://soturine.github.io/Morumbi360/), a partir do commit `ba9220f`. Ela não se atualiza sozinha: para publicar a `main` atual, o dono dispara `demo.yml` e digita `PUBLICAR`.
+No ar desde 2026-12-25 em [soturine.github.io/Morumbi360](https://soturine.github.io/Morumbi360/). Cada mudança na `main` que não seja só documentação publica o site de novo (`demo.yml`, ADR-043). Se os testes do workflow falharem, a versão anterior continua no ar. Também dá para disparar à mão em Actions → "Publicar site".
 
 ## Decisões pendentes do dono
 - **Histórico do Git:** commits antigos ainda têm o desenho do escudo e o arquivo de entorno com licenças misturadas. Remover exige reescrever o histórico.
