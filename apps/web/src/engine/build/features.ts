@@ -94,50 +94,6 @@ function emblemShape(w: number, d: number): THREE.Shape {
   return s;
 }
 
-/**
- * Desenho próprio e simplificado do escudo (ADR-021): faixa preta com "SPFC" e triângulos vermelho/preto.
- * Feito em canvas a partir de formas geométricas; não é cópia de arquivo oficial.
- */
-function emblemTexture(): THREE.CanvasTexture {
-  const W = 512, Hh = 360;
-  const c = document.createElement('canvas');
-  c.width = W;
-  c.height = Hh;
-  const x = c.getContext('2d');
-  if (x) {
-    // coordenadas: (0,0) no topo; a forma ocupa a tela inteira
-    const shoulder = Hh * 0.22;
-    const clip = () => { x.beginPath(); x.moveTo(0, 0); x.lineTo(W, 0); x.lineTo(W, shoulder); x.lineTo(W / 2, Hh); x.lineTo(0, shoulder); x.closePath(); };
-    x.fillStyle = '#ffffff';
-    clip(); x.fill();
-    x.save(); clip(); x.clip();
-    const m = W * 0.05;
-    const band = Hh * 0.2;
-    x.fillStyle = '#111111';
-    x.fillRect(m, m * 0.8, W - 2 * m, band);
-    x.fillStyle = '#ffffff';
-    x.font = `900 ${Math.round(band * 0.82)}px Arial Black, Arial, sans-serif`;
-    x.textAlign = 'center';
-    x.textBaseline = 'middle';
-    x.fillText('SPFC', W / 2, m * 0.8 + band / 2 + 2, W - 4 * m);
-    const top = m * 0.8 + band + m * 0.6;
-    const gap = W * 0.035;
-    // triângulos (vermelho à esquerda, preto à direita) apontando para a ponta inferior
-    x.fillStyle = '#c8102e';
-    x.beginPath(); x.moveTo(m * 1.2, top); x.lineTo(W / 2 - gap, top); x.lineTo(W / 2 - gap, Hh - m * 2.6); x.closePath(); x.fill();
-    x.fillStyle = '#111111';
-    x.beginPath(); x.moveTo(W - m * 1.2, top); x.lineTo(W / 2 + gap, top); x.lineTo(W / 2 + gap, Hh - m * 2.6); x.closePath(); x.fill();
-    x.restore();
-    x.strokeStyle = '#111111';
-    x.lineWidth = 6;
-    clip(); x.stroke();
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
-
 /** Letreiro: linha principal em vermelho, secundária em cinza escuro, fundo transparente. */
 function letteringTexture(lines: readonly string[], aspect: number): THREE.CanvasTexture {
   const Hh = 128, W = Math.min(4096, Math.round(Hh * aspect));
@@ -350,17 +306,7 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
           new THREE.MeshStandardMaterial({ color: 0xe9e9e6, roughness: 0.7 }),
         );
         body.castShadow = true;
-        grp.add(body);
-        if (f.artwork !== 'none') {
-          // face superior com desenho próprio (ADR-021): UV normalizado pela caixa do escudo
-          const top = new THREE.ShapeGeometry(shield);
-          const uvA = top.getAttribute('uv') as THREE.BufferAttribute;
-          const posA = top.getAttribute('position') as THREE.BufferAttribute;
-          for (let i = 0; i < posA.count; i++) uvA.setXY(i, 1 - (posA.getX(i) + w / 2) / w, (posA.getY(i) + d / 2) / d); // u invertido: o grupo do campo é espelhado em Z (frame.ts)
-          const face = new THREE.Mesh(top, new THREE.MeshStandardMaterial({ map: emblemTexture(), roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }));
-          face.position.z = 0.41;
-          grp.add(face);
-        }
+        grp.add(body); // sempre neutro: o app não desenha marca de clube (ADR-030)
         // forma no plano XY → piso: topo do escudo (+Y da forma) aponta para o ângulo de campo `rotationDeg`
         grp.rotation.order = 'YXZ';
         grp.rotation.x = -Math.PI / 2;

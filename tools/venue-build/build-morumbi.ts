@@ -307,13 +307,13 @@ function buildFeatures(p: typeof pack): unknown[] {
   const e = fs.emblem;
   out.push({
     kind: 'emblem', id: e.id, label: e.label,
-    description: e.artwork === 'none' ? 'Placa em relevo com o escudo do clube (mostrada como volume neutro).' : 'Placa em relevo com o escudo do clube. Desenho próprio simplificado, não oficial, autorizado pelo dono do projeto para uso não comercial.',
+    description: 'Placa em relevo com a marca do clube no local real, mostrada como volume neutro: a marca não é reproduzida.',
     centerXZ: [e.xM, e.zM], widthM: e.widthM, depthM: e.depthM, rotationDeg: e.rotationDeg, artwork: e.artwork, ...(e.artworkDecision ? { artworkDecision: e.artworkDecision } : {}),
     existenceEvidence: fs.emblemEvidence.existence, geometryEvidence: fs.emblemEvidence.geometry,
   });
   const lt = fs.lettering;
   out.push({
-    kind: 'facade-lettering', id: lt.id, label: lt.label, description: 'Letreiro sobre o parapeito da fachada (texto lido em fotos; posição estimada na foto aérea).',
+    kind: 'facade-lettering', id: lt.id, label: lt.label, description: 'Letreiro sobre o parapeito da fachada (texto lido em fotos; posição estimada na foto aérea). Não é desenhado no 3D.',
     angleDeg: lt.angleDeg, lengthM: lt.lengthM, lines: lt.lines, artwork: lt.artwork, ...(lt.artworkDecision ? { artworkDecision: lt.artworkDecision } : {}),
     existenceEvidence: fs.letteringEvidence.existence, geometryEvidence: fs.letteringEvidence.geometry,
   });

@@ -1,11 +1,13 @@
 /**
- * Gera venues/morumbi/context.json (entorno em frame do campo) a partir do extrato OSM salvo.
+ * Gera o entorno do Morumbi no frame do campo, um arquivo por licença (ADR-031):
+ *   - venues/morumbi/context-osm.json      ruas, áreas e rótulos do OpenStreetMap (ODbL 1.0)
+ *   - venues/morumbi/context-surface.json  relevo, edificações e árvores do LiDAR GeoSampa (CC BY-SA 4.0)
  * Determinístico. Uso: node tools/venue-build/build-context.ts
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { VenueContext, CONTEXT_SCHEMA_VERSION, enuToField, fieldToEnu, enuToGeo, geoToEnu, distanceToCurve, buildBowlModel, validateVenuePack, type ContextArea, type ContextRoad, type Vec2 } from '../../packages/stadium-core/src/index.ts';
+import { ContextStreets, ContextSurface, CONTEXT_SCHEMA_VERSION, enuToField, fieldToEnu, enuToGeo, geoToEnu, distanceToCurve, buildBowlModel, validateVenuePack, type ContextArea, type ContextRoad, type Vec2 } from '../../packages/stadium-core/src/index.ts';
 import { mergeDems, sampleDem, type DemGrid } from './dem.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -143,6 +145,7 @@ const insidePoly = (pt: Vec2, poly: Vec2[]) => {
 // o próprio estádio (e o que encosta nele) não entra: já é modelado
 const nearStadium = (pt: Vec2) => model.insideOuter(pt) || distanceToCurve(model.outer, pt, 256).distance < 4;
 const inGrid = (pt: Vec2) => Math.abs(pt[0]) < HALF && Math.abs(pt[1]) < HALF;
+let buildings: ContextArea[] = [];
 let trees: { atXZ: Vec2; heightM: number; crownRadiusM: number; color: string }[] | undefined;
 if (surface) {
   const lidarBuildings: ContextArea[] = [];
@@ -152,30 +155,40 @@ if (surface) {
     if (!inGrid(c) || nearStadium(c)) continue;
     lidarBuildings.push({ kind: 'building', source: 'lidar', polygonXZ: poly, heightM: b.heightM, roofColor: b.color });
   }
-  // prédios OSM só onde o LiDAR (2020) não tem nada: podem ser mais novos
-  const keptOsm = areas.filter((a) => a.kind === 'building' && !lidarBuildings.some((l) => insidePoly(centroid(a.polygonXZ), l.polygonXZ)));
+  // Edificações vêm todas do LiDAR: nenhuma do OSM entra, nem para completar lacunas (ADR-031).
   const others = areas.filter((a) => a.kind !== 'building');
+  const dropped = areas.length - others.length;
   areas.length = 0;
-  areas.push(...others, ...keptOsm, ...lidarBuildings);
+  areas.push(...others);
+  buildings = lidarBuildings;
   trees = surface.trees
     .map((t) => ({ atXZ: geoXZ(t.lat, t.lon), heightM: t.heightM, crownRadiusM: t.crownRadiusM, color: t.color }))
     .filter((t) => t.heightM >= 2 && inGrid(t.atXZ) && !nearStadium(t.atXZ) && !lidarBuildings.some((l) => insidePoly(t.atXZ, l.polygonXZ)));
-  console.log(`LiDAR: ${lidarBuildings.length} prédios, ${keptOsm.length} prédios só no OSM, ${trees.length} árvores`);
+  console.log(`LiDAR: ${lidarBuildings.length} prédios (${dropped} do OSM substituídos), ${trees.length} árvores`);
 }
 
-const ctx = VenueContext.parse({
+const streets = ContextStreets.parse({
   schemaVersion: CONTEXT_SCHEMA_VERSION,
   venueId: pack.id,
+  license: 'ODbL-1.0',
   attribution: `${raw.attribution} (ODbL)`,
   osmBaseTimestamp: raw.osmBaseTimestamp,
   radiusM: 520,
-  evidence: { confidence: 'DOCUMENTED', sourceIds: ['osm'], method: 'Extrato OSM (Overpass) convertido para o frame do campo; alturas de prédios estimadas (6 m) quando ausentes.', uncertaintyM: 3 },
-  roads, areas, labels, terrain,
-  ...(surface && trees ? {
-    trees,
-    surfaceAttribution: surface.attribution,
-    surfaceEvidence: { confidence: 'RECONSTRUCTED', sourceIds: ['geosampa-mds-2020'], method: `${surface.method} Prédios do OSM só onde o LiDAR não tem edificação (altura estimada).`, uncertaintyM: 1, note: 'Situação de 2020: obras posteriores não aparecem. Prédios geminados podem sair como um bloco só, com uma altura.' },
-  } : {}),
+  evidence: { confidence: 'DOCUMENTED', sourceIds: ['osm'], method: `Extrato OSM (Overpass) convertido para o frame do campo.${surface ? '' : ' Alturas de prédios estimadas (6 m) quando ausentes.'}`, uncertaintyM: 3 },
+  roads, areas, labels,
 });
-writeFileSync(join(dir, 'context.json'), JSON.stringify(ctx) + '\n');
-console.log(`OK venues/morumbi/context.json  ruas=${roads.length} áreas=${areas.length} rótulos=${labels.length} árvores=${trees?.length ?? 0}`);
+writeFileSync(join(dir, 'context-osm.json'), JSON.stringify(streets) + '\n');
+console.log(`OK venues/morumbi/context-osm.json  ruas=${roads.length} áreas=${areas.length} rótulos=${labels.length}`);
+
+if (surface && trees) {
+  const out = ContextSurface.parse({
+    schemaVersion: CONTEXT_SCHEMA_VERSION,
+    venueId: pack.id,
+    license: 'CC-BY-SA-4.0',
+    attribution: surface.attribution,
+    evidence: { confidence: 'RECONSTRUCTED', sourceIds: ['geosampa-mds-2020'], method: surface.method, uncertaintyM: 1, note: 'Situação de 2020: obras posteriores não aparecem. Prédios geminados podem sair como um bloco só, com uma altura.' },
+    buildings, trees, terrain,
+  });
+  writeFileSync(join(dir, 'context-surface.json'), JSON.stringify(out) + '\n');
+  console.log(`OK venues/morumbi/context-surface.json  prédios=${buildings.length} árvores=${trees.length}`);
+}

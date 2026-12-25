@@ -1,6 +1,6 @@
 {
  "schemaVersion": "1.1.0",
- "packVersion": "0.6.0",
+ "packVersion": "0.7.0",
  "id": "morumbi",
  "kind": "real",
  "name": "Morumbi (MorumBIS)",
@@ -9,7 +9,7 @@
  "attribution": [
   "Contorno do estádio, gramado, pista e portões: © OpenStreetMap contributors, ODbL 1.0 (openstreetmap.org/copyright).",
   "Fatos da ficha técnica: site oficial do São Paulo FC (saopaulofc.net), citados como fatos com fonte; nenhum texto, imagem ou marca reproduzidos.",
-  "Relevo, perfis das arquibancadas, interior medido (escudo, bancos, túneis, fosso, pintura), prédios e árvores: MDT e MDS 2020 do GeoSampa, © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (geosampa.prefeitura.sp.gov.br). Dados derivados sob a mesma licença."
+  "Relevo, perfis das arquibancadas, interior medido (escudo, bancos, túneis, fosso, pintura), prédios e árvores: MDT e MDS 2020 do GeoSampa, © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (geosampa.prefeitura.sp.gov.br). Dados derivados sob CC BY-SA 4.0."
  ],
  "geo": {
   "lat": -23.6001178,
@@ -2233,7 +2233,7 @@
    "kind": "emblem",
    "id": "escudo-placa",
    "label": "Escudo do clube em relevo",
-   "description": "Placa em relevo com o escudo do clube. Desenho próprio simplificado, não oficial, autorizado pelo dono do projeto para uso não comercial.",
+   "description": "Placa em relevo com a marca do clube no local real, mostrada como volume neutro: a marca não é reproduzida.",
    "centerXZ": [
     54.2,
     0.2
@@ -2241,8 +2241,7 @@
    "widthM": 6.5,
    "depthM": 7,
    "rotationDeg": 90,
-   "artwork": "owner-authorized-fan-rendition",
-   "artworkDecision": "ADR-021",
+   "artwork": "none",
    "existenceEvidence": {
     "confidence": "DOCUMENTED",
     "sourceIds": [
@@ -2259,22 +2258,21 @@
     ],
     "method": "Medido na planta com cor e altura da nuvem LiDAR MDS 2020 (pixel de 0,2 m): lado leste, na linha do meio-campo, na faixa de grama entre a pista e o fosso, topo voltado para a arquibancada e ponta para o gramado; ~6,5 × 7 m.",
     "uncertaintyM": 0.6,
-    "note": "Arte: desenho próprio simplificado (ADR-021), não oficial; revisar direitos antes de qualquer publicação. Situação de 2020; a foto aérea de 2022 é compatível."
+    "note": "A arte do clube não é reproduzida: o produto mostra só um volume neutro (ADR-030). Situação de 2020; a foto aérea de 2022 é compatível."
    }
   },
   {
    "kind": "facade-lettering",
    "id": "letreiro-fachada",
    "label": "Letreiro da fachada",
-   "description": "Letreiro sobre o parapeito da fachada (texto lido em fotos; posição estimada na foto aérea).",
+   "description": "Letreiro sobre o parapeito da fachada (texto lido em fotos; posição estimada na foto aérea). Não é desenhado no 3D.",
    "angleDeg": 55,
    "lengthM": 72,
    "lines": [
     "SÃO PAULO FUTEBOL CLUBE",
     "ESTÁDIO CÍCERO POMPEU DE TOLEDO"
    ],
-   "artwork": "owner-authorized-fan-rendition",
-   "artworkDecision": "ADR-021",
+   "artwork": "none",
    "existenceEvidence": {
     "confidence": "DOCUMENTED",
     "sourceIds": [
@@ -36303,7 +36301,7 @@
    "official": true,
    "accessedAt": "2026-12-19",
    "license": "cc-by-sa-attribution",
-   "licenseNote": "Diálogo de download do GeoSampa: \"© Produzido por SMUL-PMSP-PRODAM - CC-BY-SA\". Exige atribuição; dado derivado (relevo em context.json) fica sob a mesma licença (share-alike). Revisar compatibilidade com o ODbL do OSM no mesmo arquivo antes de qualquer publicação.",
+   "licenseNote": "Diálogo de download do GeoSampa: \"© Produzido por SMUL-PMSP-PRODAM - CC-BY-SA\". Exige atribuição; dado derivado (relevo em context-surface.json) fica sob a mesma licença (share-alike). Revisar compatibilidade com o ODbL do OSM no mesmo arquivo antes de qualquer publicação.",
    "notes": "16 folhas 1:1000 (3315-133…3315-412; o estádio está na 3315-164), LAZ 1.2 com pontos-chave de terreno (~2 pts/m²), SIRGAS 2000 / UTM 23S (EPSG:31983), altitude ortométrica (Imbituba, MAPGEO2015). Download manual (CAPTCHA, nunca automatizado). Ingestão: tools/venue-build/lidar/mdt_to_grid.py. Gramado medido a 741,7 m."
   },
   {

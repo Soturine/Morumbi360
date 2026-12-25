@@ -11,7 +11,7 @@ const venues = ['morumbi'];
 
 describe('licença dos dados versionados', () => {
   for (const id of venues) {
-    it(`${id}: context.json e venue.json só citam fontes com licença conhecida`, () => {
+    it(`${id}: os arquivos gerados só citam fontes com licença conhecida`, () => {
       const curated = JSON.parse(readFileSync(join(root, 'venues', id, 'curated.json'), 'utf8')) as { sources: { id: string; license: string }[] };
       const unknown = new Set(curated.sources.filter((s) => s.license === 'unknown').map((s) => s.id));
       const used: { where: string; src: string }[] = [];
@@ -24,9 +24,10 @@ describe('licença dos dados versionados', () => {
           }
         }
       };
-      for (const f of ['venue.json', 'context.json']) {
+      for (const f of ['venue.json', 'context-osm.json', 'context-surface.json']) {
         const p = join(root, 'venues', id, f);
-        if (existsSync(p)) walk(JSON.parse(readFileSync(p, 'utf8')), f);
+        expect(existsSync(p), `falta ${f}`).toBe(true);
+        walk(JSON.parse(readFileSync(p, 'utf8')), f);
       }
       expect(used, `dado versionado derivado de fonte sem licença explícita: ${JSON.stringify(used)}`).toEqual([]);
     });

@@ -1,5 +1,5 @@
 import {
-  VenueContext as VenueContextSchema, type VenueContext,
+  ContextStreets, ContextSurface, mergeContext, type VenueContext,
   buildBowlModel, buildBvh, buildTierMesh, generateVisualSeats, importVenuePack, IMPORT_LIMITS, validateVenuePack,
   type BowlModel, type Bvh, type TriMesh, type ValidationIssue, type VenuePack, type VisualSeats,
 } from '@m360/stadium-core';
@@ -11,17 +11,22 @@ export const VENUES = {
 } as const;
 export type VenueId = keyof typeof VENUES;
 
-/** Entorno (OSM) por venue — opcional, carregado depois da cena principal. */
-const CONTEXTS: Partial<Record<VenueId, () => Promise<unknown>>> = {
-  morumbi: () => import('../../../../venues/morumbi/context.json').then((m) => m.default as unknown),
+/** Entorno por venue — opcional, carregado depois da cena principal. Um arquivo por licença (ADR-031). */
+const CONTEXTS: Partial<Record<VenueId, { streets: () => Promise<unknown>; surface: () => Promise<unknown> }>> = {
+  morumbi: {
+    streets: () => import('../../../../venues/morumbi/context-osm.json').then((m) => m.default as unknown),
+    surface: () => import('../../../../venues/morumbi/context-surface.json').then((m) => m.default as unknown),
+  },
 };
 
 export async function loadContext(id: VenueId): Promise<VenueContext | null> {
   const f = CONTEXTS[id];
   if (!f) return null;
   try {
-    const parsed = VenueContextSchema.safeParse(await f());
-    return parsed.success ? parsed.data : null;
+    const [streets, surface] = await Promise.all([f.streets(), f.surface().catch(() => null)]);
+    const st = ContextStreets.safeParse(streets);
+    const su = ContextSurface.safeParse(surface);
+    return st.success ? mergeContext(st.data, su.success ? su.data : null) : null;
   } catch {
     return null;
   }
