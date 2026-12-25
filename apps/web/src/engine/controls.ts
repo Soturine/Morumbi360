@@ -45,6 +45,8 @@ export class CameraController {
   /** Distância percorrida no último arraste (px) — distingue clique de arraste. */
   get lastDragDistance() { return this.dragMoved; }
 
+  get inTransition() { return this.transition !== null; }
+
   isAnimating(now: number): boolean {
     if (this.transition) return true;
     if (this.mode !== 'orbit') return false;

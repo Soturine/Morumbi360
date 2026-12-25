@@ -383,7 +383,9 @@ export const BACK_WALL_ABOVE_TOP_ROW_M = 3;
  * Gera a superfície em degraus de cada nível (piso + espelho), parapeitos frontais,
  * a face inferior (laje) de cada nível suspenso e a parede do fundo de cada nível (do chão até
  * BACK_WALL_ABOVE_TOP_ROW_M m acima da última fileira; no nível mais alto, até o topo da fachada), que fecha a
- * estrutura entre os anéis. Amostragem por comprimento de arco da borda interna.
+ * estrutura entre os anéis. No nível mais alto a parede fica no parapeito, depois do passeio medido
+ * (`bowl.rimWalkway`). Por baixo do balanço o estádio real é aberto; aqui o volume fica fechado, porque o interior
+ * não tem medida pública. O desenho 3D omite esse trecho (tag `facade`) e mostra as vigas. Amostragem por comprimento de arco da borda interna.
  */
 export function buildTierMesh(model: BowlModel, angularSamples = 256, slabThicknessM = 0.8): TriMesh {
   const topLevel = model.levels.reduce((a, b) => (b.profile.startHeightM > a.profile.startHeightM ? b : a));
@@ -428,10 +430,19 @@ export function buildTierMesh(model: BowlModel, angularSamples = 256, slabThickn
     // parede do fundo (vertical em backOff)
     const isTop = level === topLevel;
     const wallTop = isTop ? Math.max(topY + 1, model.pack.bowl.facadeHeightM.value) : topY + BACK_WALL_ABOVE_TOP_ROW_M;
+    const rim = isTop ? model.pack.bowl.rimWalkway?.widthM ?? 0 : 0;
+    if (rim > 0) {
+      const rb = mb.p.length / 3;
+      for (let i = 0; i < angularSamples; i++) { mb.vertex(at(i, backOff, topY)); mb.vertex(at(i, backOff + rim, topY)); }
+      for (let i = 0; i < angularSamples; i++) {
+        const j = (i + 1) % angularSamples;
+        mb.quad(rb + i * 2, rb + j * 2, rb + j * 2 + 1, rb + i * 2 + 1, OCC_TAG.slab);
+      }
+    }
     const wb = mb.p.length / 3;
     for (let i = 0; i < angularSamples; i++) {
-      mb.vertex(at(i, backOff, 0));
-      mb.vertex(at(i, backOff, wallTop));
+      mb.vertex(at(i, backOff + rim, 0));
+      mb.vertex(at(i, backOff + rim, wallTop));
     }
     for (let i = 0; i < angularSamples; i++) {
       const j = (i + 1) % angularSamples;

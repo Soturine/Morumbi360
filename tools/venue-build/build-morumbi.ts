@@ -186,6 +186,7 @@ const pack = {
     outer,
     track: { inner: trackInner, outer: trackOuter },
     facadeHeightM: { value: round(facadeTop, 2), evidence: cur.facadeHeight.evidence },
+    rimWalkway: cur.rimWalkway,
   },
   layouts: [
     {

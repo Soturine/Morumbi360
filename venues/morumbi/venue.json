@@ -1,6 +1,6 @@
 {
  "schemaVersion": "1.1.0",
- "packVersion": "0.7.0",
+ "packVersion": "0.8.0",
  "id": "morumbi",
  "kind": "real",
  "name": "Morumbi (MorumBIS)",
@@ -454,6 +454,17 @@
     ],
     "method": "Topo do parapeito na borda externa medido no LiDAR MDS 2020 (máximo de ~27,4 m acima do gramado nos trechos sem treliça/telão; topo das arquibancadas ~25,4 m).",
     "uncertaintyM": 0.5
+   }
+  },
+  "rimWalkway": {
+   "widthM": 4,
+   "evidence": {
+    "confidence": "RECONSTRUCTED",
+    "sourceIds": [
+     "geosampa-mds-2020"
+    ],
+    "method": "Faixa plana a ~25,4 m entre a última fileira e o parapeito, medida em 118 setores de 3° no LiDAR MDS 2020: parapeito a 4,0 m do fim das fileiras (p10 2,9; p90 4,4).",
+    "uncertaintyM": 0.8
    }
   }
  },
@@ -18969,7 +18980,7 @@
      -18.5
     ]
    ],
-   "color": "#3f8a46",
+   "color": "#4a863c",
    "existenceEvidence": {
     "confidence": "DOCUMENTED",
     "sourceIds": [
@@ -20083,7 +20094,7 @@
      99.4
     ]
    ],
-   "color": "#3f8a46",
+   "color": "#4a863c",
    "existenceEvidence": {
     "confidence": "DOCUMENTED",
     "sourceIds": [
@@ -20253,7 +20264,7 @@
      54.5
     ]
    ],
-   "color": "#3f8a46",
+   "color": "#4a863c",
    "existenceEvidence": {
     "confidence": "DOCUMENTED",
     "sourceIds": [
@@ -20463,7 +20474,7 @@
      -67
     ]
    ],
-   "color": "#3f8a46",
+   "color": "#4a863c",
    "existenceEvidence": {
     "confidence": "DOCUMENTED",
     "sourceIds": [

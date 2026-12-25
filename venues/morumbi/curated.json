@@ -1,6 +1,6 @@
 {
  "$comment": "Dados curados manualmente. A geometria (bowl/track/field.measured/geo) é derivada por tools/venue-build/build-morumbi.ts a partir de sources/osm-extract.json. Edite este arquivo e rode `npm run venue:build`. Cada atributo carrega evidência; ver docs/research/fidelity-matrix.md.",
- "packVersion": "0.7.0",
+ "packVersion": "0.8.0",
  "id": "morumbi",
  "kind": "real",
  "name": "Morumbi (MorumBIS)",
@@ -33,6 +33,17 @@
    ],
    "method": "Topo do parapeito na borda externa medido no LiDAR MDS 2020 (máximo de ~27,4 m acima do gramado nos trechos sem treliça/telão; topo das arquibancadas ~25,4 m).",
    "uncertaintyM": 0.5
+  }
+ },
+ "rimWalkway": {
+  "widthM": 4,
+  "evidence": {
+   "confidence": "RECONSTRUCTED",
+   "sourceIds": [
+    "geosampa-mds-2020"
+   ],
+   "method": "Faixa plana a ~25,4 m entre a última fileira e o parapeito, medida em 118 setores de 3° no LiDAR MDS 2020: parapeito a 4,0 m do fim das fileiras (p10 2,9; p90 4,4).",
+   "uncertaintyM": 0.8
   }
  },
  "levels": [
@@ -1736,7 +1747,7 @@
    }
   },
   "infieldPaintTones": {
-   "grass": "#3f8a46",
+   "grass": "#4a863c",
    "white": "#efefec",
    "black": "#1b1c1f",
    "red": "#b0172b",

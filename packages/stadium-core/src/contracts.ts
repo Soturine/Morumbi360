@@ -329,6 +329,8 @@ export const VenuePack = z.object({
     outer: FourierCurveSchema,
     track: z.object({ inner: FourierCurveSchema, outer: FourierCurveSchema }).optional(),
     facadeHeightM: z.object({ value: z.number().positive(), evidence: Evidence }),
+    /** Passeio plano entre a última fileira do nível mais alto e o parapeito externo, quando medido. */
+    rimWalkway: z.object({ widthM: z.number().positive().max(20), evidence: Evidence }).optional(),
   }),
   layouts: z.array(Layout).min(1),
   defaultLayoutId: z.string(),
@@ -392,6 +394,7 @@ export function validateVenuePack(input: unknown): { pack: VenuePack | null; iss
   checkEvidence(pack.bowl.inner.evidence, 'bowl.inner');
   checkEvidence(pack.bowl.outer.evidence, 'bowl.outer');
   checkEvidence(pack.bowl.facadeHeightM.evidence, 'bowl.facadeHeightM');
+  if (pack.bowl.rimWalkway) checkEvidence(pack.bowl.rimWalkway.evidence, 'bowl.rimWalkway');
   pack.facts.forEach((f, i) => checkEvidence(f.evidence, `facts.${i}`));
   pack.gates.forEach((g, i) => {
     checkEvidence(g.positionEvidence, `gates.${i}.position`);

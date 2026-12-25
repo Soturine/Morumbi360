@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { VisualSeats } from '@m360/stadium-core';
 import { NO_SECTOR, mulberry32 } from '@m360/stadium-core';
+import { SKIN, headGeometry, seatedBodyGeometry } from './people.ts';
 
 /** Geometria de cadeira simples (assento + encosto), voltada para +Z local. */
 function seatGeometry(): THREE.BufferGeometry {
@@ -136,27 +137,17 @@ export const HEAT_STOPS_CSS = ['#24144d', '#3b4a9c', '#2a8aa0', '#3cbc75', '#c9e
 /** Torcida simulada (ilustrativa): ocupação determinística por seed; não representa público real. */
 export class CrowdLayer {
   readonly group = new THREE.Group();
-  private mesh: THREE.InstancedMesh | null = null;
-  private readonly body: THREE.BufferGeometry;
-  private readonly mat = new THREE.MeshStandardMaterial({ roughness: 0.8 });
+  private meshes: THREE.InstancedMesh[] = [];
+  private readonly body = seatedBodyGeometry();
+  private readonly head = headGeometry(0.11, 0.68);
+  private readonly mat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
 
   constructor(private readonly seats: VisualSeats) {
-    const torso = new THREE.BoxGeometry(0.36, 0.55, 0.22);
-    torso.translate(0, 0.27, 0);
-    const head = new THREE.BoxGeometry(0.18, 0.22, 0.2);
-    head.translate(0, 0.67, 0);
-    this.body = mergeGeometries([torso, head]);
-    torso.dispose();
-    head.dispose();
     this.group.name = 'crowd';
   }
 
   update(density: number, standing: boolean, maxInstances: number, hiddenLevels: Set<number>, exclude: { x: number; y: number; z: number; r: number } | null = null, seed = 2026) {
-    if (this.mesh) {
-      this.group.remove(this.mesh);
-      this.mesh.dispose();
-      this.mesh = null;
-    }
+    this.clear();
     if (density <= 0) return;
     const rnd = mulberry32(seed);
     const chosen: number[] = [];
@@ -172,33 +163,46 @@ export class CrowdLayer {
     }
     const step = Math.max(1, Math.ceil(chosen.length / maxInstances));
     const n = Math.ceil(chosen.length / step);
-    const mesh = new THREE.InstancedMesh(this.body, this.mat, n);
+    const bodies = new THREE.InstancedMesh(this.body, this.mat, n);
+    const heads = new THREE.InstancedMesh(this.head, this.mat, n);
     const m4 = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const p = new THREE.Vector3();
     const s = new THREE.Vector3(1, 1, 1);
     const up = new THREE.Vector3(0, 1, 0);
-    const palette = [new THREE.Color('#c8102e'), new THREE.Color('#f2f2f2'), new THREE.Color('#111111'), new THREE.Color('#c8102e')];
+    // camisas nas cores da arquibancada, sem escudo nem marca
+    const palette = ['#b8202c', '#ece9e4', '#b8202c', '#2a2a2d', '#d9d5cf', '#8e1822'].map((h) => new THREE.Color(h));
     const c = new THREE.Color();
     for (let k = 0; k < n; k++) {
       const gi = chosen[k * step]!;
       const yOff = standing ? 0.55 : 0.32;
       p.set(this.seats.positions[gi * 3]!, this.seats.positions[gi * 3 + 1]! + yOff, this.seats.positions[gi * 3 + 2]!);
-      q.setFromAxisAngle(up, this.seats.yaw[gi]!);
+      q.setFromAxisAngle(up, this.seats.yaw[gi]! + (rnd() - 0.5) * 0.5);
       s.set(1, standing ? 1.35 : 1, 1);
       m4.compose(p, q, s);
-      mesh.setMatrixAt(k, m4);
+      bodies.setMatrixAt(k, m4);
+      heads.setMatrixAt(k, m4);
       c.copy(palette[Math.floor(rnd() * palette.length)]!).multiplyScalar(0.85 + rnd() * 0.3);
-      mesh.setColorAt(k, c);
+      bodies.setColorAt(k, c);
+      heads.setColorAt(k, SKIN[Math.floor(rnd() * SKIN.length)]!);
     }
-    mesh.instanceMatrix.needsUpdate = true;
-    this.mesh = mesh;
-    this.group.add(mesh);
+    this.meshes = [bodies, heads];
+    for (const m of this.meshes) {
+      m.instanceMatrix.needsUpdate = true;
+      m.receiveShadow = true;
+      this.group.add(m);
+    }
+  }
+
+  private clear() {
+    for (const m of this.meshes) { this.group.remove(m); m.dispose(); }
+    this.meshes = [];
   }
 
   dispose() {
-    this.mesh?.dispose();
+    this.clear();
     this.body.dispose();
+    this.head.dispose();
     this.mat.dispose();
   }
 }

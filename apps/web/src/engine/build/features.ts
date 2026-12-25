@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import type { MapLabel } from './labels.ts';
+import { mulberry32 } from '@m360/stadium-core';
 import type { BowlModel, Gate, VenueContext, VenueFeature, VenuePack, Vec2 } from '@m360/stadium-core';
 import { arcAt, benchRoofM, buildArcTable, evalCurve, outwardNormal, tAtArc, tAtPolarAngle, terrainHeight } from '@m360/stadium-core';
 
@@ -134,7 +136,7 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
     const ti = pack.bowl.track.inner;
     const poly: Vec2[] = [];
     for (let i = 0; i < 160; i++) poly.push(evalCurve(ti, i / 160));
-    g.add(flatArea(poly, 0.005, new THREE.MeshStandardMaterial({ color: 0x2f7a33, roughness: 1 })));
+    g.add(flatArea(poly, 0.005, new THREE.MeshStandardMaterial({ color: 0x457f3a, roughness: 1 })));
   }
 
   const trusses = new BeamBatch(0.35, 0.35);
@@ -569,9 +571,9 @@ export function buildContext(ctx: VenueContext, gates: readonly Gate[] = []): TH
   const g = new THREE.Group();
   g.name = 'context';
   const fill: Record<string, string> = {
-    residential: '#4d5649', park: '#55803f', wood: '#355f33', club: '#5f8552', parking: '#77766f', pitch: '#3f8a46', pool: '#3aa6d8',
+    residential: '#8f9186', park: '#7f9a68', wood: '#64805a', club: '#8ba377', parking: '#a3a29b', pitch: '#6f9a5e', pool: '#6fb3c8',
   };
-  const roadColor: Record<string, string> = { major: '#3a3c40', minor: '#494a4e', service: '#58595d', path: '#9a9488' };
+  const roadColor: Record<string, string> = { major: '#5b5d60', minor: '#6a6c6f', service: '#7c7d7f', path: '#b5b0a5' };
   const ter = ctx.terrain;
   const H = (x: number, z: number) => (ter ? terrainHeight(ter, x, z) : 0);
   if (ter) {
@@ -587,7 +589,7 @@ export function buildContext(ctx: VenueContext, gates: readonly Gate[] = []): TH
     if (c) {
       const px = (x: number) => ((x - x0) / W) * size;
       const pz = (z: number) => ((z - z0) / D) * size;
-      c.fillStyle = '#56624f';
+      c.fillStyle = '#8f9488';
       c.fillRect(0, 0, size, size);
       for (const a of ctx.areas) {
         if (a.kind === 'building') continue;
@@ -646,12 +648,22 @@ export function buildContext(ctx: VenueContext, gates: readonly Gate[] = []): TH
   }
   g.add(buildBuildings(ctx, H));
   if (ctx.trees?.length) g.add(buildTrees(ctx.trees, H));
-  for (const l of ctx.labels) g.add(textSprite(l.text, l.atXZ, H(l.atXZ[0], l.atXZ[1]) + (l.kind === 'road' ? 10 : 18)));
   if (gates.some((x) => x.positionXZ)) g.add(buildGateMarkers(gates, H));
   return g;
 }
 
-/** Portões com posição documentada: poste com placa azul e rótulo. Sem posição, nada é desenhado no 3D. */
+/** Rótulos do entorno; quem decide quais aparecem é a LabelLayer. */
+export function contextLabels(ctx: VenueContext, gates: readonly Gate[] = []): MapLabel[] {
+  const H = (x: number, z: number) => (ctx.terrain ? terrainHeight(ctx.terrain, x, z) : 0);
+  const out: MapLabel[] = gates.filter((g) => g.positionXZ).map((g) => {
+    const [x, z] = g.positionXZ!;
+    return { text: g.subGates?.length ? `${g.label} (${g.subGates.join(', ')})` : g.label, kind: 'gate', at: [x, H(x, z) + GATE_POST_M + 2, z] };
+  });
+  for (const l of ctx.labels) out.push({ text: l.text, kind: l.kind === 'road' ? 'road' : 'area', at: [l.atXZ[0], H(l.atXZ[0], l.atXZ[1]) + 6, l.atXZ[1]] });
+  return out;
+}
+
+/** Portões com posição documentada: poste com placa azul. Sem posição, nada é desenhado no 3D. */
 function buildGateMarkers(gates: readonly Gate[], H: (x: number, z: number) => number): THREE.Group {
   const g = new THREE.Group();
   g.name = 'gates';
@@ -670,8 +682,6 @@ function buildGateMarkers(gates: readonly Gate[], H: (x: number, z: number) => n
     sign.lookAt(0, y + GATE_POST_M - 0.5, 0); // placa virada para o estádio
     post.name = sign.name = `gate:${gate.id}`;
     g.add(post, sign);
-    const sub = gate.subGates?.length ? ` (${gate.subGates.join(', ')})` : '';
-    g.add(textSprite(`${gate.label}${sub}`, [x, z], y + GATE_POST_M + 4, 0.5));
   }
   return g;
 }
@@ -681,20 +691,21 @@ function buildGateMarkers(gates: readonly Gate[], H: (x: number, z: number) => n
  * LiDAR quando houver. A base acompanha o ponto mais baixo do terreno sob o contorno.
  */
 function buildBuildings(ctx: VenueContext, H: (x: number, z: number) => number): THREE.Mesh {
-  const wall = new THREE.Color('#c9c2b5');
-  const defaultRoof = new THREE.Color('#a9a297');
+  const wall = new THREE.Color('#d3cfc6');
+  const defaultRoof = new THREE.Color('#bcb7ad');
   const parts: THREE.BufferGeometry[] = [];
   for (const a of ctx.areas) {
     if (a.kind !== 'building') continue;
-    const hs = a.polygonXZ.map(([x, z]) => H(x, z));
+    const outline = simplifyRing(a.polygonXZ, 1.3);
+    const hs = outline.map(([x, z]) => H(x, z));
     const base = Math.min(...hs), top = Math.max(...hs);
-    const ex = new THREE.ExtrudeGeometry(shapeFromXZ(a.polygonXZ), { depth: (a.heightM ?? 6) + (top - base), bevelEnabled: false });
+    const ex = new THREE.ExtrudeGeometry(shapeFromXZ(outline), { depth: (a.heightM ?? 6) + (top - base), bevelEnabled: false });
     ex.rotateX(-Math.PI / 2);
     ex.translate(0, base - 0.1, 0);
     const geo = ex.toNonIndexed();
     ex.dispose();
-    // cor medida (aérea, lavada): devolve um pouco de saturação (telhas cerâmicas saem acinzentadas)
-    const roof = a.roofColor ? new THREE.Color(a.roofColor).offsetHSL(0, 0.12, -0.03) : defaultRoof;
+    // cor medida, puxada para o neutro: o entorno é uma maquete e o estádio fica em primeiro plano
+    const roof = a.roofColor ? new THREE.Color(a.roofColor).lerp(defaultRoof, 0.35) : defaultRoof;
     // grupo 0 = tampas (topo e base), grupo 1 = paredes
     const n = geo.getAttribute('position').count;
     const col = new Float32Array(n * 3);
@@ -715,6 +726,27 @@ function buildBuildings(ctx: VenueContext, H: (x: number, z: number) => number):
   return m;
 }
 
+/**
+ * Douglas–Peucker em anel fechado. Os contornos vêm de um raster de 1 m e têm degraus dessa ordem; tirá-los
+ * só no desenho não perde informação medida (os prédios não entram em nenhuma métrica).
+ */
+export function simplifyRing(ring: readonly Vec2[], tolerance: number): Vec2[] {
+  if (ring.length < 5) return [...ring];
+  const far = ring.reduce((b, p, i) => (Math.hypot(p[0] - ring[0]![0], p[1] - ring[0]![1]) > Math.hypot(ring[b]![0] - ring[0]![0], ring[b]![1] - ring[0]![1]) ? i : b), 0);
+  const dp = (pts: readonly Vec2[]): Vec2[] => {
+    const a = pts[0]!, b = pts[pts.length - 1]!;
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    let worst = 0, at = 0;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const d = Math.abs((b[0] - a[0]) * (pts[i]![1] - a[1]) - (b[1] - a[1]) * (pts[i]![0] - a[0])) / L;
+      if (d > worst) { worst = d; at = i; }
+    }
+    return worst <= tolerance ? [a, b] : [...dp(pts.slice(0, at + 1)).slice(0, -1), ...dp(pts.slice(at))];
+  };
+  const out = [...dp(ring.slice(0, far + 1)).slice(0, -1), ...dp([...ring.slice(far), ring[0]!]).slice(0, -1)];
+  return out.length >= 3 ? out : [...ring];
+}
+
 function mergeNonIndexed(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
   const total = parts.reduce((n, p) => n + p.getAttribute('position').count, 0);
   const out = new THREE.BufferGeometry();
@@ -732,27 +764,46 @@ function mergeNonIndexed(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
   return out;
 }
 
+/** Copa: esfera de raio 1 com lóbulos e base mais escura (sombra própria barata, por cor de vértice). */
+function crownGeometry(): THREE.BufferGeometry {
+  const g = new THREE.SphereGeometry(1, 11, 7);
+  const p = g.getAttribute('position');
+  const col = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const k = 0.93 + 0.07 * Math.sin(5 * x + 3 * y) * Math.cos(4 * z - 2 * y) + 0.04 * Math.sin(9 * z + 7 * x);
+    p.setXYZ(i, x * k, y * k, z * k);
+    const v = 0.52 + 0.48 * THREE.MathUtils.smoothstep(y, -0.9, 0.7);
+    col.set([v, v, v], i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 /** Árvores medidas no LiDAR: tronco e copa instanciados; copa com o raio e a cor medidos. */
 function buildTrees(trees: NonNullable<VenueContext['trees']>, H: (x: number, z: number) => number): THREE.Group {
   const g = new THREE.Group();
   g.name = 'trees';
-  const crownGeo = new THREE.IcosahedronGeometry(1, 1);
+  const crownGeo = crownGeometry();
   const trunkGeo = new THREE.CylinderGeometry(0.12, 0.18, 1, 6);
   trunkGeo.translate(0, 0.5, 0);
-  const crowns = new THREE.InstancedMesh(crownGeo, new THREE.MeshStandardMaterial({ roughness: 1, flatShading: true }), trees.length);
+  const crowns = new THREE.InstancedMesh(crownGeo, new THREE.MeshStandardMaterial({ roughness: 1, vertexColors: true }), trees.length);
   const trunks = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: 0x5a4632, roughness: 1 }), trees.length);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3();
-  const c = new THREE.Color(), fallback = new THREE.Color('#3f6b35');
+  const c = new THREE.Color(), fallback = new THREE.Color('#5f8349');
+  const rnd = mulberry32(11), yAxis = new THREE.Vector3(0, 1, 0);
   trees.forEach((t, i) => {
     const y0 = H(t.atXZ[0], t.atXZ[1]);
     const r = t.crownRadiusM;
     // copa: elipsoide com raio medido; altura vertical até o topo medido (mín. 1,2 m de tronco)
     const crownH = Math.max(1.2, Math.min(t.heightM - 1.2, r * 1.6)) / 2;
     pos.set(t.atXZ[0], y0 + t.heightM - crownH, t.atXZ[1]);
+    q.setFromAxisAngle(yAxis, rnd() * Math.PI * 2); // mesma copa girada: quebra a repetição
     m.compose(pos, q, sc.set(r, crownH, r));
     crowns.setMatrixAt(i, m);
-    // cor medida (aérea, lavada): escurece e satura um pouco para não parecer cinza
-    if (t.color) c.set(t.color).offsetHSL(0, 0.15, -0.08); else c.copy(fallback);
+    // cor medida (aérea, lavada), aproximada de um verde de folhagem
+    if (t.color) c.set(t.color).lerp(fallback, 0.55); else c.copy(fallback);
     crowns.setColorAt(i, c);
     pos.set(t.atXZ[0], y0, t.atXZ[1]);
     m.compose(pos, q, sc.set(1, Math.max(0.5, t.heightM - 2 * crownH + 0.3), 1));
@@ -864,29 +915,4 @@ function adBoardTexture(): THREE.CanvasTexture {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   return tex;
-}
-
-function textSprite(text: string, [x, z]: Vec2, y: number, scale = 1): THREE.Sprite {
-  const c = document.createElement('canvas');
-  const ctx = c.getContext('2d');
-  const fs = 28;
-  c.width = 512;
-  c.height = 64;
-  if (ctx) {
-    ctx.font = `600 ${fs}px system-ui, sans-serif`;
-    const w = Math.min(500, ctx.measureText(text).width + 24);
-    ctx.fillStyle = 'rgba(15,16,20,0.72)';
-    ctx.fillRect((512 - w) / 2, 10, w, 44);
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(text, 256, 33, 490);
-  }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true }));
-  s.scale.set(96 * scale, 12 * scale, 1);
-  s.position.set(x, y, z);
-  s.name = `label:${text}`;
-  return s;
 }
