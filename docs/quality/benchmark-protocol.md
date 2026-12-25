@@ -1,7 +1,21 @@
 # Protocolo de benchmarks e validação
 
-> **Estado (2026-12-19):** protocolo vigente. Resultados executados estão em [benchmarks/](benchmarks/): B05 e B10 PASS no commit `28dcbc8` (árvore limpa). B01–B04 e B06–B09 continuam NOT_RUN (GPU real), B11 BLOCKED, B12 NOT_RUN e B13/B14 NOT_APPLICABLE. O arquivo `core-2026-12-19.json` foi medido com árvore suja e ficou só como histórico.
-Status: especificação; todos os resultados estão NOT RUN. Não confundir benchmark documental de mercado com medição de desempenho.
+> **Estado (2026-12-24):** resultados brutos em [benchmarks/](benchmarks/).
+
+| ID | Situação | Resultado |
+|---|---|---|
+| B05, B10 | PASS | Node, commit `28dcbc8` |
+| B02 | PASS na RTX 3050; FAIL na Radeon integrada | p95 na qualidade alta: 13,1 ms e 47,4 ms (meta: 16,7 ms) |
+| B03 | PASS nas duas | p95 de 41,5 ms e 94,8 ms (meta: 100 ms) |
+| B04 | PASS nas duas | mediana a frio de 2,9 s e 2,2 s (meta: 3 s). A primeira abertura do navegador leva 8 a 9 s |
+| B06 | PASS na RTX 3050; FAIL na Radeon integrada | p95 de até 13,0 ms e 32,6 ms |
+| B07 | INCONCLUSIVE | sem meta acordada; mapa de calor completo em 8 a 9 s, link de comparação em 3,7 a 3,8 s |
+| B09 | Coberto por E2E | perda de contexto WebGL |
+| B01, B12 | NOT_RUN | B12 exige participantes |
+| B08, B11 | BLOCKED | celular físico; fotos calibradas |
+| B13, B14 | NOT_APPLICABLE | — |
+
+B02 a B07: Ryzen 5 7535HS, 1920×1080, Chromium sem interface, commit `08663d7`. Essa medida é **anterior** à ADR-041, que deixou a cena mais leve. Falta repetir com a máquina ociosa.
 
 ## Cenários reproduzíveis
 | ID | Cenário | Variáveis fixas | Métrica / meta candidata |

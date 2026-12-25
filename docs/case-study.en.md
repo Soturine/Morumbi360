@@ -28,7 +28,7 @@ The middle tier sits under the upper one, out of reach for a survey flown overhe
 
 ## What went wrong
 
-These mistakes got past green tests. Most surfaced by looking at the screen, or by distrusting a number that was too good.
+Almost all of these mistakes got past green tests. Most surfaced by looking at the screen, or by distrusting a number that was too good.
 
 | Mistake | How it surfaced | Fix |
 |---|---|---|
@@ -37,6 +37,7 @@ These mistakes got past green tests. Most surfaced by looking at the screen, or 
 | A decorative flag covered the pitch while the panel said 100% | A screenshot of the seat view | The flag moved to the last row |
 | The uncertainty band ran from 0% to 100% for good seats | The number made no sense next to the picture | The test moved one tier and left the LED ring hanging in front of the viewer. The bowl now moves as one |
 | When comparing two seats, column A never loaded | A screenshot of the panel | One calculation cancelled the other. Each seat now has its own queue |
+| On slow machines, the invalid-link notice vanished before anyone could read it | The first CI run, with no graphics card, timed out | The notice only counts time when the screen is responding, and crowd motion stops when it gets too heavy |
 
 The practical lesson: an automated test confirms what someone already thought to ask. Here, looking at the picture next to the number found more defects.
 

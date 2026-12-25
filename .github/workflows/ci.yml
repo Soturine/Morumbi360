@@ -6,6 +6,7 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
+    paths-ignore: ['**.md', 'docs/**'] # só texto e imagens: nada para testar
   workflow_dispatch:
 
 permissions:

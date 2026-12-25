@@ -1,6 +1,6 @@
 # Roadmap
 
-Estado em 2026-12-24, na branch `feat/portfolio-evolution`.
+Estado em 2026-12-24, na `main` em `37f8aef` (PR #5), versão candidata `0.2.0-rc.1`.
 
 Escala usada aqui:
 - **Concluído:** gate atendido com evidência.
@@ -9,7 +9,7 @@ Escala usada aqui:
 - **Pendente:** não iniciado.
 - **Bloqueado:** depende de algo externo.
 
-Nenhum marco é "concluído": todos ainda têm gates sem evidência, como GPU real, dispositivos físicos ou validação externa de fidelidade.
+Nenhum marco é "concluído": todos ainda têm gates sem evidência, como dispositivos físicos ou validação externa de fidelidade.
 
 | Marco | Escopo | Situação | Evidência | Falta para o gate |
 |---|---|---|---|---|
@@ -19,10 +19,10 @@ Nenhum marco é "concluído": todos ainda têm gates sem evidência, como GPU re
 | M3 | Setores, fileiras, posições, câmeras, ocupação | Parcial | IDs virtuais estáveis, invariantes testados | Limites angulares dos setores estimados; sem numeração real de assentos |
 | M4 | UX: órbita, 2D, toque, transições, acessibilidade, fallback | Avançado | E2E em desktop e celular, axe, órbita pelo teclado, gestos de toque (um dedo e pinça) e perda de contexto WebGL testados; interface em português e inglês, temas claro e escuro, 320 px | Leitor de tela real; dispositivos físicos |
 | M5 | Comparador, métricas, raycasting, heatmaps, recomendação | Avançado, com lacunas | B05 PASS, oráculos analíticos, GAP-03 corrigido, incerteza por métrica na tela; bancos, placas e telões contam como obstáculo | Validação das métricas com fotos reais autorizadas |
-| M6 | Ambiente: luz, sol, sombra, torcida, áudio | Avançado | Sol ≤ 0,05° contra SunCalc; sombra geométrica; linha do tempo de sol e sombra; jogo noturno e nuvens ilustrativos | Torcida e jogadores ilustrativos; orçamento de performance em GPU real (B06) |
+| M6 | Ambiente: luz, sol, sombra, torcida, áudio | Avançado | Sol ≤ 0,05° contra SunCalc; sombra geométrica; linha do tempo de sol e sombra; jogo noturno e nuvens ilustrativos | Torcida e jogadores ilustrativos; 60 qps em GPU integrada (B06) |
 | M7 | Planejamento: preços com fonte, favoritos, links, canal oficial | Parcial | Favoritos, histórico opcional e links (E2E); preços só do usuário (ADR-016); portões com logradouro | Partidas e preços com fonte autorizada; posição de 4 portões |
 | M8 | Grupos | Parcial | B10 PASS em inventário sintético | Sem inventário real (só região no Morumbi) |
-| M9 | Qualificação | Parcial | npm audit 0; axe 0; auditoria externa respondida; benchmarks em árvore limpa; E2E completo antes do merge da PR #2 | B01–B04 e B06–B09 em GPU real; usabilidade (B12); revisão de segurança completa |
+| M9 | Qualificação | Parcial | npm audit 0; axe 0; auditoria externa respondida; benchmarks em GPU real; CI com E2E completo aprovado na PR #5 | 60 qps em GPU integrada; celular físico (B08); usabilidade (B12); revisão de segurança completa |
 | M10 | Versão pública | Parcial | `DATA_LICENSES.md`, `.github/workflows/demo.yml` (nunca executado) | Decisão do dono sobre a licença do código e a publicação; gates do M9. Marca e licenças de dados revisadas (ADR-030, ADR-031); publicação da demonstração pronta, só por disparo manual |
 | M11 | Comunidade | Pendente | — | Backend, moderação e LGPD |
 | M12 | Editor/CLI de venue packs | Parcial | `npm run venue:validate -- <arquivo|pasta>` valida qualquer pack e resume a evidência por classe; o app importa um pack de arquivo (só no navegador, mesmo schema, orçamento de tamanho e geometria) e exporta o pack em uso; editor das medidas das arquibancadas com desfazer (testados, unitário e E2E) | Editar contornos e setores |
