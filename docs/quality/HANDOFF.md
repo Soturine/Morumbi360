@@ -1,9 +1,9 @@
 # HANDOFF — estado para retomada
 
-Atualizado em 2026-12-24. Branch de trabalho: `feat/portfolio-evolution`, a partir da `main` em `3c2337d`. A meta é uma PR única para a `main`.
+Atualizado em 2026-12-24. Branch de trabalho: `feat/portfolio-evolution`, a partir da `main` em `3c2337d`. A entrega é a [PR #5](https://github.com/Soturine/Morumbi360/pull/5), versão candidata `0.2.0-rc.1`.
 
 ## Leia primeiro
-[AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md) (as decisões desta branch são da ADR-030 à ADR-040).
+[AGENTS.md](../../AGENTS.md), [fidelity-matrix](../research/fidelity-matrix.md), [BUILD_LEDGER](BUILD_LEDGER.md) e [adr-log](../decisions/adr-log.md) (as decisões desta branch são da ADR-030 à ADR-041).
 
 ## O que a branch já tem
 - **Licenças e marca:** entorno separado por licença; escudo e letreiro fora do produto.
@@ -12,11 +12,11 @@ Atualizado em 2026-12-24. Branch de trabalho: `feat/portfolio-evolution`, a part
 - **Interface:** redesenho claro e escuro, português e inglês, corte interativo, barra de horário, layout a partir de 320 px.
 - **Correções:** Comparar com dois lugares, link de comparação, bandeiras que tapavam o campo.
 - **Editor (M12):** medidas das arquibancadas com prévia no corte, desfazer e exportar.
-- **Desempenho:** início ~3,5× mais rápido e benchmarks em GPU real (`npm run bench:browser`).
+- **Desempenho:** início ~3,5× mais rápido, cena mais leve de longe (ADR-041) e benchmarks em GPU real (`npm run bench:browser`).
 - **Portfólio:** README em dois idiomas, estudo de caso, roteiro de vídeo, CI em PR e demonstração por disparo manual (nunca executada).
 
 ## Fila
-1. Integrar a PR depois do CI verde.
+1. Integrar a PR #5: precisa do CI verde e do pedido do dono, como nas PRs anteriores.
 2. Segundo estádio real (M13): BLOCKED. Precisa das folhas LiDAR de outra área (o portal pede CAPTCHA, só o dono baixa) ou de outra fonte aberta com alturas.
 3. Portões 2/15/16/18: falta fonte com posição.
 4. Perfil do nível intermediário e luminárias dos postes: falta fonte.
@@ -46,6 +46,7 @@ Os derivados já estão no repositório (ADR-028). Só é preciso refazer se mud
 ## Armadilhas conhecidas
 - Rode os testes com `npm test`. Com cwd `c:\` (letra minúscula), o `npx vitest` direto falha em todos os arquivos com "reading 'config'" (GAP-06).
 - O Overpass público pode retornar 502 por falta de capacidade. O script tenta 3 vezes com espera exponencial.
-- `npm run bench:browser` mede o `dist`: faça o build antes, feche outros programas e não rode outra coisa junto.
+- `npm run bench:browser` mede o `dist`: faça o build antes, feche outros programas e não rode outra coisa junto. Ele se recusa a medir com a CPU acima de 25%.
+- Se um preview do Vite ficar aberto (porta 4173, por exemplo), o próximo não sobe: o Vite acusa "another Vite preview process".
 - A porta 4190 é bloqueada pelos navegadores. O preview do Vite sai se a entrada padrão fechar.
 - O CSP de produção só é injetado no build, então o `vite dev` não o aplica.

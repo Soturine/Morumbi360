@@ -116,6 +116,17 @@ test('em 320 px nada transborda e todas as abas cabem na tela', async ({ page },
   }
 });
 
+test('atalho de teclado para o painel leva o foco e não vira link compartilhado', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Pular para o painel' });
+  await expect(skip).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('complementary', { name: 'Painel' })).toBeFocused();
+  await expect(page.getByText(/Link sem versão/)).toHaveCount(0);
+  expect(new URL(page.url()).hash).toBe('');
+});
+
 test('favorito persiste após recarregar e some de vez ao remover (armazenamento local)', async ({ page }) => {
   await open(page, './#v=1&venue=morumbi&pack=0.2.0&layout=futebol-2024&pos=v.intermediario.f5.t75000');
   await tab(page, 'Lugar');

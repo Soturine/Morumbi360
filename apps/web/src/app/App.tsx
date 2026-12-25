@@ -145,7 +145,8 @@ export function App() {
   const show3d = s.webglAvailable && !s.view2dOnly;
   return (
     <VenueContext.Provider value={ctx}>
-      <a href="#painel" className="skip">{t('Pular para o painel')}</a>
+      {/* o # do endereço é dos links compartilhados: o atalho só move o foco */}
+      <a href="#painel" className="skip" onClick={(e) => { e.preventDefault(); s.setSheetOpen(true); document.getElementById('painel')?.focus(); }}>{t('Pular para o painel')}</a>
       <div className={`app${s.sheetOpen ? '' : ' sheet-closed'}`}>
         <header className="brand">
           <Logo />
@@ -161,7 +162,7 @@ export function App() {
             </button>
           ))}
         </nav>
-        <aside id="painel" className="sidebar" aria-label={t('Painel')}>
+        <aside id="painel" tabIndex={-1} className="sidebar" aria-label={t('Painel')}>
           <button className="sheet-handle" aria-label={s.sheetOpen ? t('Recolher painel') : t('Expandir painel')} aria-expanded={s.sheetOpen} onClick={() => s.setSheetOpen(!s.sheetOpen)}><span /></button>
           <div className="panel" role="tabpanel" id="tabpanel" aria-labelledby={`tab-${s.tab}`} tabIndex={0}>
             {s.tab === 'explorar' && <ExplorePanel />}
