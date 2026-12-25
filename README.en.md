@@ -8,6 +8,8 @@
 
 **See the pitch from any sector of São Paulo's Morumbi stadium, check whether your seat gets sun or shade at kick-off, and choose where to sit.**
 
+### [▶️ Open the live demo](https://soturine.github.io/Morumbi360/)
+
 [![CI](https://github.com/Soturine/Morumbi360/actions/workflows/ci.yml/badge.svg)](https://github.com/Soturine/Morumbi360/actions/workflows/ci.yml)
 
 <img src="docs/media/orbita.gif" alt="360° orbit around the Morumbi stadium, with surroundings measured from LiDAR" width="100%">

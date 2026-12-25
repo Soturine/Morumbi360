@@ -1,8 +1,8 @@
 # Changelog
 
-Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi publicado.
+Formato baseado em Keep a Changelog. Nenhuma versão teve release; há uma [demonstração pública](https://soturine.github.io/Morumbi360/), atualizada à mão a partir da `main`.
 
-## [0.2.0-rc.1] — candidata interna, não publicada
+## [0.2.0-rc.1] — candidata, sem release
 
 ### Corrigido
 - Comparar: com dois lugares, a coluna A ficava em "…" para sempre, porque um cálculo cancelava o outro. Ao abrir um link de comparação, as miniaturas também não eram desenhadas.
@@ -21,7 +21,7 @@ Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi
 - Céu, luz e sombras novos, fachada aberta com vigas radiais e passeio de 4 m no topo, medido no LiDAR (ADR-035, ADR-036).
 - Editor das medidas das arquibancadas (Ajustes): rascunho no corte, desfazer e refazer, aplicar ao 3D e exportar. O valor digitado perde a evidência original e aparece como não verificado (ADR-040).
 - `npm run bench:browser`: benchmarks do app em GPU real.
-- CI em PR para a `main` e publicação da demonstração só por disparo manual.
+- CI em PR para a `main` e demonstração no GitHub Pages, publicada só por disparo manual (primeira vez em 2026-12-25).
 - README em inglês, estudo de caso e roteiro de vídeo.
 
 ### Testes

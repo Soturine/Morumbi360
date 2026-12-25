@@ -8,6 +8,8 @@
 
 **Veja o campo de qualquer setor, descubra se o seu lugar pega sol ou sombra no horário do jogo e escolha onde sentar, antes de comprar o ingresso.**
 
+### [▶️ Abrir a demonstração](https://soturine.github.io/Morumbi360/)
+
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![React 19](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
 ![three.js](https://img.shields.io/badge/three.js-000000?logo=threedotjs&logoColor=white)
