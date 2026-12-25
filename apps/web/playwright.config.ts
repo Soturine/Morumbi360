@@ -22,6 +22,7 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: `http://localhost:${port}/`,
+    locale: 'pt-BR', // a interface segue o idioma do navegador
     trace: 'retain-on-failure',
     launchOptions: { args: gpuArgs ?? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
   },

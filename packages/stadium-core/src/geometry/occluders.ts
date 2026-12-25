@@ -151,22 +151,32 @@ export function mergeTriMeshes(...ms: readonly TriMesh[]): TriMesh {
 }
 
 /**
- * O mesmo pack com a altura de todos os níveis deslocada pela incerteza do perfil (`sign` −1 ou +1), para saber quanto a
- * visibilidade muda se a arquibancada real estiver mais baixa ou mais alta que a modelada. Não é um intervalo
- * estatístico: é a sensibilidade a um único parâmetro. Retorna null se nenhum nível informa incerteza.
+ * O mesmo pack com a arquibancada inteira mais baixa ou mais alta (`sign` −1 ou +1) pela incerteza do perfil do nível de
+ * quem olha, para saber quanto a visibilidade muda. O conjunto se move junto, mantendo os vãos entre os anéis: mover um
+ * nível só punha a laje de cima na frente dos olhos de quem está embaixo, o que o estádio real não permite. O anel de
+ * LED, preso ao nível dele por altura absoluta, acompanha; o que nasce do chão fica no lugar. Por isso a faixa NÃO cobre erro no vão entre níveis. Não é um intervalo estatístico: é a sensibilidade a um único parâmetro.
+ * Retorna null se o nível não informa incerteza.
  */
-export function shiftProfiles(pack: VenuePack, sign: -1 | 1): VenuePack | null {
-  let changed = false;
-  const layouts = pack.layouts.map((l) => ({
-    ...l,
-    levels: l.levels.map((lv) => {
-      const u = lv.profile.evidence.uncertaintyM;
-      if (!u) return lv;
-      changed = true;
-      return { ...lv, profile: { ...lv.profile, startHeightM: Math.max(0, lv.profile.startHeightM + sign * u) } };
-    }),
-  }));
-  return changed ? { ...pack, layouts } : null;
+export function shiftProfile(pack: VenuePack, levelId: string, sign: -1 | 1): VenuePack | null {
+  const moved = new Map<string, number>();
+  const layouts = pack.layouts.map((l) => {
+    const u = l.levels.find((lv) => lv.id === levelId)?.profile.evidence.uncertaintyM;
+    if (!u) return l;
+    return {
+      ...l,
+      levels: l.levels.map((lv) => {
+        const startHeightM = Math.max(0, lv.profile.startHeightM + sign * u);
+        moved.set(lv.id, startHeightM - lv.profile.startHeightM);
+        return { ...lv, profile: { ...lv.profile, startHeightM } };
+      }),
+    };
+  });
+  if (!moved.size) return null;
+  const features = pack.features.map((f) => {
+    const d = f.kind === 'led-ribbon' ? moved.get(f.levelId) : undefined;
+    return f.kind === 'led-ribbon' && d ? { ...f, bottomHeightM: f.bottomHeightM + d, topHeightM: f.topHeightM + d } : f;
+  });
+  return { ...pack, layouts, features };
 }
 
 /**

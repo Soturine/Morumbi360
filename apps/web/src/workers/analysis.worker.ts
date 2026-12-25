@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 import {
   type BowlModel, type Bvh, type Vec3, buildBowlModel, buildBvh, buildOcclusionMeshes, distanceMetrics, enuUpToField,
-  eyeOf, headsInFront, inShadow, resolvePosition, rowCValue, SEATED, solarPosition, shiftProfiles, STANDING, sunDirectionEnu,
+  eyeOf, headsInFront, inShadow, resolvePosition, rowCValue, SEATED, solarPosition, shiftProfile, STANDING, sunDirectionEnu,
   validateVenuePack, visibility, zonedToUtc, type VenuePack, makePosition,
 } from '@m360/stadium-core';
 import type { GridCell, PositionMetrics, WorkerRequest, WorkerResponse } from './protocol.ts';
@@ -10,7 +10,7 @@ let model: BowlModel | null = null;
 let bvh: Bvh | null = null;
 /** Com as placas de dia de jogo; a mesma referência de `bvh` quando o pack não tem placas. */
 let matchBvh: Bvh | null = null;
-let shifted: { model: BowlModel; bvh: Bvh }[] | null = null;
+const shifted = new Map<string, { model: BowlModel; bvh: Bvh }[]>();
 let pack: VenuePack | null = null;
 // último job por tipo: um pedido novo só cancela loops do mesmo tipo (GAP-07)
 const latest = { position: 0, grid: 0, batch: 0 };
@@ -56,7 +56,7 @@ function computePosition(
     posture: postureId,
     distances: distanceMetrics(pack.field, eye),
     visibility: vis,
-    visibilityRange: light ? null : rangeFor(positionId, posture, vis.physicalVisibility),
+    visibilityRange: light ? null : rangeFor(positionId, pos.levelId, posture, vis.physicalVisibility),
     visibilityMatchday: matchday,
     visibilityCrowdStanding: crowd.physicalVisibility,
     cValueM: rowCValue(model, pos.levelId, pos.row, pos.t, posture),
@@ -67,16 +67,20 @@ function computePosition(
   };
 }
 
-/** Repete o cálculo com os níveis deslocados pela incerteza do perfil (malhas criadas no primeiro uso). */
-function rangeFor(positionId: string, posture: typeof SEATED, nominal: number): PositionMetrics['visibilityRange'] {
-  shifted ??= ([-1, 1] as const).flatMap((sign) => {
-    const p = shiftProfiles(pack!, sign);
-    if (!p) return [];
-    const m = buildBowlModel(p);
-    return [{ model: m, bvh: buildBvh(buildOcclusionMeshes(m, 192).structure) }];
-  });
-  if (!shifted.length) return null;
-  const v = shifted.flatMap((s) => {
+/** Repete o cálculo com a arquibancada mais baixa e mais alta, na margem do nível de quem olha (malhas criadas no primeiro uso de cada nível). */
+function rangeFor(positionId: string, levelId: string, posture: typeof SEATED, nominal: number): PositionMetrics['visibilityRange'] {
+  let set = shifted.get(levelId);
+  if (!set) {
+    set = ([-1, 1] as const).flatMap((sign) => {
+      const p = shiftProfile(pack!, levelId, sign);
+      if (!p) return [];
+      const m = buildBowlModel(p);
+      return [{ model: m, bvh: buildBvh(buildOcclusionMeshes(m, 192).structure) }];
+    });
+    shifted.set(levelId, set);
+  }
+  if (!set.length) return null;
+  const v = set.flatMap((s) => {
     const q = resolvePosition(s.model, positionId);
     return q ? [visibility(pack!.field, s.bvh, eyeOf(q, posture), { nx: 24, nz: 36 }).physicalVisibility] : [];
   });
@@ -103,7 +107,7 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
       const occ = buildOcclusionMeshes(model, 256);
       bvh = buildBvh(occ.structure);
       matchBvh = occ.matchday === occ.structure ? bvh : buildBvh(occ.matchday);
-      shifted = null;
+      shifted.clear();
       post({ type: 'ready', ms: performance.now() - t0 });
       return;
     }

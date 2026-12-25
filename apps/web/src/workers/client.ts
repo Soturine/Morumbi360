@@ -8,7 +8,8 @@ export interface WorkerLike {
   terminate(): void;
 }
 
-type Lane = Exclude<WorkerRequest['type'], 'init'>;
+/** Fila "o último vence". Lugares mostrados lado a lado usam filas próprias, senão um cancela o outro. */
+type Lane = Exclude<WorkerRequest['type'], 'init'> | `position:${string}`;
 interface Pending {
   readonly lane: Lane;
   readonly resolve: (v: unknown) => void;
@@ -130,8 +131,8 @@ export class AnalysisClient {
     });
   }
 
-  position(args: Omit<Extract<WorkerRequest, { type: 'position' }>, 'type' | 'job'>): Promise<PositionMetrics> {
-    return this.request('position', (job) => ({ type: 'position', job, ...args }));
+  position(args: Omit<Extract<WorkerRequest, { type: 'position' }>, 'type' | 'job'>, slot?: string): Promise<PositionMetrics> {
+    return this.request(slot ? `position:${slot}` : 'position', (job) => ({ type: 'position', job, ...args }));
   }
 
   grid(metric: 'visibility' | 'shade', whenLocal: string | null, onProgress?: (d: number, t: number) => void): Promise<GridCell[]> {

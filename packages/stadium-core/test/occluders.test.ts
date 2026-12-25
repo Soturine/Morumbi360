@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   benchRoofM, buildBowlModel, buildBvh, buildFeatureOccluders, buildOcclusionMeshes, buildTierMesh, eyeOf, FEATURE_TAG, makePosition,
-  mergeTriMeshes, SEATED, sectorReferencePositions, segmentHit, segmentHitBrute, shiftProfiles, visibility, type Vec3,
+  mergeTriMeshes, SEATED, sectorReferencePositions, segmentHit, segmentHitBrute, shiftProfile, visibility, type Vec3,
 } from '../src/index.ts';
 import { loadPack } from './helpers.ts';
 
@@ -67,15 +67,34 @@ describe('obstáculos fora das arquibancadas (ADR-033)', () => {
     expect(o.matchday).toBe(o.structure);
     expect(mergeTriMeshes(o.structure)).toEqual(o.structure);
   });
-  it('incerteza: desloca cada nível pela margem do perfil, sem descer do chão; sem margem, null', () => {
+  it('incerteza: a arquibancada e o anel de LED se movem juntos pela margem do nível de quem olha; sem margem, null', () => {
     const at = (p: typeof pack, id: string) => p.layouts[0]!.levels.find((l) => l.id === id)!.profile;
-    const lo = shiftProfiles(pack, -1)!, hi = shiftProfiles(pack, 1)!;
-    for (const id of ['terreo', 'intermediario', 'superior']) {
-      const n = at(pack, id), u = n.evidence.uncertaintyM!;
-      expect(at(hi, id).startHeightM).toBeCloseTo(n.startHeightM + u, 9);
-      expect(at(lo, id).startHeightM).toBeCloseTo(Math.max(0, n.startHeightM - u), 9);
+    const ribbon = (p: typeof pack) => p.features.find((f) => f.kind === 'led-ribbon')!;
+    for (const viewer of ['terreo', 'intermediario', 'superior']) {
+      const u = at(pack, viewer).evidence.uncertaintyM!;
+      const lo = shiftProfile(pack, viewer, -1)!, hi = shiftProfile(pack, viewer, 1)!;
+      for (const id of ['terreo', 'intermediario', 'superior']) {
+        const n = at(pack, id).startHeightM;
+        expect(at(hi, id).startHeightM).toBeCloseTo(n + u, 9);
+        expect(at(lo, id).startHeightM).toBeCloseTo(Math.max(0, n - u), 9);
+      }
+      const r0 = ribbon(pack), r1 = ribbon(lo);
+      if (r0.kind !== 'led-ribbon' || r1.kind !== 'led-ribbon') throw new Error('sem anel');
+      expect(r1.bottomHeightM - at(lo, r0.levelId).startHeightM).toBeCloseTo(r0.bottomHeightM - at(pack, r0.levelId).startHeightM, 9);
     }
-    expect(shiftProfiles(loadPack('synthetic-oval'), 1)).toBeNull();
+    expect(shiftProfile(loadPack('synthetic-oval'), 'terreo', 1)).toBeNull();
+    expect(shiftProfile(pack, 'inexistente', 1)).toBeNull();
+  });
+  it('incerteza: baixar o conjunto não põe laje nem anel na frente de quem está sentado (nada cai de 100% a 0%)', () => {
+    for (const [levelId, row] of [['terreo', 6], ['intermediario', 7], ['superior', 5]] as const) {
+      const p = shiftProfile(pack, levelId, -1)!;
+      const model = buildBowlModel(p);
+      const bvh = buildBvh(buildOcclusionMeshes(model, 128).structure);
+      for (const t of [0, 0.25, 0.52]) {
+        const v = visibility(pack.field, bvh, eyeOf(makePosition(model, levelId, row, t), SEATED), { nx: 12, nz: 18 });
+        expect(v.physicalVisibility, `${levelId} f${row} t${t}`).toBeGreaterThan(0.3);
+      }
+    }
   });
 });
 

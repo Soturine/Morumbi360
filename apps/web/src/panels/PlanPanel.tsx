@@ -2,7 +2,8 @@ import { encodeShare } from '@m360/stadium-core';
 import { IMPORTED_SHARE_MSG } from '../data/venues.ts';
 import { useVenue } from '../app/context.tsx';
 import { useApp } from '../state/store.ts';
-import { ConfidenceChip, EvidenceLine } from '../components/common.tsx';
+import { ConfidenceChip, Data, EvidenceLine } from '../components/common.tsx';
+import { locale, t } from '../i18n/index.ts';
 
 export function PlanPanel() {
   const { venue } = useVenue();
@@ -13,28 +14,28 @@ export function PlanPanel() {
   const sectorsByGate = (gid: string) => model.sectors.filter((x) => x.gateIds.includes(gid)).map((x) => x.name);
 
   const sharePlan = async () => {
-    if (venue.origin === 'imported') { s.notify(IMPORTED_SHARE_MSG); return; }
+    if (venue.origin === 'imported') { s.notify(t(IMPORTED_SHARE_MSG)); return; }
     const hash = encodeShare({ venue: pack.id, pack: pack.packVersion, layout: model.layout.id, ...(s.positionId ? { pos: s.positionId } : {}), posture: s.posture, when: s.scenario.when });
-    try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}${location.search}#${hash}`); s.notify('Plano copiado (sem dados pessoais).'); }
-    catch { history.replaceState(null, '', `#${hash}`); s.notify('Link na barra de endereço.'); }
+    try { await navigator.clipboard.writeText(`${location.origin}${location.pathname}${location.search}#${hash}`); s.notify(t('Plano copiado, sem dados pessoais.')); }
+    catch { history.replaceState(null, '', `#${hash}`); s.notify(t('O link está na barra de endereço.')); }
   };
 
   return (
     <div>
-      <h2>Planejar a ida</h2>
-      <p className="lead">Informações públicas com fonte. Confirme sempre no comunicado oficial de cada partida.</p>
+      <h2>{t('Planejar a ida')}</h2>
+      <p className="lead">{t('Informação pública, com fonte. Confirme no comunicado oficial de cada partida.')}</p>
       {pack.officialLinks.map((l) => (
-        <div key={l.id} className="card">
-          <div className="spread"><strong>{l.label}</strong><ConfidenceChip c={l.evidence.confidence} /></div>
-          <a className={`btn ${l.id === 'ingressos' ? 'primary' : ''}`} style={{ marginTop: 8 }} href={l.url} target="_blank" rel="noopener noreferrer">Abrir ↗</a>
+        <div key={l.id} className="spread item">
+          <span>{l.label}</span>
+          <a className={`btn small ${l.id === 'ingressos' ? 'primary' : ''}`} href={l.url} target="_blank" rel="noopener noreferrer" aria-label={t('Abrir {s} ↗', { s: l.label })}>{t('Abrir ↗')}</a>
         </div>
       ))}
-      <h3>Próximos jogos</h3>
-      <div className="notice info">Nenhuma fonte oficial de calendário e preços está conectada a este app. Não exibimos jogos, preços ou disponibilidade inventados. Consulte o canal oficial.</div>
+      <h3>{t('Próximos jogos')}</h3>
+      <div className="notice info">{t('Nenhuma fonte oficial de calendário e preços está conectada aqui, então não mostramos jogos. Consulte o canal oficial.')}</div>
 
-      <h3>Portões</h3>
+      <h3>{t('Portões')}</h3>
       <table>
-        <thead><tr><th>Portão</th><th>Setores (fonte não oficial)</th><th>Local</th></tr></thead>
+        <thead><tr><th>{t('Portão')}</th><th>{t('Setores (fonte não oficial)')}</th><th>{t('Onde fica')}</th></tr></thead>
         <tbody>
           {pack.gates.map((g) => (
             <tr key={g.id}>
@@ -42,62 +43,62 @@ export function PlanPanel() {
               <td>{sectorsByGate(g.id).join(', ') || '—'}</td>
               <td>
                 {g.street && <span style={{ display: 'block', fontSize: 13 }}>{g.street}</span>}
-                <span style={{ fontSize: 12, color: 'var(--muted)' }}>{g.positionXZ ? 'no mapa' : g.frontageXZ ? 'trecho no mapa' : 'sem posição'} </span>
+                <span style={{ fontSize: 12, color: 'var(--muted)' }}>{g.positionXZ ? t('no mapa') : g.frontageXZ ? t('só o trecho da rua') : t('sem posição')} </span>
                 <ConfidenceChip c={g.positionEvidence.confidence} title={g.positionEvidence.method} />
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p className="lead" style={{ fontSize: 12 }}>Ponto no mapa só para portões mapeados no OpenStreetMap. Para os outros, a fonte dá apenas a rua: a planta mostra o trecho da rua em frente ao estádio, tracejado, e o portão fica em algum ponto dele. A nuvem LiDAR não mostra os portões (são aberturas no gradil ou na fachada). Subportões (6-A, 15-B…) segundo o mapa interativo de 2024 do site comunitário.</p>
+      <p className="lead" style={{ fontSize: 12 }}>{t('O ponto exato só aparece para os portões mapeados no OpenStreetMap. Dos outros, a fonte dá apenas a rua: na planta, o trecho tracejado é onde o portão fica. Subportões (6-A, 15-B) vêm do mapa de 2024 de um site comunitário.')}</p>
 
-      <h3>Acesso, transporte e acessibilidade</h3>
+      <h3>{t('Como chegar e acessibilidade')}</h3>
       {pack.pois.map((p) => (
         <div key={p.id} className="card">
-          <strong>{p.label}</strong>
-          <p style={{ margin: '4px 0' }}>{p.description}</p>
+          <strong><Data>{p.label}</Data></strong>
+          <p><Data>{p.description}</Data></p>
           <EvidenceLine e={p.evidence} sources={pack.sources} />
         </div>
       ))}
       {model.sectors.filter((x) => x.accessibility === 'documented').map((x) => (
         <div key={x.id} className="card">
           <strong>{x.name}</strong>
-          <p style={{ margin: '4px 0', fontSize: 13 }}>{x.notes}</p>
-          <p className="lead" style={{ fontSize: 12, margin: 0 }}>Não inventamos rotas internas nem garantimos acessibilidade: confirme com o clube antes da partida.</p>
+          <p><Data>{x.notes}</Data></p>
+          <p className="hint">{t('Não temos rotas internas e não garantimos acessibilidade: confirme com o clube antes da partida.')}</p>
         </div>
       ))}
 
-      <h3>Seus favoritos (neste dispositivo)</h3>
-      {favs.length === 0 && <p className="lead" style={{ fontSize: 13 }}>Nenhum favorito ainda.</p>}
+      <h3>{t('Seus favoritos (neste dispositivo)')}</h3>
+      {favs.length === 0 && <p className="lead">{t('Nenhum ainda. Use ☆ Favoritar em Lugar.')}</p>}
       <ul className="list">
         {favs.map((f) => (
-          <li key={f.positionId} className="spread card">
-            <span>{f.label}{f.packVersion !== pack.packVersion && <small style={{ color: 'var(--warn)' }}> (dados v{f.packVersion})</small>}</span>
+          <li key={f.positionId} className="spread item">
+            <span>{f.label}{f.packVersion !== pack.packVersion && <small className="warn"> {t('(dados v{v})', { v: f.packVersion })}</small>}</span>
             <span className="row">
-              <button className="btn small" onClick={() => { s.selectPosition(f.positionId); if (!s.view2dOnly) s.setMode('seat'); }}>Ver</button>
-              <button className="btn small ghost" aria-label={`Remover ${f.label}`} onClick={() => s.toggleFavorite(f)}>✕</button>
+              <button className="btn small" onClick={() => { s.selectPosition(f.positionId); if (!s.view2dOnly) s.setMode('seat'); }}>{t('Ver')}</button>
+              <button className="btn small ghost" aria-label={t('Remover {x}', { x: f.label })} onClick={() => s.toggleFavorite(f)}>✕</button>
             </span>
           </li>
         ))}
       </ul>
       {s.settings.historyEnabled && (
         <>
-          <h3>Vistos recentemente (neste dispositivo)</h3>
-          {hist.length === 0 && <p className="lead" style={{ fontSize: 13 }}>Nenhuma posição vista desde que o histórico foi ligado.</p>}
-          <ul className="list" aria-label="Posições vistas recentemente">
+          <h3>{t('Vistos recentemente (neste dispositivo)')}</h3>
+          {hist.length === 0 && <p className="lead">{t('Nenhuma posição vista desde que o histórico foi ligado.')}</p>}
+          <ul className="list" aria-label={t('Posições vistas recentemente')}>
             {hist.map((h) => (
-              <li key={h.positionId} className="spread card">
-                <span>{h.label} <small className="lead">{new Date(h.viewedAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</small></span>
-                <button className="btn small" onClick={() => { s.selectPosition(h.positionId); if (!s.view2dOnly) s.setMode('seat'); }}>Ver</button>
+              <li key={h.positionId} className="spread item">
+                <span>{h.label} <small className="lead">{new Date(h.viewedAt).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' })}</small></span>
+                <button className="btn small" onClick={() => { s.selectPosition(h.positionId); if (!s.view2dOnly) s.setMode('seat'); }}>{t('Ver')}</button>
               </li>
             ))}
           </ul>
-          {hist.length > 0 && <button className="btn small ghost" onClick={() => { s.clearHistory(); s.notify('Histórico apagado.'); }}>Apagar histórico</button>}
+          {hist.length > 0 && <button className="btn small ghost" onClick={() => { s.clearHistory(); s.notify(t('Histórico apagado.')); }}>{t('Apagar histórico')}</button>}
         </>
       )}
       <div className="row" style={{ marginTop: 8 }}>
-        <button className="btn" onClick={sharePlan}>Compartilhar plano</button>
-        <button className="btn" onClick={() => window.print()}>Imprimir resumo</button>
+        <button className="btn" onClick={sharePlan}>{t('Compartilhar plano')}</button>
+        <button className="btn" onClick={() => window.print()}>{t('Imprimir resumo')}</button>
       </div>
     </div>
   );

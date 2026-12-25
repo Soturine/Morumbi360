@@ -134,12 +134,18 @@ export function heatColor(v: number, out: THREE.Color): THREE.Color {
 }
 export const HEAT_STOPS_CSS = ['#24144d', '#3b4a9c', '#2a8aa0', '#3cbc75', '#c9e33f', '#fde725'];
 
+/** Raio (m) em que as figuras usam a malha detalhada. */
+const NEAR_CROWD_M = 12;
+
 /** Torcida simulada (ilustrativa): ocupação determinística por seed; não representa público real. */
 export class CrowdLayer {
   readonly group = new THREE.Group();
   private meshes: THREE.InstancedMesh[] = [];
   private readonly body = seatedBodyGeometry();
   private readonly head = headGeometry(0.11, 0.68);
+  // só quem está perto do observador ganha malha lisa: de longe a diferença não aparece
+  private readonly nearBody = seatedBodyGeometry(true);
+  private readonly nearHead = headGeometry(0.11, 0.68, 20);
   private readonly mat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
 
   constructor(private readonly seats: VisualSeats) {
@@ -163,8 +169,13 @@ export class CrowdLayer {
     }
     const step = Math.max(1, Math.ceil(chosen.length / maxInstances));
     const n = Math.ceil(chosen.length / step);
-    const bodies = new THREE.InstancedMesh(this.body, this.mat, n);
-    const heads = new THREE.InstancedMesh(this.head, this.mat, n);
+    const isNear = (gi: number) => !!exclude
+      && Math.hypot(this.seats.positions[gi * 3]! - exclude.x, this.seats.positions[gi * 3 + 1]! - exclude.y, this.seats.positions[gi * 3 + 2]! - exclude.z) < NEAR_CROWD_M;
+    let nearCount = 0;
+    for (let k = 0; k < n; k++) if (isNear(chosen[k * step]!)) nearCount++;
+    const pair = (b: THREE.BufferGeometry, h: THREE.BufferGeometry, count: number) => ({ bodies: new THREE.InstancedMesh(b, this.mat, count), heads: new THREE.InstancedMesh(h, this.mat, count), used: 0 });
+    const far = pair(this.body, this.head, n - nearCount);
+    const near = pair(this.nearBody, this.nearHead, nearCount);
     const m4 = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const p = new THREE.Vector3();
@@ -180,13 +191,15 @@ export class CrowdLayer {
       q.setFromAxisAngle(up, this.seats.yaw[gi]! + (rnd() - 0.5) * 0.5);
       s.set(1, standing ? 1.35 : 1, 1);
       m4.compose(p, q, s);
-      bodies.setMatrixAt(k, m4);
-      heads.setMatrixAt(k, m4);
+      const set = isNear(gi) ? near : far;
+      const j = set.used++;
+      set.bodies.setMatrixAt(j, m4);
+      set.heads.setMatrixAt(j, m4);
       c.copy(palette[Math.floor(rnd() * palette.length)]!).multiplyScalar(0.85 + rnd() * 0.3);
-      bodies.setColorAt(k, c);
-      heads.setColorAt(k, SKIN[Math.floor(rnd() * SKIN.length)]!);
+      set.bodies.setColorAt(j, c);
+      set.heads.setColorAt(j, SKIN[Math.floor(rnd() * SKIN.length)]!);
     }
-    this.meshes = [bodies, heads];
+    this.meshes = [far, near].flatMap((x) => (x.used ? [x.bodies, x.heads] : []));
     for (const m of this.meshes) {
       m.instanceMatrix.needsUpdate = true;
       m.receiveShadow = true;
@@ -203,6 +216,8 @@ export class CrowdLayer {
     this.clear();
     this.body.dispose();
     this.head.dispose();
+    this.nearBody.dispose();
+    this.nearHead.dispose();
     this.mat.dispose();
   }
 }

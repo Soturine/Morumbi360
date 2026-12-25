@@ -11,8 +11,10 @@ async function audit(page: Page, label: string) {
   return summary;
 }
 
-test('sem violações WCAG A/AA detectáveis em todas as abas', async ({ page }) => {
-  await page.goto('./');
+for (const colorScheme of ['light', 'dark'] as const) test(`sem violações WCAG A/AA detectáveis em todas as abas (tema ${colorScheme === 'light' ? 'claro' : 'escuro'})`, async ({ page }) => {
+  await page.emulateMedia({ colorScheme });
+  // com um lugar escolhido e outro na comparação, os painéis Lugar e Comparar aparecem preenchidos
+  await page.goto('./#v=1&venue=morumbi&pack=0.8.0&layout=futebol-2024&pos=v.intermediario.f5.t75000&cmp=v.superior.f17.t25000');
   await expect(page.getByText('Morumbi360').first()).toBeVisible();
   const found: string[] = [];
   for (const name of TABS) {

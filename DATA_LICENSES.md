@@ -27,6 +27,9 @@ As mesmas atribuições aparecem no app, na aba **Fontes**, e valem para captura
 
 Isto é uma leitura técnica das licenças, não um parecer jurídico.
 
+## Fonte tipográfica
+Archivo Variable, © The Archivo Project Authors, [SIL Open Font License 1.1](https://openfontlicense.org/), pelo pacote `@fontsource-variable/archivo`. Os arquivos vão junto com o build.
+
 ## Código
 O código ainda **não tem licença**: por padrão, todos os direitos são reservados. A escolha é do dono do projeto (opções comparadas na [ADR-032](docs/decisions/adr-log.md)).
 

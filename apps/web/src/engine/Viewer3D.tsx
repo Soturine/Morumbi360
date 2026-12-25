@@ -5,6 +5,8 @@ import { useApp } from '../state/store.ts';
 import { StadiumRenderer } from './StadiumRenderer.ts';
 import { VENUES, loadContext, type VenueId } from '../data/venues.ts';
 import type { GridCell } from '../workers/protocol.ts';
+import { t } from '../i18n/index.ts';
+import { TimeBar } from '../components/TimeBar.tsx';
 import { CANCELLED } from '../workers/client.ts';
 
 /** Grade de heatmap indexada por (nível, fileira-bucket, t-bucket), alinhada ao worker. */
@@ -73,6 +75,7 @@ export function Viewer3D() {
   // ambiente (sol) e cenário
   useEffect(() => { rendererRef.current?.setEnvironment(s.scenario.when); }, [s.scenario.when, r, rendererRef]);
   useEffect(() => { rendererRef.current?.setClouds(s.scenario.clouds); }, [s.scenario.clouds, r, rendererRef]);
+  useEffect(() => { rendererRef.current?.setLabels(s.scenario.labels); }, [s.scenario.labels, r, rendererRef]);
   useEffect(() => {
     const hidden = new Set(venue.model.levels.map((l, i) => (s.hiddenLevels.includes(l.id) ? i : -1)).filter((i) => i >= 0));
     const seatPos = s.mode === 'seat' && s.positionId ? resolvePosition(venue.model, s.positionId) : null;
@@ -117,7 +120,7 @@ export function Viewer3D() {
     }).catch((e: Error) => {
       if (cancelled) return;
       setHeatProgress(null);
-      if (e.message !== CANCELLED) useApp.getState().notify(`Mapa de calor indisponível: ${e.message}`);
+      if (e.message !== CANCELLED) useApp.getState().notify(t('Mapa de calor indisponível: {e}', { e: e.message }));
     });
     return () => { cancelled = true; };
   }, [s.heat, s.heat === 'shade' ? s.scenario.when : null, venue, batch]);
@@ -158,38 +161,41 @@ export function Viewer3D() {
         ref={canvasRef}
         className="gl"
         tabIndex={0}
-        aria-label="Visualização 3D do estádio. Arraste para girar, role ou use + e − para zoom, setas para orbitar. Clique em uma arquibancada para escolher uma posição. Há uma alternativa 2D na planta e na lista de setores."
+        aria-label={t('Estádio em 3D. Arraste para girar, use + e − para aproximar e as setas para orbitar. Clique numa arquibancada para escolher um lugar. A planta 2D e a lista de setores fazem o mesmo.')}
       />
       {lost && (
-        <div className="overlay glass" style={{ inset: 0, display: 'grid', placeItems: 'center', textAlign: 'center', padding: 20 }} role="alert">
+        <div className="lost" role="alert">
           <div>
-            <p>O contexto gráfico (WebGL) foi perdido. Tentando recuperar…</p>
-            <button className="btn" onClick={() => useApp.getState().setView2dOnly(true)}>Usar planta 2D</button>
+            <p>{t('O contexto gráfico (WebGL) foi perdido. Tentando recuperar…')}</p>
+            <button className="btn" onClick={() => useApp.getState().setView2dOnly(true)}>{t('Usar planta 2D')}</button>
           </div>
         </div>
       )}
-      {heatProgress !== null && (
-        <div className="overlay glass" style={{ left: 12, bottom: 12, padding: '8px 12px' }} role="status">
-          Calculando mapa de calor… {Math.round(heatProgress * 100)}%
-        </div>
-      )}
-      {s.mode === 'seat' && pos && (
-        <div className="overlay glass seatbar" role="region" aria-label="Controles da visão da posição">
-          <div className="where">
-            {sector?.name ?? 'Região sem setor identificado'} · fileira {pos.row}
-            <small>{level?.name} · posição virtual — perspectiva estimada, não é foto nem assento numerado</small>
+      <div className="dock">
+        {heatProgress !== null && (
+          <div className="plate progress" role="status">
+            {t('Calculando mapa de calor… {n}%', { n: Math.round(heatProgress * 100) })}
           </div>
-          <div className="row" role="group" aria-label="Postura">
-            <button className="btn small" aria-pressed={s.posture === 'seated'} onClick={() => s.setPosture('seated')}>Sentado</button>
-            <button className="btn small" aria-pressed={s.posture === 'standing'} onClick={() => s.setPosture('standing')}>Em pé</button>
+        )}
+        {s.mode === 'seat' && pos && (
+          <div className="plate seatbar" role="region" aria-label={t('Controles da visão da posição')}>
+            <div className="where">
+              <strong>{sector?.name ?? t('Região sem setor identificado')}, {t('fileira {n}', { n: pos.row })}</strong>
+              <small>{t('{l}. Perspectiva estimada de uma posição virtual, não é foto.', { l: t(level?.name ?? '') })}</small>
+            </div>
+            <div className="segmented" role="group" aria-label={t('Postura')}>
+              <button aria-pressed={s.posture === 'seated'} onClick={() => s.setPosture('seated')}>{t('Sentado')}</button>
+              <button aria-pressed={s.posture === 'standing'} onClick={() => s.setPosture('standing')}>{t('Em pé')}</button>
+            </div>
+            <label className="fov" title={t('Muda a lente, não aproxima o lugar')}>
+              {t('Lente {n}°', { n: Math.round(s.fovDeg) })}
+              <input type="range" min={30} max={90} step={1} value={s.fovDeg} onChange={(e) => s.setFov(+e.target.value)} aria-label={t('Campo de visão vertical (graus)')} />
+            </label>
+            <button className="btn small primary" onClick={() => s.setMode('orbit')}>{t('Sair da visão')}</button>
           </div>
-          <label className="row" style={{ fontSize: 13, color: 'var(--muted)', minWidth: 180 }}>
-            FOV {Math.round(s.fovDeg)}°
-            <input type="range" min={30} max={90} step={1} value={s.fovDeg} onChange={(e) => s.setFov(+e.target.value)} aria-label="Campo de visão vertical (graus)" style={{ width: 110 }} />
-          </label>
-          <button className="btn small primary" onClick={() => s.setMode('orbit')}>Sair da visão</button>
-        </div>
-      )}
+        )}
+        <TimeBar />
+      </div>
     </>
   );
 }

@@ -24,6 +24,10 @@ export function declutter(boxes: readonly (ScreenBox | null)[], max: number, gap
   return out;
 }
 
+/** O texto cabe inteiro na tela? Nome cortado na borda não informa nada. */
+export const insideScreen = (b: ScreenBox, width: number, height: number, margin = 6) =>
+  b.x - b.w / 2 >= margin && b.x + b.w / 2 <= width - margin && b.y - b.h / 2 >= margin && b.y + b.h / 2 <= height - margin;
+
 interface Entry { readonly label: MapLabel; readonly sprite: THREE.Sprite; readonly world: THREE.Vector3; readonly w: number; readonly h: number }
 
 /**
@@ -53,9 +57,11 @@ export class LabelLayer {
     const boxes = this.entries.map((e): ScreenBox | null => {
       if (camera.position.distanceTo(e.world) > MAX_DISTANCE[e.label.kind]) return null;
       const p = this.v.copy(e.world).project(camera);
-      if (p.z > 1 || Math.abs(p.x) > 0.96 || Math.abs(p.y) > 0.94) return null;
+      if (p.z > 1) return null;
+      const box = { x: ((p.x + 1) / 2) * width, y: ((1 - p.y) / 2) * height, w: e.w, h: e.h };
+      if (!insideScreen(box, width, height)) return null;
       if (this.blocked(camera.position, e.world)) return null;
-      return { x: ((p.x + 1) / 2) * width, y: ((1 - p.y) / 2) * height, w: e.w, h: e.h };
+      return box;
     });
     const keep = declutter(boxes, width < 700 ? 4 : MAX_LABELS);
     // com sizeAttenuation desligado a escala é por unidade de tangente do campo de visão
