@@ -1,6 +1,6 @@
 # Roadmap
 
-Estado em 2026-12-20. A `main` integrou a PR #2 (merge `4fde687`); o trabalho segue na branch `feat/ambience-prd-gaps`.
+Estado em 2026-12-24, na branch `feat/portfolio-evolution`.
 
 Escala usada aqui:
 - **Concluído:** gate atendido com evidência.
@@ -14,16 +14,16 @@ Nenhum marco é "concluído": todos ainda têm gates sem evidência, como GPU re
 | Marco | Escopo | Situação | Evidência | Falta para o gate |
 |---|---|---|---|---|
 | M0 | Discovery, fontes, PRD, ADRs, riscos | Avançado | `docs/research`, `docs/specifications`, PR #1 e PR #2 integradas | Licença do código; plantas oficiais (pedido à FAU-USP/clube) |
-| M1 | Fundação: workspace, contratos, fixture sintética, testes matemáticos | Avançado | Contratos Zod 1.1.0, venue sintético, 158 unitários | CI remoto não configurado |
+| M1 | Fundação: workspace, contratos, fixture sintética, testes matemáticos | Avançado | Contratos Zod 1.1.0, venue sintético, mais de 200 unitários; CI em PR para a `main` | — |
 | M2 | Modelo do Morumbi: perfis, campo, exterior/interior, níveis | Avançado | Contornos OSM (RMSE 0,2 m); relevo, perfis do térreo e do superior, interior, treliças, telões, postes, prédios e árvores medidos no LiDAR 2020 do GeoSampa (ADR-028/029) | Perfil do intermediário estimado; B11 (comparação com fotos calibradas) BLOCKED |
 | M3 | Setores, fileiras, posições, câmeras, ocupação | Parcial | IDs virtuais estáveis, invariantes testados | Limites angulares dos setores estimados; sem numeração real de assentos |
-| M4 | UX: órbita, 2D, toque, transições, acessibilidade, fallback | Avançado | E2E em desktop e celular, axe, órbita pelo teclado, gestos de toque (um dedo e pinça) e perda de contexto WebGL testados | Leitor de tela real; dispositivos físicos |
-| M5 | Comparador, métricas, raycasting, heatmaps, recomendação | Avançado, com lacunas | B05 PASS, oráculos analíticos, GAP-03 corrigido, incerteza por métrica na tela | Validação das métricas com fotos reais autorizadas |
+| M4 | UX: órbita, 2D, toque, transições, acessibilidade, fallback | Avançado | E2E em desktop e celular, axe, órbita pelo teclado, gestos de toque (um dedo e pinça) e perda de contexto WebGL testados; interface em português e inglês, temas claro e escuro, 320 px | Leitor de tela real; dispositivos físicos |
+| M5 | Comparador, métricas, raycasting, heatmaps, recomendação | Avançado, com lacunas | B05 PASS, oráculos analíticos, GAP-03 corrigido, incerteza por métrica na tela; bancos, placas e telões contam como obstáculo | Validação das métricas com fotos reais autorizadas |
 | M6 | Ambiente: luz, sol, sombra, torcida, áudio | Avançado | Sol ≤ 0,05° contra SunCalc; sombra geométrica; linha do tempo de sol e sombra; jogo noturno e nuvens ilustrativos | Torcida e jogadores ilustrativos; orçamento de performance em GPU real (B06) |
 | M7 | Planejamento: preços com fonte, favoritos, links, canal oficial | Parcial | Favoritos, histórico opcional e links (E2E); preços só do usuário (ADR-016); portões com logradouro | Partidas e preços com fonte autorizada; posição de 4 portões |
 | M8 | Grupos | Parcial | B10 PASS em inventário sintético | Sem inventário real (só região no Morumbi) |
 | M9 | Qualificação | Parcial | npm audit 0; axe 0; auditoria externa respondida; benchmarks em árvore limpa; E2E completo antes do merge da PR #2 | B01–B04 e B06–B09 em GPU real; usabilidade (B12); revisão de segurança completa |
-| M10 | Versão pública | Pendente | — | Decisão do dono, revisão de direitos (marca, ODbL, GeoSampa) e gates do M9 |
+| M10 | Versão pública | Parcial | `DATA_LICENSES.md`, `.github/workflows/demo.yml` (nunca executado) | Decisão do dono sobre a licença do código e a publicação; gates do M9. Marca e licenças de dados revisadas (ADR-030, ADR-031); publicação da demonstração pronta, só por disparo manual |
 | M11 | Comunidade | Pendente | — | Backend, moderação e LGPD |
 | M12 | Editor/CLI de venue packs | Parcial | `npm run venue:validate -- <arquivo|pasta>` valida qualquer pack e resume a evidência por classe; o app importa um pack de arquivo (só no navegador, mesmo schema, orçamento de tamanho e geometria) e exporta o pack em uso (testados, unitário e E2E) | Editor visual |
 | M13 | Segundo estádio e eventos | Parcial (preparado) | Venue sintético roda no mesmo motor | Segundo estádio real com fontes; layouts de show |

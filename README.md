@@ -1,5 +1,7 @@
 <div align="center">
 
+**Português** · [English](README.en.md)
+
 # 🏟️ Morumbi360
 
 ### Conheça seu lugar. Viva o Morumbi.
@@ -13,6 +15,7 @@
 ![Vitest](https://img.shields.io/badge/Vitest_+_fast--check-6E9F18?logo=vitest&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright_E2E-2EAD33?logo=playwright&logoColor=white)
 ![Dados](https://img.shields.io/badge/dados-LiDAR_GeoSampa_+_OSM-c8102e)
+[![CI](https://github.com/Soturine/Morumbi360/actions/workflows/ci.yml/badge.svg)](https://github.com/Soturine/Morumbi360/actions/workflows/ci.yml)
 ![Não oficial](https://img.shields.io/badge/projeto-independente_e_n%C3%A3o_oficial-555)
 
 <img src="docs/media/orbita.gif" alt="Órbita de 360° em volta do Morumbi, com o entorno medido no LiDAR" width="100%">
@@ -40,7 +43,7 @@
   </tr>
 </table>
 
-<sub>Capturas em desktop (1440×900). O conteúdo das telas é ilustrativo, sem anúncios reais. Escudo e letreiro sob a autorização de uso privado da <a href="docs/decisions/adr-log.md">ADR-021</a>. Mapa e ruas: © OpenStreetMap contributors (ODbL). Relevo, prédios e árvores: © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (GeoSampa).</sub>
+<sub>Capturas em desktop (1440×900). O conteúdo das telas é ilustrativo, sem anúncios reais. O escudo e o letreiro do clube não são reproduzidos. Mapa e ruas: © OpenStreetMap contributors (ODbL). Relevo, prédios e árvores: © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (GeoSampa).</sub>
 
 ---
 
@@ -48,13 +51,14 @@
 
 | | |
 |---|---|
-| 🏟️ **Explorar em 3D** | Órbita livre em 360°, atalhos de câmera (aérea, lados, fachada) e níveis térreo, intermediário e superior que podem ser ocultados. Inclui telões, anel de LED, treliças de refletores, placas de LED, bancos, tribunas, escudo, letreiro, pista e raias, túneis, fosso e portões. |
-| 👀 **Sentar no lugar** | Câmera na altura dos olhos, sentado ou em pé, com campo de visão ajustável. Mostra a porcentagem do gramado visível, o C-value (a linha de visão por cima da cabeça da fileira da frente) e a margem de incerteza de cada medida. |
+| 🏟️ **Explorar em 3D** | Órbita livre em 360°, atalhos de câmera (aérea, lados, fachada) e níveis térreo, intermediário e superior que podem ser ocultados. Inclui telões, anel de LED, treliças de refletores, placas de LED, bancos, tribunas, pista e raias, túneis, fosso e portões. |
+| 👀 **Sentar no lugar** | Câmera na altura dos olhos, sentado ou em pé, com campo de visão ajustável. Mostra quanto do gramado se vê, contando bancos de reservas e placas de publicidade, a faixa de incerteza desse número e um corte do estádio com a linha de visão. |
 | ☀️ **Sol e sombra** | Calculados para a data e a hora do jogo, com mapa de calor por assento e uma linha do tempo do seu lugar, de 30 min antes do início até o fim do jogo. |
 | 🎯 **Recomendação explicável** | Você pesa vista, sombra, distância e preço anotado. O app diz por que sugeriu cada lugar, onde faltam dados e se o 1º lugar muda quando os pesos mudam. Também encontra lugares lado a lado para um grupo. |
-| ⚖️ **Comparar** | Dois lugares com as vistas lado a lado. |
+| ⚖️ **Comparar** | Dois lugares com as vistas e os números lado a lado, num link que dá para mandar. |
 | 🔗 **Guardar e compartilhar** | Favoritos, preços anotados, histórico opcional e links que reabrem a mesma vista. Tudo fica no navegador, sem conta e sem servidor. |
 | 🌙 **Ambientação** | Torcida, bandeiras, jogadores, som de estádio, nuvens opcionais e jogo noturno com tudo aceso. É ilustração, não simulação. |
+| 🌐 **Português e inglês** | Segue o idioma do navegador, com tema claro e escuro. |
 | 📚 **Fontes à vista** | Um painel mostra de onde veio cada dado e o grau de confiança dele. |
 
 ---
@@ -80,6 +84,16 @@ Cada dado é classificado como `VERIFIED`, `DOCUMENTED`, `RECONSTRUCTED`, `ESTIM
 - **Contornos, gramado e ruas:** OpenStreetMap (erro de ajuste de ~0,2 m).
 - **Capacidades, setores, tribunas e pista:** documentos públicos, todos citados no pack.
 - **O que ainda é estimado aparece rotulado:** o perfil do nível intermediário, as divisas dos setores e as placas móveis da beira do campo. Veja a [matriz de fidelidade](docs/research/fidelity-matrix.md).
+
+## 📏 O que foi medido
+
+| Pergunta | Resultado |
+|---|---|
+| Quanto os bancos de reservas escondem do térreo? | 6,1 pontos percentuais do gramado em média; 31,4 no pior lugar ([dados](docs/quality/occluder-effect-2026-12-24.json)) |
+| A posição do sol está certa? | Até 0,05° de diferença para a biblioteca SunCalc, testado |
+| O contorno do estádio bate com o mapa? | Erro médio (RMSE) de 0,2 m contra o OpenStreetMap |
+
+Mais sobre as decisões e os erros do caminho no [estudo de caso](docs/case-study.md).
 
 ## ⚙️ Como funciona
 
@@ -115,6 +129,7 @@ npm run build -w @m360/web && npm run test:e2e    # E2E no Chromium
 npm run venue:build                               # regenera os venue packs a partir das fontes salvas
 npm run venue:validate -- <arquivo|pasta>         # valida qualquer venue pack (sem argumento: todos em venues/)
 npm run bench                                     # benchmarks do motor (exige árvore limpa)
+npm run bench:browser -- --gpu discrete           # benchmarks do app na GPU (depois do build)
 ```
 
 <details>
@@ -123,7 +138,7 @@ npm run bench                                     # benchmarks do motor (exige �
 ```text
 packages/stadium-core/   motor: contratos, geometria, análise, ambiente, planejamento
 apps/web/                app React + three.js (engine, panels, map2d, workers, storage); E2E em e2e/
-venues/morumbi/          venue pack: curated.json (curadoria com fontes); venue.json e context.json (gerados)
+venues/morumbi/          venue pack: curated.json (curadoria com fontes); venue.json e context-*.json (gerados, um por licença)
 tools/venue-build/       geração dos packs; pipeline LiDAR em lidar/
 tools/benchmarks/        benchmarks do motor
 docs/                    pesquisa, arquitetura, decisões (ADRs) e qualidade
@@ -135,7 +150,8 @@ docs/                    pesquisa, arquitetura, decisões (ADRs) e qualidade
 
 - **Fidelidade parcial:** o que não tem fonte nem medição continua estimativa rotulada. Quatro portões (2, 15, 16, 18) só têm a rua conhecida.
 - **Ingressos:** não há preço nem disponibilidade oficial. O app só leva ao canal oficial.
-- **Desempenho:** ainda não medido em GPUs e celulares reais.
+- **Desempenho:** medido em um notebook ([resultados](docs/quality/benchmarks/)); falta medir em celulares reais.
+- **Uma medida de fora:** a vista calculada ainda não foi comparada com fotos calibradas do estádio.
 
 ## 📖 Documentação
 
@@ -158,12 +174,6 @@ docs/                    pesquisa, arquitetura, decisões (ADRs) e qualidade
 
 Projeto independente e **não oficial**, sem afiliação com o São Paulo FC ou com operadores de ingresso.
 
-- **Escudo e letreiro:** representação própria e simplificada, autorizada pelo dono do projeto só para uso privado e não comercial ([ADR-021](docs/decisions/adr-log.md)).
-- **Antes de qualquer publicação**, é preciso revisar:
-  - a marca;
-  - a licença do código;
-  - os direitos de dados:
-    - OSM: ODbL;
-    - GeoSampa: CC BY-SA, "© Produzido por SMUL-PMSP-PRODAM - CC-BY-SA", que exige compartilhar os derivados pela mesma licença.
-
-Este README não concede licença de redistribuição.
+- **Marca:** o escudo e o letreiro do clube não são reproduzidos ([ADR-030](docs/decisions/adr-log.md)).
+- **Dados:** cada arquivo tem uma licença só. OpenStreetMap: ODbL 1.0. GeoSampa: CC BY-SA 4.0, "© Produzido por SMUL-PMSP-PRODAM - CC-BY-SA". Detalhes em [DATA_LICENSES.md](DATA_LICENSES.md).
+- **Código:** ainda sem licença, então todos os direitos são reservados ([ADR-032](docs/decisions/adr-log.md)).

@@ -21,6 +21,7 @@
     "venue:build": "node tools/venue-build/build-morumbi.ts && node tools/venue-build/build-synthetic.ts && node tools/venue-build/build-context.ts",
     "venue:validate": "node tools/venue-build/validate.ts",
     "bench": "node tools/benchmarks/run-core.ts",
+    "bench:browser": "node tools/benchmarks/run-browser.ts",
     "check": "npm run typecheck && npm run test && npm run venue:validate"
   },
   "devDependencies": {

@@ -2,7 +2,29 @@
 
 Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi publicado.
 
-## [Não lançado] — `main` (PRs #2 e #3 integradas) e branch `feat/cycle-11`
+## [Não lançado] — branch `feat/portfolio-evolution`
+
+### Corrigido
+- Comparar: com dois lugares, a coluna A ficava em "…" para sempre, porque um cálculo cancelava o outro. Ao abrir um link de comparação, as miniaturas também não eram desenhadas.
+- Visão do lugar: bancos de reservas, telões, mastros, postes e anel de LED passaram a contar no gramado visível e na sombra (ADR-033). Antes o app dizia 100% atrás de um banco.
+- Bandeiras decorativas tapavam o gramado em lugares atrás dos gols.
+- Nomes de ruas não cobrem mais o estádio nem saem cortados na borda.
+
+### Adicionado
+- Interface em inglês, tema claro e escuro, e uma identidade visual própria com um corte interativo do estádio (ADR-037, ADR-038).
+- Faixa de incerteza do gramado visível (ADR-034) e número separado para dia de jogo, com as placas de publicidade.
+- Barra de horário sobre a cena, que muda sol e sombra na hora.
+- Céu, luz e sombras novos, fachada aberta com vigas radiais e passeio de 4 m no topo, medido no LiDAR (ADR-035, ADR-036).
+- `npm run bench:browser`: benchmarks do app em GPU real.
+- CI em PR para a `main` e publicação da demonstração só por disparo manual.
+- README em inglês, estudo de caso e roteiro de vídeo.
+
+### Dados e licenças
+- Entorno separado por licença: `context-osm.json` (ODbL) e `context-surface.json` (CC BY-SA 4.0), no lugar de `context.json` (ADR-031).
+- O escudo e o letreiro do clube saíram do produto (ADR-030).
+- Venue pack do Morumbi 0.8.0.
+
+## [Não lançado] — `main` (PRs #2, #3 e #4)
 
 ### Segurança (ciclo 11: revisão das entradas)
 - Preços: a tela aceitava até R$ 999.999,99, mas a leitura recusava a partir de R$ 100.000,00, e um único preço alto apagava todos os preços na próxima abertura. Os tetos foram alinhados.

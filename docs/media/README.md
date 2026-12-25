@@ -15,4 +15,4 @@ Geradas pelo próprio app, sem edição. Para refazer:
 
 4. Copiar as capturas `01`–`06` para esta pasta.
 
-Direitos: o escudo e o letreiro só podem aparecer em uso privado (ADR-021). Mapa: © OpenStreetMap contributors (ODbL). Relevo, prédios e árvores: © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (GeoSampa).
+Direitos: o escudo e o letreiro do clube não aparecem (ADR-030). Mapa: © OpenStreetMap contributors (ODbL). Relevo, prédios e árvores: © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (GeoSampa).

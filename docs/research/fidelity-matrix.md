@@ -1,6 +1,6 @@
-# Matriz de fidelidade — Morumbi (venue pack 0.6.0)
+# Matriz de fidelidade — Morumbi (venue pack 0.8.0)
 
-Data: 2026-12-20 (pack 0.6.0, ciclo 10: medições LiDAR do ciclo 8 e elementos dos ciclos 9–10). Este documento diz o quanto cada parte do modelo corresponde ao estádio real e de onde veio. A fonte de verdade é o venue pack: [venues/morumbi/curated.json](../../venues/morumbi/curated.json), que gera o [venue.json](../../venues/morumbi/venue.json). Este documento resume o pack e não o substitui.
+Data: 2026-12-24 (pack 0.8.0). Este documento diz o quanto cada parte do modelo corresponde ao estádio real e de onde veio. A fonte de verdade é o venue pack: [venues/morumbi/curated.json](../../venues/morumbi/curated.json), que gera o [venue.json](../../venues/morumbi/venue.json). Este documento resume o pack e não o substitui.
 
 ## Classes de confiança
 
@@ -28,7 +28,8 @@ Classe não é porcentagem. "ESTIMATED ±8 m" quer dizer que o desvio de cerca d
 | Coerência perfil × capacidade | — | — | Validador | Posições visuais / capacidade = 1,14 / 1,20 / 1,14. Não é validação |
 | Altura da fachada (parapeito) | DOCUMENTED | RECONSTRUCTED | LiDAR MDS 2020 | 27,4 m acima do gramado, ±0,5 m (antes 31,25 m estimados) |
 | Fosso junto à arquibancada | DOCUMENTED | RECONSTRUCTED | LiDAR MDS 2020 | ~1,6 m de profundidade, ~4 m de largura, 1.561 m² nos trechos com térreo. Desenhado como faixa escura (o piso não é recortado) |
-| Fachada (parapeito, vigas inclinadas, concourse, térreo envidraçado) | DOCUMENTED (fotos) | ESTIMATED | Fotos Commons 2007/2023 | Forma lida em fotos; recuos e alturas estimados. O letreiro e a marca não são reproduzidos |
+| Fachada (face inferior aberta, vigas radiais, anéis recuados do concourse) | DOCUMENTED (fotos) | ESTIMATED | Fotos Commons 2007/2023 | Forma lida em fotos; recuos, alturas e número de vigas estimados (ADR-035). O cálculo de sombra usa uma parede vertical no lugar das vigas. O letreiro e a marca não são reproduzidos |
+| Passeio entre a última fileira e o parapeito | RECONSTRUCTED (LiDAR) | RECONSTRUCTED | LiDAR MDS 2020, 118 setores angulares | 4 m ±0,8 m (p10 2,9; p50 4,0; p90 4,4), a ~25,4 m de altura |
 | Setores (faixas angulares) | DOCUMENTED (nomes, 2024+) | ESTIMATED | Site comunitário não oficial + portões OSM | Limites angulares estimados |
 | Capacidade por setor (superior e cadeiras térreas, PCD) | DOCUMENTED | — | Alvará reproduzido na ficha SPFCpédia (válido até 2018) e ficha SPFC | Azul 10.000, amarelo 10.000, laranja 8.377, vermelho + visitante 9.162 (compartilhada; soma do superior 37.539, testada). Gerais térreas 2.152/2.008, PNE 211. Valores de 2018: a configuração atual pode diferir |
 | Correspondência cor → lado (azul = leste, vermelho = oeste, laranja = norte, amarelo = sul) | DOCUMENTED (cores) | RECONSTRUCTED | Alvará (tribunas no vermelho, cabines de imprensa no azul) + SPFC 2025 (imprensa no leste, cabine 7A no oeste) | Inferida pelo cruzamento das duas fontes; registrada como `historicalAliases` |
@@ -39,18 +40,27 @@ Classe não é porcentagem. "ESTIMATED ±8 m" quer dizer que o desvio de cerca d
 
 ## Elementos complementares (adicionados em 2026-12-19)
 
-Nenhum destes elementos participa do cálculo de visibilidade (`occludes=false`). É uma limitação declarada: o telão e a treliça ficam atrás e acima da última fileira, então o efeito esperado sobre a visão do campo é pequeno. Mesmo assim, esse efeito não foi medido.
+Bancos de reservas, telões, mastros, postes, anel de LED e a placa em relevo contam no cálculo de visão e de sombra ([ADR-033](../decisions/adr-log.md)). As placas de publicidade são móveis, então entram só no número de dia de jogo. Tribunas, camarotes (frente de vidro) e a treliça vazada ficam de fora.
+
+Efeito medido em 508 posições (`tools/analysis/occluder-effect.ts`, amostras em [occluder-effect-2026-12-24.json](../quality/occluder-effect-2026-12-24.json), pack 0.7.0):
+
+| Obstáculo | Gramado que o térreo deixa de ver, em média | Pior lugar |
+|---|---|---|
+| Bancos de reservas | 6,1 p.p. | 31,4 p.p. |
+| Placas de publicidade | 10,8 p.p. | 33,3 p.p. |
+
+No intermediário o efeito fica abaixo de 0,5 p.p. em média; no superior é zero.
 
 | Elemento | Existência | Geometria | Fontes | Incerteza / observação |
 |---|---|---|---|---|
 | 2 telões, 20,16 × 7,68 m, nas laterais leste e oeste | DOCUMENTED | RECONSTRUCTED | ESPN 2019, Lance 2019, ficha SPFC (2 placares); LiDAR MDS 2020 | ±3 m. Centro medido na nuvem: faixa de 29–38 m de altura entre z ≈ −10 e +15 m, com x ≈ 107 (leste) e −112 (oeste). Tamanho da notícia. Conteúdo exibido: placar genérico "CASA 0 × 0 VISITANTE" marcado como ilustrativo, sem times, marcas ou anúncios |
 | 2 treliças de refletores sobre mastros duplos | DOCUMENTED | RECONSTRUCTED | LiDAR MDS 2020; fotos Commons 2014/2018/2022 | ±2 m. Medidas na nuvem: centradas nas laterais leste e oeste (não em diagonal), ~100 m ao longo do anel (z ≈ −46 a +54), topo a 49,5–51,9 m sobre o gramado (mediana 51 m), ~5 m de profundidade. Resolve a evidência conflitante das fotos (a aérea de 2022 sugeria diagonal). Posição dos apoios (z ≈ ±20) estimada pelo que aparece sob a treliça oeste. Luminárias por treliça (256 refletores no total, alvará): UNKNOWN por treliça |
-| 24 postes na borda da fachada | RECONSTRUCTED (LiDAR) | RECONSTRUCTED | LiDAR MDS 2020 | ±1 m na posição; topo ~33,4 m sobre o gramado. Função não confirmada por fonte (iluminação externa, para-raios ou suporte): não afirmada no produto |
-| Placas de LED à beira do campo (dia de jogo) | DOCUMENTED (Lance 2024: contrato de placas de publicidade de arena) | ESTIMATED | Lance 2024; LiDAR MDS 2020 (ausência) | ±3 m. São móveis: o LiDAR de 2020 não mostra placas fixas (só os bancos, a oeste). Recuo de 4,5 m das linhas, altura de 0,9 m e vãos diante dos bancos e dos túneis estimados pelo Morumbi360. Conteúdo ilustrativo ("MORUMBI360 · conteúdo ilustrativo · sem anunciantes reais") |
+| 24 postes na borda da fachada | RECONSTRUCTED (LiDAR) | RECONSTRUCTED | LiDAR MDS 2020 | ±1 m na posição; topo ~33,4 m sobre o gramado. A foto da fachada de 2023 (Commons) mostra luminárias no topo dos postes da borda; quantos dos 24 têm luminária e para onde apontam: UNKNOWN. No 3D eles não emitem luz |
+| Placas de LED à beira do campo (dia de jogo) | DOCUMENTED (Lance 2024: contrato de placas de publicidade de arena) | ESTIMATED | Lance 2024; LiDAR MDS 2020 (ausência) | ±3 m. São móveis: o LiDAR de 2020 não mostra placas fixas (só os bancos, a oeste). Recuo de 4,5 m das linhas, altura de 0,9 m e vãos diante dos bancos e dos túneis estimados pelo Morumbi360. Conteúdo ilustrativo, sem anunciantes |
 | Bancos: 2 de 22 lugares + 1 de 8 (ficha); 4 coberturas no LiDAR | DOCUMENTED | RECONSTRUCTED | Ficha SPFC; LiDAR MDS 2020 | ±0,5 m. Lado oeste, x ≈ −41 m: duas de ~16 m (z ≈ +19 e −23) e duas de ~5,3 m (z ≈ +5 e −7). Qual curta é o banco de 8 lugares: não determinado |
 | Área técnica (tracejado) | DOCUMENTED (regra) | ESTIMATED | Prática de regulamento: 1 m além do banco, até 1 m da linha lateral | Ilustrativa |
-| Placa do escudo em relevo | DOCUMENTED (fotos e LiDAR) | RECONSTRUCTED | LiDAR MDS 2020 (cor e relevo de ~0,3 m); Commons 2010 | ±0,6 m. Lado leste, na linha do meio-campo, na grama entre a pista e o fosso (x ≈ 54 m); ~6,5 × 7 m, topo voltado para a arquibancada. Antes estava 40 m deslocado e sobre a pista. Arte: desenho próprio simplificado (ADR-021), não oficial |
-| Letreiro da fachada ("SÃO PAULO FUTEBOL CLUBE / ESTÁDIO CÍCERO POMPEU DE TOLEDO") | DOCUMENTED (fotos) | ESTIMATED | Commons 2007/2023 e foto aérea 2022 | Trecho leste/nordeste (~55°, ±25°). Tipografia aproximada (ADR-021) |
+| Placa do escudo em relevo | DOCUMENTED (fotos e LiDAR) | RECONSTRUCTED | LiDAR MDS 2020 (cor e relevo de ~0,3 m); Commons 2010 | ±0,6 m. Lado leste, na linha do meio-campo, na grama entre a pista e o fosso (x ≈ 54 m); ~6,5 × 7 m, topo voltado para a arquibancada. Antes estava 40 m deslocado e sobre a pista. O 3D mostra um volume neutro: o escudo não é reproduzido (ADR-030) |
+| Letreiro da fachada ("SÃO PAULO FUTEBOL CLUBE / ESTÁDIO CÍCERO POMPEU DE TOLEDO") | DOCUMENTED (fotos) | ESTIMATED | Commons 2007/2023 e foto aérea 2022 | Trecho leste/nordeste (~55°, ±25°). Registrado como dado; não é desenhado no 3D (ADR-030) |
 | Camarotes do intermediário e do térreo | DOCUMENTED | ESTIMATED | Ficha SPFC (camarotes por nível e cor) | ±4 m. Faixa contínua é simplificação; distribuição real UNKNOWN |
 | Faixas entre a linha lateral e a pista (preta, branca, vermelha) | DOCUMENTED (fotos) | ESTIMATED (evidência conflitante) | Commons 2018/2022 | Larguras estimadas. A foto noturna de 2018 mostra as três faixas; na aérea de 2022 a faixa preta não é clara nas laterais. Pode ter mudado entre as datas |
 | Tribuna de autoridades (presidencial), oeste, intermediário | DOCUMENTED | ESTIMATED | Alvará (175 lugares, setor vermelho); SPFC 2025 | 55 × 7 m, ±10 m. Cobertura de vidro e laje estimadas; altura 10,4–14,9 m |
@@ -74,7 +84,7 @@ O SRTM ficou 5,9 m acima do MDT na área (mediana): ele mede o topo de árvores 
 | Elemento | Classe | Fonte | Observação |
 |---|---|---|---|
 | Ruas, praças, clube social, piscinas, estacionamentos, quadras | DOCUMENTED | OSM (ODbL), extrato de 2026-12-19 | Raio de 520 m. Ruas com largura típica por categoria, sobre o relevo |
-| Edificações | RECONSTRUCTED | MDS 2020 (nuvem LiDAR classificada, CC BY-SA) | 1.467 contornos medidos (classe 6), separados onde a altura salta > 2,5 m; altura = p75 do topo − solo; cor média do telhado. Casas geminadas de mesma altura saem como um bloco. 6 prédios que só existem no OSM (podem ser posteriores a 2020) ficam com altura estimada. Seis contornos encostam na fachada (oeste, sudoeste e norte): 95–100% da área de cada um fica fora do estádio, então são estruturas vizinhas reais (até 22 m), não restos da fachada; a sobreposição de 1–2 m vem da grade de 0,25 m |
+| Edificações | RECONSTRUCTED | MDS 2020 (nuvem LiDAR classificada, CC BY-SA) | 1.467 contornos medidos (classe 6), separados onde a altura salta > 2,5 m; altura = p75 do topo − solo; cor média do telhado. Casas geminadas de mesma altura saem como um bloco. Prédios posteriores a 2020 não aparecem: os do OSM não são misturados, por causa da licença (ADR-031). Seis contornos encostam na fachada (oeste, sudoeste e norte): 95–100% da área de cada um fica fora do estádio, então são estruturas vizinhas reais (até 22 m), não restos da fachada; a sobreposição de 1–2 m vem da grade de 0,25 m |
 | Árvores | RECONSTRUCTED | MDS 2020 (classes 4 e 5) | 2.380 copas: máximos locais da altura da vegetação; raio pela área da copa; altura e cor medidas |
 
 A orientação foi conferida de forma independente: a Av. Jules Rimet passa a 118 m do centro, no lado leste, e as piscinas do clube ficam a 155 m ao sul. Isso confirma a leitura da foto aérea, que foi feita do lado leste.

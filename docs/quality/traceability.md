@@ -35,7 +35,7 @@ Valores de "Situação":
 | RF20 integração autorizada | TC-INT-01 | — | N/A | Fora do MVP |
 | RN10 / RNF04 / RNF05 direitos, dados, segurança | TC-SEC-01 | `npm audit` 0; CSP de produção (ADR-015); `data-licensing.test.ts`; `contracts.test.ts` › JSON não estruturado; `environment-planning.test.ts` › entradas malformadas; revisão das entradas do ciclo 11 ([relatório](security-review-inputs-2026-12-20.md)): `security.test.ts` e `share-security.test.ts` | PARCIAL | Revisão de marca e de licenças antes de publicar; teste de intrusão por terceiros |
 | RNF01 performance | TC-PERF-01 | `docs/quality/benchmarks/core-2026-12-19-28dcbc8.json` (B05, B10) | PARCIAL | B01–B04, B06–B09 NOT_RUN (GPU real) |
-| RNF02 / RNF03 acessibilidade e robustez | TC-A11Y-01 | `a11y.spec.ts` (axe WCAG A/AA, 7 abas, desktop e celular); fallback sem WebGL; `app.spec.ts` › perda do contexto WebGL (aviso aparece e some); `client.test.ts` (falha do worker) | PARCIAL | Leitor de tela real |
-| RNF06 / RNF07 determinismo, pt-BR, responsividade | TC-QUAL-01 | `bowl.test.ts` › determinismo; `venue:build` determinístico (saída idêntica byte a byte, ciclo 5); E2E desktop e celular | PASS | i18n não implementado (só pt-BR) |
+| RNF02 / RNF03 acessibilidade e robustez | TC-A11Y-01 | `a11y.spec.ts` (axe WCAG A/AA, 7 abas, desktop e celular, temas claro e escuro); fallback sem WebGL; `app.spec.ts` › perda do contexto WebGL (aviso aparece e some); `client.test.ts` (falha do worker) | PARCIAL | Leitor de tela real |
+| RNF06 / RNF07 determinismo, pt-BR, responsividade | TC-QUAL-01 | `bowl.test.ts` › determinismo; `venue:build` determinístico (saída idêntica byte a byte, ciclo 5); E2E desktop e celular ; `i18n.test.ts` (nenhuma frase sem tradução); `app.spec.ts` › idioma, 320 px | PASS | Dados do estádio só em português |
 
 Regra: um vínculo só vale com evidência executada. A falta de medida não conta como PASS.
