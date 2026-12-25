@@ -2025,13 +2025,14 @@
    "kind": "bench",
    "id": "banco-1",
    "label": "Banco de reservas (norte)",
-   "description": "22 assentos, cobertura de vidro (ficha). Posição medida no LiDAR de 2020.",
+   "description": "22 assentos, cobertura de vidro (ficha). Posição e altura medidas no LiDAR de 2020.",
    "centerXZ": [
-    -41.15,
+    -42.6,
     19.3
    ],
-   "lengthM": 16,
+   "lengthM": 15.8,
    "depthM": 2.3,
+   "roofHeightM": 1.04,
    "seats": 22,
    "existenceEvidence": {
     "confidence": "DOCUMENTED",
@@ -2045,8 +2046,8 @@
     "sourceIds": [
      "geosampa-mds-2020"
     ],
-    "method": "Medido na planta com cor e altura da nuvem LiDAR MDS 2020: quatro coberturas no lado oeste, a x ≈ −41 m (≈7 m além da linha lateral, junto à pista), duas de ~16 m e duas de ~5,3 m, profundidade ~2,3 m.",
-    "uncertaintyM": 0.5,
+    "method": "Medido na planta com cor e altura da nuvem LiDAR MDS 2020: quatro coberturas planas no lado oeste, entre x ≈ −41,4 e −43,7 m (≈9 m além da linha lateral, junto à pista), duas de ~16 m e duas de ~5,4 m, topo a 1,02–1,04 m do gramado (mediana de 133 a 490 pontos por cobertura).",
+    "uncertaintyM": 0.3,
     "note": "Qual estrutura curta é o banco de 8 lugares não foi determinado."
    }
   },
@@ -2054,13 +2055,14 @@
    "kind": "bench",
    "id": "banco-2",
    "label": "Banco de reservas (sul)",
-   "description": "22 assentos, cobertura de vidro (ficha). Posição medida no LiDAR de 2020.",
+   "description": "22 assentos, cobertura de vidro (ficha). Posição e altura medidas no LiDAR de 2020.",
    "centerXZ": [
-    -41.15,
-    -23.1
+    -42.6,
+    -23
    ],
-   "lengthM": 16,
+   "lengthM": 15.8,
    "depthM": 2.3,
+   "roofHeightM": 1.04,
    "seats": 22,
    "existenceEvidence": {
     "confidence": "DOCUMENTED",
@@ -2074,8 +2076,8 @@
     "sourceIds": [
      "geosampa-mds-2020"
     ],
-    "method": "Medido na planta com cor e altura da nuvem LiDAR MDS 2020: quatro coberturas no lado oeste, a x ≈ −41 m (≈7 m além da linha lateral, junto à pista), duas de ~16 m e duas de ~5,3 m, profundidade ~2,3 m.",
-    "uncertaintyM": 0.5,
+    "method": "Medido na planta com cor e altura da nuvem LiDAR MDS 2020: quatro coberturas planas no lado oeste, entre x ≈ −41,4 e −43,7 m (≈9 m além da linha lateral, junto à pista), duas de ~16 m e duas de ~5,4 m, topo a 1,02–1,04 m do gramado (mediana de 133 a 490 pontos por cobertura).",
+    "uncertaintyM": 0.3,
     "note": "Qual estrutura curta é o banco de 8 lugares não foi determinado."
    }
   },
@@ -2083,13 +2085,14 @@
    "kind": "bench",
    "id": "banco-3",
    "label": "Banco auxiliar (8 lugares)",
-   "description": "8 assentos, cobertura de vidro (ficha). Posição medida no LiDAR de 2020.",
+   "description": "8 assentos, cobertura de vidro (ficha). Posição e altura medidas no LiDAR de 2020.",
    "centerXZ": [
-    -41.15,
-    5
+    -42.6,
+    5.1
    ],
    "lengthM": 5.3,
    "depthM": 2.3,
+   "roofHeightM": 1.04,
    "seats": 8,
    "existenceEvidence": {
     "confidence": "DOCUMENTED",
@@ -2103,8 +2106,8 @@
     "sourceIds": [
      "geosampa-mds-2020"
     ],
-    "method": "Medido na planta com cor e altura da nuvem LiDAR MDS 2020: quatro coberturas no lado oeste, a x ≈ −41 m (≈7 m além da linha lateral, junto à pista), duas de ~16 m e duas de ~5,3 m, profundidade ~2,3 m.",
-    "uncertaintyM": 0.5,
+    "method": "Medido na planta com cor e altura da nuvem LiDAR MDS 2020: quatro coberturas planas no lado oeste, entre x ≈ −41,4 e −43,7 m (≈9 m além da linha lateral, junto à pista), duas de ~16 m e duas de ~5,4 m, topo a 1,02–1,04 m do gramado (mediana de 133 a 490 pontos por cobertura).",
+    "uncertaintyM": 0.3,
     "note": "Qual estrutura curta é o banco de 8 lugares não foi determinado."
    }
   },
@@ -2114,11 +2117,12 @@
    "label": "Estrutura coberta curta junto aos bancos",
    "description": "Segunda estrutura curta vista no LiDAR de 2020; a ficha cita só um banco de 8 lugares, então a função desta não foi confirmada.",
    "centerXZ": [
-    -41.15,
-    -7.35
+    -42.6,
+    -7.6
    ],
-   "lengthM": 5.3,
+   "lengthM": 5.5,
    "depthM": 2.3,
+   "roofHeightM": 1.04,
    "existenceEvidence": {
     "confidence": "DOCUMENTED",
     "sourceIds": [
@@ -2131,8 +2135,8 @@
     "sourceIds": [
      "geosampa-mds-2020"
     ],
-    "method": "Medido na planta com cor e altura da nuvem LiDAR MDS 2020: quatro coberturas no lado oeste, a x ≈ −41 m (≈7 m além da linha lateral, junto à pista), duas de ~16 m e duas de ~5,3 m, profundidade ~2,3 m.",
-    "uncertaintyM": 0.5,
+    "method": "Medido na planta com cor e altura da nuvem LiDAR MDS 2020: quatro coberturas planas no lado oeste, entre x ≈ −41,4 e −43,7 m (≈9 m além da linha lateral, junto à pista), duas de ~16 m e duas de ~5,4 m, topo a 1,02–1,04 m do gramado (mediana de 133 a 490 pontos por cobertura).",
+    "uncertaintyM": 0.3,
     "note": "Qual estrutura curta é o banco de 8 lugares não foi determinado."
    }
   },

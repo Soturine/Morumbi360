@@ -5,7 +5,11 @@ export interface PositionMetrics {
   readonly posture: 'seated' | 'standing';
   readonly distances: DistanceMetrics;
   readonly visibility: VisibilityResult;
-  /** Visibilidade com torcida em pé à frente (cenário simulado). */
+  /** Visibilidade se cada nível estiver mais baixo ou mais alto que o modelado, na incerteza do perfil. null = sem margem. */
+  readonly visibilityRange: { readonly lo: number; readonly hi: number } | null;
+  /** Visibilidade com as placas móveis de dia de jogo (null se o pack não tem placas). */
+  readonly visibilityMatchday: number | null;
+  /** Dia de jogo com torcida em pé à frente (cenário simulado; inclui as placas). */
   readonly visibilityCrowdStanding: number;
   readonly cValueM: number | null;
   readonly shade: 'sun' | 'shade' | 'night' | null;

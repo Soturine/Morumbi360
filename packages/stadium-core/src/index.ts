@@ -3,6 +3,7 @@ export * from './contracts.ts';
 export * from './geometry/frames.ts';
 export * from './geometry/curve.ts';
 export * from './geometry/bowl.ts';
+export * from './geometry/occluders.ts';
 export * from './camera/pose.ts';
 export * from './analysis/bvh.ts';
 export * from './analysis/metrics.ts';

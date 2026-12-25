@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import type { BowlModel, Gate, VenueContext, VenueFeature, VenuePack, Vec2 } from '@m360/stadium-core';
-import { arcAt, buildArcTable, evalCurve, outwardNormal, tAtArc, tAtPolarAngle, terrainHeight } from '@m360/stadium-core';
+import { arcAt, benchRoofM, buildArcTable, evalCurve, outwardNormal, tAtArc, tAtPolarAngle, terrainHeight } from '@m360/stadium-core';
 
 const GATE_POST_M = 5;
 
 /**
  * Elementos complementares do estádio (telões, refletores, bancos, camarotes, faixas) e entorno (OSM).
  * Toda posição vem do venue pack/contexto; nada aqui inventa coordenadas — só dá forma visual a elas.
- * Nenhum destes objetos participa da análise de oclusão (declarado no contrato: occludes=false).
+ * Os obstáculos que entram no cálculo de visão estão em stadium-core/geometry/occluders.ts, com as mesmas medidas.
  */
 
 const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -142,6 +142,7 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
   const lamps = new BeamBatch(1.2, 0.7);
   const frames = new BeamBatch(0.3, 0.3);
   const benchSeats = new BeamBatch(0.5, 0.5);
+  const benchPosts = new BeamBatch(0.08, 0.08);
   // pintura de piso: uma camada por cor, na ordem em que a cor aparece (polígonos da mesma cor não se sobrepõem)
   const paintLayers = new Map<string, number>();
   const paintMats = new Map<string, THREE.Material>();
@@ -215,32 +216,31 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
         const sx = Math.sign(x) || 1;
         const grp = new THREE.Group();
         grp.name = f.id;
-        // vala rebaixada (foto: bancos afundados junto à pista)
-        const pit = new THREE.Mesh(new THREE.BoxGeometry(f.depthM, 0.1, f.lengthM), new THREE.MeshStandardMaterial({ color: 0x55585e, roughness: 0.9 }));
-        pit.position.set(x, 0.02, z);
-        grp.add(pit);
-        // cobertura curva de vidro com nervuras vermelhas
-        const canopy = new THREE.Mesh(
-          // meio-tubo com eixo ao longo de Z: θ ∈ [π/2, 3π/2] após rotação em X fica acima do piso
-          new THREE.CylinderGeometry(f.depthM / 2, f.depthM / 2, f.lengthM, 24, 1, true, Math.PI / 2, Math.PI),
-          new THREE.MeshPhysicalMaterial({ color: 0xbfd4e6, transparent: true, opacity: 0.35, roughness: 0.05, metalness: 0, side: THREE.DoubleSide, depthWrite: false }),
-        );
-        canopy.rotation.x = Math.PI / 2;
-        canopy.position.set(x, 0.2, z);
-        grp.add(canopy);
-        const ribMat = new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: 0.5 });
+        // cobertura plana (medida no LiDAR), fundo e laterais de vidro, montantes vermelhos
+        const roofY = benchRoofM(f), back = x + sx * (f.depthM / 2 - 0.05);
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(f.depthM, 0.08, f.lengthM), new THREE.MeshStandardMaterial({ color: 0xe9e4de, roughness: 0.45 }));
+        roof.position.set(x, roofY - 0.04, z);
+        roof.castShadow = true;
+        grp.add(roof);
+        const glass = new THREE.MeshPhysicalMaterial({ color: 0xbfd4e6, transparent: true, opacity: 0.35, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false });
+        const pane = (w: number, px: number, pz: number, ry: number) => {
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(w, roofY - 0.08), glass);
+          m.position.set(px, (roofY - 0.08) / 2, pz);
+          m.rotation.y = ry;
+          grp.add(m);
+        };
+        pane(f.lengthM, back, z, Math.PI / 2);
+        pane(f.depthM, x, z - f.lengthM / 2, 0);
+        pane(f.depthM, x, z + f.lengthM / 2, 0);
         const ribs = Math.max(2, Math.round(f.lengthM / 2));
         for (let k = 0; k <= ribs; k++) {
           const zz = z - f.lengthM / 2 + (k * f.lengthM) / ribs;
-          // toro no plano XY (arco de 0 a π passa por +Y): já perpendicular ao eixo Z do banco
-          const arc = new THREE.Mesh(new THREE.TorusGeometry(f.depthM / 2, 0.05, 6, 16, Math.PI), ribMat);
-          arc.position.set(x, 0.2, zz);
-          grp.add(arc);
+          benchPosts.add(v3(back, 0, zz), v3(back, roofY - 0.08, zz));
         }
         const n = f.seats ?? Math.round(f.lengthM / 0.55);
         for (let k = 0; k < n; k++) {
           const zz = z - f.lengthM / 2 + 0.3 + (k * (f.lengthM - 0.6)) / Math.max(1, n - 1);
-          benchSeats.add(v3(x + sx * 0.5, 0.25, zz), v3(x + sx * 0.5, 0.75, zz), 0.5, 0.5);
+          benchSeats.add(v3(x + sx * 0.4, 0.1, zz), v3(x + sx * 0.4, 0.55, zz), 0.45, 0.45);
         }
         g.add(grp);
         // área técnica (Regra 1 / regulamentos): 1 m além de cada lado do banco, até 1 m da linha lateral — tracejado
@@ -549,7 +549,7 @@ export function buildFeatures(pack: VenuePack, model: BowlModel): FeatureGroup {
   }
   g.add(trusses.build(steel(), 'truss'), masts.build(new THREE.MeshStandardMaterial({ color: 0xb8bcc0, roughness: 0.6, metalness: 0.4 }), 'masts'));
   g.add(lamps.build(lampMat, 'lamps'), frames.build(steel(), 'frames'));
-  g.add(benchSeats.build(new THREE.MeshStandardMaterial({ color: 0xb3131f, roughness: 0.6 }), 'bench-seats'));
+  g.add(benchSeats.build(new THREE.MeshStandardMaterial({ color: 0xb3131f, roughness: 0.6 }), 'bench-seats'), benchPosts.build(new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: 0.5 }), 'bench-posts'));
   return {
     group: g,
     setNight(night: boolean) {

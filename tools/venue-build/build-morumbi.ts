@@ -287,8 +287,8 @@ function buildFeatures(p: typeof pack): unknown[] {
   for (const b of fs.benches) {
     out.push({
       kind: 'bench', id: b.id, label: b.label,
-      description: b.description ?? `${b.seats} assentos, cobertura de vidro (ficha). Posição medida no LiDAR de 2020.`,
-      centerXZ: [r2(b.xM ?? fs.benchSideX * (halfW + 3.5)), b.zM], lengthM: b.lengthM, depthM: b.depthM ?? 2.4, ...(b.seats ? { seats: b.seats } : {}),
+      description: b.description ?? `${b.seats} assentos, cobertura de vidro (ficha). Posição e altura medidas no LiDAR de 2020.`,
+      centerXZ: [r2(b.xM ?? fs.benchSideX * (halfW + 3.5)), b.zM], lengthM: b.lengthM, depthM: b.depthM ?? 2.4, ...(b.roofHeightM ? { roofHeightM: b.roofHeightM } : {}), ...(b.seats ? { seats: b.seats } : {}),
       existenceEvidence: fs.benchEvidence.existence, geometryEvidence: fs.benchEvidence.geometry,
     });
   }

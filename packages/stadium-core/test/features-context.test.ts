@@ -61,13 +61,12 @@ describe('elementos complementares (features)', () => {
       expect(r.geometryEvidence.confidence).toBe('RECONSTRUCTED');
     }
   });
-  it('telões usam a dimensão documentada e não participam da oclusão', () => {
+  it('telões usam a dimensão documentada', () => {
     const boards = pack.features.filter((f) => f.kind === 'video-board');
     expect(boards).toHaveLength(2);
     for (const b of boards) {
       if (b.kind !== 'video-board') continue;
       expect([b.widthM, b.heightM]).toEqual([20.16, 7.68]);
-      expect(b.occludes).toBe(false);
       expect(b.existenceEvidence.confidence).toBe('DOCUMENTED');
       expect(b.geometryEvidence.confidence).toBe('RECONSTRUCTED'); // centro medido no LiDAR; altura estimada
       expect(Math.abs(b.centerXZ[0])).toBeGreaterThan(100);
