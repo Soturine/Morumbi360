@@ -1,6 +1,6 @@
 # Arquitetura implementada
 
-Estado em 2026-12-20 (`main` após a PR #2; trabalho em `feat/ambience-prd-gaps`). A arquitetura-alvo do M0 está em [architecture.md](architecture.md). Este documento descreve o que existe no código. As diferenças em relação ao alvo estão no fim, com a ADR de cada uma.
+Estado em 2026-12-24 (branch `feat/portfolio-evolution`). A arquitetura-alvo do M0 está em [architecture.md](architecture.md). Este documento descreve o que existe no código. As diferenças em relação ao alvo estão no fim, com a ADR de cada uma.
 
 ## Pacotes
 
@@ -8,23 +8,24 @@ Estado em 2026-12-20 (`main` após a PR #2; trabalho em `feat/ambience-prd-gaps`
 packages/stadium-core/   motor puro em TypeScript, sem React e sem three.js (roda no navegador, no worker e no Node)
   src/contracts.ts       venue pack (Zod, schema 1.1.0) com evidência por dado e validação semântica
   src/context.ts         entorno (OSM + relevo) em arquivo separado
-  src/geometry/          frames (WGS84→ENU via ECEF→campo), curvas de Fourier, bowl (níveis, fileiras, posições, malha)
+  src/geometry/          frames (WGS84→ENU via ECEF→campo), curvas de Fourier, bowl (níveis, fileiras, posições, malha), occluders (bancos, placas, telões, mastros)
   src/analysis/          BVH, visibilidade, C-value, distâncias, sombra
   src/environment/       posição solar (NOAA) e fuso
   src/camera/            pose do olho, FOV, interpolação
   src/planning/          recomendação, grupos, links compartilháveis
 apps/web/                React 19 + three.js direto (sem R3F), zustand
   src/engine/            StadiumRenderer, controles, construção de malhas (estrutura, assentos, elementos, entorno, jogo, nuvens ilustrativas)
+  src/i18n/              português (chave) e inglês; teste falha se faltar tradução
   src/map2d/             planta SVG sincronizada (mesmos IDs do 3D)
   src/panels/            Explorar, Lugar, Comparar, Recomendar, Planejar, Fontes, Ajustes
-  src/workers/           worker de análise (BVH, métricas, heatmaps) e cliente com cancelamento por tipo
+  src/workers/           worker de análise (BVH, métricas, heatmaps) e cliente com cancelamento por fila (uma por lugar mostrado)
   src/storage/           favoritos e preços do usuário (localStorage versionado)
-tools/venue-build/       gera venues/*/venue.json e context.json a partir de fontes salvas (OSM, DEM, curadoria);
+tools/venue-build/       gera venues/*/venue.json e context-{osm,surface}.json a partir de fontes salvas (OSM, DEM, curadoria);
                          validate.ts é a CLI genérica `venue:validate` (qualquer pack por caminho)
 tools/venue-build/lidar/ ingestão opcional do MDT/MDS GeoSampa (Python, manual)
 tools/benchmarks/        benchmarks do core (exigem árvore limpa)
 tools/scripts/           run-vitest.mjs (normaliza o cwd no Windows)
-venues/morumbi/          curated.json (fonte editável), venue.json e context.json (gerados), sources/
+venues/morumbi/          curated.json (fonte editável), venue.json e context-{osm,surface}.json (gerados, um por licença), sources/
 venues/synthetic-oval/   estádio sintético para provar que o motor é genérico
 ```
 
@@ -49,7 +50,7 @@ flowchart LR
   DEM --> BC
   MDT --> LID --> BC
   BM --> VP[(venue.json)]
-  BC --> CX[(context.json)]
+  BC --> CX[(context-osm.json e context-surface.json)]
   subgraph Core["stadium-core"]
     VAL[validateVenuePack]
     BOWL[buildBowlModel]
@@ -107,6 +108,6 @@ sequenceDiagram
 | React Three Fiber seletivo, GSAP, Tailwind | three.js direto, interpolação própria, CSS simples | ADR-011 |
 | Blender, glTF/GLB, Meshopt, KTX2 | Geometria procedural gerada em tempo de execução, sem GLB | Não há modelo licenciado; B14 NOT_APPLICABLE |
 | three-mesh-bvh | BVH própria validada contra força bruta | ADR-012 |
-| Venue pack em vários arquivos | `venue.json` único gerado de `curated.json` + `context.json` separado | ADR-018 |
+| Venue pack em vários arquivos | `venue.json` único gerado de `curated.json` + `context-osm.json` e `context-surface.json` separados por licença | ADR-018, ADR-031 |
 | IndexedDB | localStorage versionado e limitado a 64 KiB por chave | Volume pequeno (favoritos e preços) |
 | Backend Django/PostgreSQL futuro | Nenhum backend | Sem requisito ainda (comunidade/M11) |

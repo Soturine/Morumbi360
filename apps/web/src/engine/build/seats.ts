@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import type { VisualSeats } from '@m360/stadium-core';
 import { NO_SECTOR, mulberry32 } from '@m360/stadium-core';
+import { SKIN, farBodyGeometry, farHeadGeometry, headGeometry, seatedBodyGeometry } from './people.ts';
 
 /** Geometria de cadeira simples (assento + encosto), voltada para +Z local. */
-function seatGeometry(): THREE.BufferGeometry {
+export function seatGeometry(): THREE.BufferGeometry {
   const seat = new THREE.BoxGeometry(0.44, 0.06, 0.4);
   seat.translate(0, 0.42, 0.05);
   const back = new THREE.BoxGeometry(0.44, 0.42, 0.05);
@@ -13,6 +14,28 @@ function seatGeometry(): THREE.BufferGeometry {
   back.dispose();
   return merged;
 }
+
+/**
+ * Cadeira vista de longe: só as faces que aparecem (topo do assento, frente, costas e topo do encosto). A mais de
+ * FAR_DETAIL_M do centro ela ocupa uns 2 pixels, e as faces laterais não fazem diferença.
+ */
+export function farSeatGeometry(): THREE.BufferGeometry {
+  const w = 0.22, q = (pts: readonly (readonly [number, number, number])[]) => pts.flat();
+  const faces: [number[], [number, number, number]][] = [
+    [q([[-w, 0.45, 0.25], [w, 0.45, 0.25], [w, 0.45, -0.15], [-w, 0.45, -0.15]]), [0, 1, 0]],
+    [q([[-w, 0.45, -0.145], [w, 0.45, -0.145], [w, 0.87, -0.145], [-w, 0.87, -0.145]]), [0, 0, 1]],
+    [q([[w, 0.45, -0.195], [-w, 0.45, -0.195], [-w, 0.87, -0.195], [w, 0.87, -0.195]]), [0, 0, -1]],
+    [q([[-w, 0.87, -0.145], [w, 0.87, -0.145], [w, 0.87, -0.195], [-w, 0.87, -0.195]]), [0, 1, 0]],
+  ];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(faces.flatMap(([p]) => p), 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(faces.flatMap(([, n]) => [...n, ...n, ...n, ...n]), 3));
+  g.setIndex(faces.flatMap((_, i) => [0, 1, 2, 0, 2, 3].map((k) => k + 4 * i)));
+  return g;
+}
+
+/** Distância da câmera ao centro do campo (m) a partir da qual cadeiras e torcida usam a malha simples. */
+export const FAR_DETAIL_M = 280;
 
 export function mergeGeometries(list: THREE.BufferGeometry[]): THREE.BufferGeometry {
   const pos: number[] = [];
@@ -54,9 +77,10 @@ export class SeatLayer {
   /** por nível: índices globais (SoA) de cada instância */
   private readonly globalIndex: Uint32Array[] = [];
   private colors: THREE.Color[] = [];
+  private readonly near = seatGeometry();
+  private readonly far = farSeatGeometry();
 
   constructor(readonly seats: VisualSeats, levelCount: number, stride: number) {
-    const geo = seatGeometry();
     const mat = new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0.05 });
     const per: number[][] = Array.from({ length: levelCount }, () => []);
     for (let i = 0; i < seats.count; i += stride) per[seats.levelIndex[i]!]!.push(i);
@@ -66,7 +90,7 @@ export class SeatLayer {
     const p = new THREE.Vector3();
     const up = new THREE.Vector3(0, 1, 0);
     per.forEach((list, li) => {
-      const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+      const mesh = new THREE.InstancedMesh(this.near, mat, list.length);
       mesh.name = `seats-level-${li}`;
       list.forEach((gi, k) => {
         p.set(seats.positions[gi * 3]!, seats.positions[gi * 3 + 1]!, seats.positions[gi * 3 + 2]!);
@@ -83,6 +107,10 @@ export class SeatLayer {
       this.group.add(mesh);
     });
     this.colors = [];
+  }
+
+  setFar(far: boolean) {
+    for (const m of this.meshes) m.geometry = far ? this.far : this.near;
   }
 
   setLevelVisible(levelIndex: number, visible: boolean) {
@@ -116,8 +144,9 @@ export class SeatLayer {
   }
 
   dispose() {
+    this.near.dispose();
+    this.far.dispose();
     for (const m of this.meshes) {
-      m.geometry.dispose();
       (m.material as THREE.Material).dispose();
       m.dispose();
     }
@@ -133,30 +162,29 @@ export function heatColor(v: number, out: THREE.Color): THREE.Color {
 }
 export const HEAT_STOPS_CSS = ['#24144d', '#3b4a9c', '#2a8aa0', '#3cbc75', '#c9e33f', '#fde725'];
 
+/** Raio (m) em que as figuras usam a malha detalhada. */
+const NEAR_CROWD_M = 12;
+
 /** Torcida simulada (ilustrativa): ocupação determinística por seed; não representa público real. */
 export class CrowdLayer {
   readonly group = new THREE.Group();
-  private mesh: THREE.InstancedMesh | null = null;
-  private readonly body: THREE.BufferGeometry;
-  private readonly mat = new THREE.MeshStandardMaterial({ roughness: 0.8 });
+  private meshes: THREE.InstancedMesh[] = [];
+  private readonly body = seatedBodyGeometry();
+  private readonly head = headGeometry(0.11, 0.68);
+  // só quem está perto do observador ganha malha lisa: de longe a diferença não aparece
+  private readonly farBody = farBodyGeometry();
+  private readonly farHead = farHeadGeometry(0.11, 0.68);
+  private isFar = false;
+  private readonly nearBody = seatedBodyGeometry(true);
+  private readonly nearHead = headGeometry(0.11, 0.68, 20);
+  private readonly mat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
 
   constructor(private readonly seats: VisualSeats) {
-    const torso = new THREE.BoxGeometry(0.36, 0.55, 0.22);
-    torso.translate(0, 0.27, 0);
-    const head = new THREE.BoxGeometry(0.18, 0.22, 0.2);
-    head.translate(0, 0.67, 0);
-    this.body = mergeGeometries([torso, head]);
-    torso.dispose();
-    head.dispose();
     this.group.name = 'crowd';
   }
 
   update(density: number, standing: boolean, maxInstances: number, hiddenLevels: Set<number>, exclude: { x: number; y: number; z: number; r: number } | null = null, seed = 2026) {
-    if (this.mesh) {
-      this.group.remove(this.mesh);
-      this.mesh.dispose();
-      this.mesh = null;
-    }
+    this.clear();
     if (density <= 0) return;
     const rnd = mulberry32(seed);
     const chosen: number[] = [];
@@ -172,33 +200,67 @@ export class CrowdLayer {
     }
     const step = Math.max(1, Math.ceil(chosen.length / maxInstances));
     const n = Math.ceil(chosen.length / step);
-    const mesh = new THREE.InstancedMesh(this.body, this.mat, n);
+    const isNear = (gi: number) => !!exclude
+      && Math.hypot(this.seats.positions[gi * 3]! - exclude.x, this.seats.positions[gi * 3 + 1]! - exclude.y, this.seats.positions[gi * 3 + 2]! - exclude.z) < NEAR_CROWD_M;
+    let nearCount = 0;
+    for (let k = 0; k < n; k++) if (isNear(chosen[k * step]!)) nearCount++;
+    const pair = (b: THREE.BufferGeometry, h: THREE.BufferGeometry, count: number) => ({ bodies: new THREE.InstancedMesh(b, this.mat, count), heads: new THREE.InstancedMesh(h, this.mat, count), used: 0 });
+    const far = pair(this.body, this.head, n - nearCount);
+    const near = pair(this.nearBody, this.nearHead, nearCount);
     const m4 = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const p = new THREE.Vector3();
     const s = new THREE.Vector3(1, 1, 1);
     const up = new THREE.Vector3(0, 1, 0);
-    const palette = [new THREE.Color('#c8102e'), new THREE.Color('#f2f2f2'), new THREE.Color('#111111'), new THREE.Color('#c8102e')];
+    // camisas nas cores da arquibancada, sem escudo nem marca
+    const palette = ['#b8202c', '#ece9e4', '#b8202c', '#2a2a2d', '#d9d5cf', '#8e1822'].map((h) => new THREE.Color(h));
     const c = new THREE.Color();
     for (let k = 0; k < n; k++) {
       const gi = chosen[k * step]!;
       const yOff = standing ? 0.55 : 0.32;
       p.set(this.seats.positions[gi * 3]!, this.seats.positions[gi * 3 + 1]! + yOff, this.seats.positions[gi * 3 + 2]!);
-      q.setFromAxisAngle(up, this.seats.yaw[gi]!);
+      q.setFromAxisAngle(up, this.seats.yaw[gi]! + (rnd() - 0.5) * 0.5);
       s.set(1, standing ? 1.35 : 1, 1);
       m4.compose(p, q, s);
-      mesh.setMatrixAt(k, m4);
+      const set = isNear(gi) ? near : far;
+      const j = set.used++;
+      set.bodies.setMatrixAt(j, m4);
+      set.heads.setMatrixAt(j, m4);
       c.copy(palette[Math.floor(rnd() * palette.length)]!).multiplyScalar(0.85 + rnd() * 0.3);
-      mesh.setColorAt(k, c);
+      set.bodies.setColorAt(j, c);
+      set.heads.setColorAt(j, SKIN[Math.floor(rnd() * SKIN.length)]!);
     }
-    mesh.instanceMatrix.needsUpdate = true;
-    this.mesh = mesh;
-    this.group.add(mesh);
+    this.meshes = [far, near].flatMap((x) => (x.used ? [x.bodies, x.heads] : []));
+    for (const m of this.meshes) {
+      m.instanceMatrix.needsUpdate = true;
+      m.receiveShadow = true;
+      this.group.add(m);
+    }
+    this.setFar(this.isFar);
+  }
+
+  /** Troca só a malha das figuras comuns; quem está perto do observador já usa a detalhada. */
+  setFar(far: boolean) {
+    this.isFar = far;
+    for (const m of this.meshes) {
+      if (m.geometry === this.body || m.geometry === this.farBody) m.geometry = far ? this.farBody : this.body;
+      else if (m.geometry === this.head || m.geometry === this.farHead) m.geometry = far ? this.farHead : this.head;
+    }
+  }
+
+  private clear() {
+    for (const m of this.meshes) { this.group.remove(m); m.dispose(); }
+    this.meshes = [];
   }
 
   dispose() {
-    this.mesh?.dispose();
+    this.clear();
     this.body.dispose();
+    this.head.dispose();
+    this.farBody.dispose();
+    this.farHead.dispose();
+    this.nearBody.dispose();
+    this.nearHead.dispose();
     this.mat.dispose();
   }
 }

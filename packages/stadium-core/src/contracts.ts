@@ -157,10 +157,10 @@ const FeatureBase = {
 };
 /**
  * Elementos físicos complementares do estádio (fora da geometria das arquibancadas), em frame do campo.
- * Não participam da oclusão a menos que `occludes` seja true; isso é declarado para não esconder limitações.
+ * O que entra no cálculo de visão e sombra está em geometry/occluders.ts (ADR-033).
  */
 export const VenueFeature = z.discriminatedUnion('kind', [
-  z.object({ ...FeatureBase, kind: z.literal('video-board'), centerXZ: XZ, baseHeightM: z.number().min(0), widthM: z.number().positive(), heightM: z.number().positive(), occludes: z.boolean().default(false) }),
+  z.object({ ...FeatureBase, kind: z.literal('video-board'), centerXZ: XZ, baseHeightM: z.number().min(0), widthM: z.number().positive(), heightM: z.number().positive() }),
   z.object({
     ...FeatureBase,
     kind: z.literal('light-rig'),
@@ -171,7 +171,7 @@ export const VenueFeature = z.discriminatedUnion('kind', [
     /** Quantidade de luminárias desta treliça, só quando documentada. */
     luminaires: z.number().int().nonnegative().optional(),
   }),
-  z.object({ ...FeatureBase, kind: z.literal('bench'), centerXZ: XZ, lengthM: z.number().positive(), depthM: z.number().positive(), seats: z.number().int().positive().optional() }),
+  z.object({ ...FeatureBase, kind: z.literal('bench'), centerXZ: XZ, lengthM: z.number().positive(), depthM: z.number().positive(), /** Altura da cobertura acima do gramado, quando medida. */ roofHeightM: z.number().positive().max(5).optional(), seats: z.number().int().positive().optional() }),
   /**
    * Marca do clube no local real. `artwork`:
    *  - 'none' → volume neutro;
@@ -329,6 +329,8 @@ export const VenuePack = z.object({
     outer: FourierCurveSchema,
     track: z.object({ inner: FourierCurveSchema, outer: FourierCurveSchema }).optional(),
     facadeHeightM: z.object({ value: z.number().positive(), evidence: Evidence }),
+    /** Passeio plano entre a última fileira do nível mais alto e o parapeito externo, quando medido. */
+    rimWalkway: z.object({ widthM: z.number().positive().max(20), evidence: Evidence }).optional(),
   }),
   layouts: z.array(Layout).min(1),
   defaultLayoutId: z.string(),
@@ -392,6 +394,7 @@ export function validateVenuePack(input: unknown): { pack: VenuePack | null; iss
   checkEvidence(pack.bowl.inner.evidence, 'bowl.inner');
   checkEvidence(pack.bowl.outer.evidence, 'bowl.outer');
   checkEvidence(pack.bowl.facadeHeightM.evidence, 'bowl.facadeHeightM');
+  if (pack.bowl.rimWalkway) checkEvidence(pack.bowl.rimWalkway.evidence, 'bowl.rimWalkway');
   pack.facts.forEach((f, i) => checkEvidence(f.evidence, `facts.${i}`));
   pack.gates.forEach((g, i) => {
     checkEvidence(g.positionEvidence, `gates.${i}.position`);

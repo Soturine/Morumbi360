@@ -1,12 +1,12 @@
 {
   "name": "Morumbi360 — explorador independente",
   "short_name": "Morumbi360",
-  "description": "Explorador 3D independente e não oficial do Estádio do Morumbi.",
+  "description": "Veja o campo de qualquer setor do Morumbi antes de comprar o ingresso. Projeto independente, não oficial.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d0e11",
-  "theme_color": "#0d0e11",
+  "background_color": "#e3e5e3",
+  "theme_color": "#e3e5e3",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

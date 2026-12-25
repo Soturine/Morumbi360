@@ -33,8 +33,8 @@ describe('RF08 — sensibilidade do 1º lugar', () => {
     expect(s.missingDataCouldFlip).toBe(true);
   });
 
-  it('propriedade: com um só critério ativo, multiplicar o peso por 0,5 ou 1,5 nunca troca o vencedor', () => {
-    fc.assert(fc.property(fc.array(fc.double({ min: 0, max: 1, noNaN: true }), { minLength: 2, maxLength: 8 }), fc.integer({ min: 1, max: 5 }), (vals, w) => {
+  it('propriedade: com um só critério ativo, multiplicar o peso por 0,5 ou 1,5 nunca troca o vencedor', async () => {
+    await fc.assert(fc.property(fc.array(fc.double({ min: 0, max: 1, noNaN: true }), { minLength: 2, maxLength: 8 }), fc.integer({ min: 1, max: 5 }), (vals, w) => {
       const cands = vals.map((v, i) => c(`s${i}`, v));
       const s = topSensitivity(cands, { weights: { visibility: w } }, [0.5, 1.5]);
       return s.stable;

@@ -72,8 +72,8 @@ describe('importação de venue pack (M12)', () => {
     if (!r.ok) expect(r.errors[0]).toMatch(/Dados demais/);
   });
 
-  it('propriedade: nunca lança, para qualquer texto ou JSON', () => {
-    fc.assert(fc.property(fc.oneof(fc.string({ maxLength: 300 }), fc.json()), (t) => {
+  it('propriedade: nunca lança, para qualquer texto ou JSON', async () => {
+    await fc.assert(fc.property(fc.oneof(fc.string({ maxLength: 300 }), fc.json()), (t) => {
       const r = importVenuePack(t);
       expect(typeof r.ok).toBe('boolean');
     }), { numRuns: 500 });

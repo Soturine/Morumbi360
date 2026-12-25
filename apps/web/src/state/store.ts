@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { type Lang, detectLang, setLang, t } from '../i18n/index.ts';
 import { DEFAULT_VFOV_DEG, clampFov } from '@m360/stadium-core';
 import { FAVORITES_MAX, type Favorite, HISTORY_MAX, type HistoryEntry, isFavorite, isHistoryEntry, isUserPrice, isValidPriceMinor, PRICES_MAX, pushHistory, readJson, readList, sanitizeSettings, type UserPrice, writeJson } from '../storage/local.ts';
 
@@ -6,6 +7,8 @@ export type ViewMode = 'orbit' | 'seat';
 export type PanelTab = 'explorar' | 'lugar' | 'comparar' | 'recomendar' | 'planejar' | 'fontes' | 'ajustes';
 export type Quality = 'baixa' | 'media' | 'alta';
 export type HeatMetric = 'none' | 'visibility' | 'distance' | 'height' | 'shade';
+
+export type Theme = 'auto' | 'light' | 'dark';
 
 export interface Settings {
   readonly quality: Quality;
@@ -15,6 +18,9 @@ export interface Settings {
   readonly highContrast: boolean;
   /** Histórico de posições vistas neste dispositivo (opt-in; ausente = desligado). */
   readonly historyEnabled?: boolean;
+  readonly theme?: Theme;
+  /** Ausente = idioma do navegador. */
+  readonly lang?: Lang;
 }
 
 const prefersReducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -29,6 +35,8 @@ export interface Scenario {
   readonly flags: boolean;
   /** Nuvens ilustrativas no céu (não é previsão do tempo). */
   readonly clouds: boolean;
+  /** Nomes de ruas e portões no 3D. */
+  readonly labels: boolean;
 }
 
 export interface AppState {
@@ -95,6 +103,9 @@ const defaultSettings: Settings = {
   highContrast: false,
 };
 
+const initialSettings: Settings = { ...sanitizeSettings(readJson<unknown>('settings', (x): x is unknown => true, null), defaultSettings), audioEnabled: false };
+setLang(initialSettings.lang ?? detectLang());
+
 export const useApp = create<AppState>((set, get) => ({
   venueId: 'morumbi',
   mode: 'orbit',
@@ -109,9 +120,9 @@ export const useApp = create<AppState>((set, get) => ({
   fovDeg: DEFAULT_VFOV_DEG,
   heat: 'none',
   heatRange: null,
-  scenario: { when: defaultWhen(), crowdDensity: 0.6, crowdStanding: false, simulateMatch: true, flags: true, clouds: false },
+  scenario: { when: defaultWhen(), crowdDensity: 0.6, crowdStanding: false, simulateMatch: true, flags: true, clouds: false, labels: true },
   // áudio nunca reinicia sozinho: exige novo gesto do usuário
-  settings: { ...sanitizeSettings(readJson<unknown>('settings', (x): x is unknown => true, null), defaultSettings), audioEnabled: false },
+  settings: initialSettings,
   favorites: readList('favorites', isFavorite, FAVORITES_MAX),
   userPrices: readList('prices', isUserPrice, PRICES_MAX),
   history: readList('history', isHistoryEntry, HISTORY_MAX),
@@ -139,6 +150,7 @@ export const useApp = create<AppState>((set, get) => ({
   setSettings: (s) => {
     const settings = { ...get().settings, ...s };
     writeJson('settings', settings);
+    if (s.lang) setLang(s.lang);
     set({ settings });
   },
   setCompare: (slot, id) => {
@@ -149,10 +161,10 @@ export const useApp = create<AppState>((set, get) => ({
   toggleFavorite: (f) => {
     const list = get().favorites;
     const exists = list.some((x) => x.positionId === f.positionId && x.venueId === f.venueId);
-    if (!exists && list.length >= FAVORITES_MAX) { set({ toast: `Limite de ${FAVORITES_MAX} favoritos atingido.` }); return; }
+    if (!exists && list.length >= FAVORITES_MAX) { set({ toast: t('Limite de {n} favoritos atingido.', { n: FAVORITES_MAX }) }); return; }
     const favorites = exists ? list.filter((x) => !(x.positionId === f.positionId && x.venueId === f.venueId)) : [...list, { ...f, savedAt: new Date().toISOString() }];
     const saved = writeJson('favorites', favorites);
-    set({ favorites, toast: exists ? 'Removido dos favoritos' : saved ? 'Salvo nos favoritos (neste dispositivo)' : 'Favorito marcado só nesta sessão: o navegador não deixou gravar.' });
+    set({ favorites, toast: exists ? t('Removido dos favoritos') : saved ? t('Salvo nos favoritos (neste dispositivo)') : t('Favorito marcado só nesta sessão: o navegador não deixou gravar.') });
   },
   setUserPrice: (sectorId, amountMinor, note = '') => {
     // o store também confere: um valor fora do aceito na leitura não pode ser gravado
@@ -182,5 +194,8 @@ export const useApp = create<AppState>((set, get) => ({
   setView2dOnly: (view2dOnly) => set({ view2dOnly, ...(view2dOnly ? { mode: 'orbit' as const } : {}) }),
   setSheetOpen: (sheetOpen) => set({ sheetOpen }),
   notify: (toast) => set({ toast }),
-  resetLocalData: () => set({ favorites: [], userPrices: [], history: [], settings: defaultSettings }),
+  resetLocalData: () => {
+    setLang(detectLang());
+    set({ favorites: [], userPrices: [], history: [], settings: defaultSettings });
+  },
 }));

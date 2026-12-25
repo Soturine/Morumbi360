@@ -147,7 +147,7 @@ const assets = existsSync(dist) ? readdirSync(dist).filter((f) => !f.endsWith('.
 results.push({
   benchmarkId: 'B14', title: 'Tamanho de dados e do build (não há GLB: geometria é procedural)', status: 'NOT_APPLICABLE',
   note: 'O protocolo B14 mede GLB cru × comprimido; o produto não usa GLB. Registro de bytes apenas como baseline.',
-  data: { 'venues/morumbi/venue.json': size(join(root, 'venues/morumbi/venue.json')), 'venues/morumbi/context.json': size(join(root, 'venues/morumbi/context.json')) },
+  data: { 'venues/morumbi/venue.json': size(join(root, 'venues/morumbi/venue.json')), 'venues/morumbi/context-osm.json': size(join(root, 'venues/morumbi/context-osm.json')), 'venues/morumbi/context-surface.json': size(join(root, 'venues/morumbi/context-surface.json')) },
   distAssets: assets, distBuiltFromCommit: commit,
 });
 for (const id of ['B01', 'B02', 'B03', 'B04', 'B06', 'B07', 'B08', 'B09']) results.push({ benchmarkId: id, status: 'NOT_RUN', reason: 'Exige navegador com GPU real/dispositivo; headless usa SwiftShader (software) e seria INCONCLUSIVE.' });

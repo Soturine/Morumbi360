@@ -2,7 +2,37 @@
 
 Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi publicado.
 
-## [Não lançado] — `main` (PRs #2 e #3 integradas) e branch `feat/cycle-11`
+## [0.2.0-rc.1] — candidata interna, não publicada
+
+### Corrigido
+- Comparar: com dois lugares, a coluna A ficava em "…" para sempre, porque um cálculo cancelava o outro. Ao abrir um link de comparação, as miniaturas também não eram desenhadas.
+- Visão do lugar: bancos de reservas, telões, mastros, postes e anel de LED passaram a contar no gramado visível e na sombra (ADR-033). Antes o app dizia 100% atrás de um banco.
+- Em máquinas lentas, os avisos sumiam antes de aparecer e a animação da torcida travava o painel (ADR-042).
+- O atalho de teclado "Pular para o painel" mostrava "Link sem versão" e não movia o foco.
+- Bandeiras decorativas tapavam o gramado em lugares atrás dos gols.
+- Abertura do app cerca de 3,5× mais rápida: a geração dos assentos caiu de ~1,8 s para ~0,2 s, com a mesma saída byte a byte.
+- Visão geral mais leve: malhas simples de longe, sombras redesenhadas só quando algo muda e holofotes apagados fora da cena (ADR-041).
+- Nomes de ruas não cobrem mais o estádio nem saem cortados na borda.
+
+### Adicionado
+- Interface em inglês, tema claro e escuro, e uma identidade visual própria com um corte interativo do estádio (ADR-037, ADR-038).
+- Faixa de incerteza do gramado visível (ADR-034) e número separado para dia de jogo, com as placas de publicidade.
+- Barra de horário sobre a cena, que muda sol e sombra na hora.
+- Céu, luz e sombras novos, fachada aberta com vigas radiais e passeio de 4 m no topo, medido no LiDAR (ADR-035, ADR-036).
+- Editor das medidas das arquibancadas (Ajustes): rascunho no corte, desfazer e refazer, aplicar ao 3D e exportar. O valor digitado perde a evidência original e aparece como não verificado (ADR-040).
+- `npm run bench:browser`: benchmarks do app em GPU real.
+- CI em PR para a `main` e publicação da demonstração só por disparo manual.
+- README em inglês, estudo de caso e roteiro de vídeo.
+
+### Testes
+- Os 25 testes de propriedade não aguardavam o `fc.assert`, que devolve uma Promise desde o fast-check 5: uma propriedade quebrada aparecia como teste aprovado e só o código de saída acusava. Todos aguardam agora, e um teste impede a volta.
+
+### Dados e licenças
+- Entorno separado por licença: `context-osm.json` (ODbL) e `context-surface.json` (CC BY-SA 4.0), no lugar de `context.json` (ADR-031).
+- O escudo e o letreiro do clube saíram do produto (ADR-030).
+- Venue pack do Morumbi 0.8.0.
+
+## [Não lançado] — `main` (PRs #2, #3 e #4)
 
 ### Segurança (ciclo 11: revisão das entradas)
 - Preços: a tela aceitava até R$ 999.999,99, mas a leitura recusava a partir de R$ 100.000,00, e um único preço alto apagava todos os preços na próxima abertura. Os tetos foram alinhados.

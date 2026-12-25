@@ -1,6 +1,6 @@
 {
  "$comment": "Dados curados manualmente. A geometria (bowl/track/field.measured/geo) é derivada por tools/venue-build/build-morumbi.ts a partir de sources/osm-extract.json. Edite este arquivo e rode `npm run venue:build`. Cada atributo carrega evidência; ver docs/research/fidelity-matrix.md.",
- "packVersion": "0.6.0",
+ "packVersion": "0.8.0",
  "id": "morumbi",
  "kind": "real",
  "name": "Morumbi (MorumBIS)",
@@ -9,7 +9,7 @@
  "attribution": [
   "Contorno do estádio, gramado, pista e portões: © OpenStreetMap contributors, ODbL 1.0 (openstreetmap.org/copyright).",
   "Fatos da ficha técnica: site oficial do São Paulo FC (saopaulofc.net), citados como fatos com fonte; nenhum texto, imagem ou marca reproduzidos.",
-  "Relevo, perfis das arquibancadas, interior medido (escudo, bancos, túneis, fosso, pintura), prédios e árvores: MDT e MDS 2020 do GeoSampa, © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (geosampa.prefeitura.sp.gov.br). Dados derivados sob a mesma licença."
+  "Relevo, perfis das arquibancadas, interior medido (escudo, bancos, túneis, fosso, pintura), prédios e árvores: MDT e MDS 2020 do GeoSampa, © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (geosampa.prefeitura.sp.gov.br). Dados derivados sob CC BY-SA 4.0."
  ],
  "timezone": "America/Sao_Paulo",
  "field": {
@@ -33,6 +33,17 @@
    ],
    "method": "Topo do parapeito na borda externa medido no LiDAR MDS 2020 (máximo de ~27,4 m acima do gramado nos trechos sem treliça/telão; topo das arquibancadas ~25,4 m).",
    "uncertaintyM": 0.5
+  }
+ },
+ "rimWalkway": {
+  "widthM": 4,
+  "evidence": {
+   "confidence": "RECONSTRUCTED",
+   "sourceIds": [
+    "geosampa-mds-2020"
+   ],
+   "method": "Faixa plana a ~25,4 m entre a última fileira e o parapeito, medida em 118 setores de 3° no LiDAR MDS 2020: parapeito a 4,0 m do fim das fileiras (p10 2,9; p90 4,4).",
+   "uncertaintyM": 0.8
   }
  },
  "levels": [
@@ -1062,7 +1073,7 @@
    "official": true,
    "accessedAt": "2026-12-19",
    "license": "cc-by-sa-attribution",
-   "licenseNote": "Diálogo de download do GeoSampa: \"© Produzido por SMUL-PMSP-PRODAM - CC-BY-SA\". Exige atribuição; dado derivado (relevo em context.json) fica sob a mesma licença (share-alike). Revisar compatibilidade com o ODbL do OSM no mesmo arquivo antes de qualquer publicação.",
+   "licenseNote": "Diálogo de download do GeoSampa: \"© Produzido por SMUL-PMSP-PRODAM - CC-BY-SA\". Exige atribuição; dado derivado (relevo em context-surface.json) fica sob a mesma licença (share-alike). Revisar compatibilidade com o ODbL do OSM no mesmo arquivo antes de qualquer publicação.",
    "notes": "16 folhas 1:1000 (3315-133…3315-412; o estádio está na 3315-164), LAZ 1.2 com pontos-chave de terreno (~2 pts/m²), SIRGAS 2000 / UTM 23S (EPSG:31983), altitude ortométrica (Imbituba, MAPGEO2015). Download manual (CAPTCHA, nunca automatizado). Ingestão: tools/venue-build/lidar/mdt_to_grid.py. Gramado medido a 741,7 m."
   },
   {
@@ -1364,37 +1375,41 @@
    {
     "id": "banco-1",
     "label": "Banco de reservas (norte)",
-    "xM": -41.15,
+    "xM": -42.6,
     "zM": 19.3,
-    "lengthM": 16,
+    "lengthM": 15.8,
     "depthM": 2.3,
+    "roofHeightM": 1.04,
     "seats": 22
    },
    {
     "id": "banco-2",
     "label": "Banco de reservas (sul)",
-    "xM": -41.15,
-    "zM": -23.1,
-    "lengthM": 16,
+    "xM": -42.6,
+    "zM": -23,
+    "lengthM": 15.8,
     "depthM": 2.3,
+    "roofHeightM": 1.04,
     "seats": 22
    },
    {
     "id": "banco-3",
     "label": "Banco auxiliar (8 lugares)",
-    "xM": -41.15,
-    "zM": 5,
+    "xM": -42.6,
+    "zM": 5.1,
     "lengthM": 5.3,
     "depthM": 2.3,
+    "roofHeightM": 1.04,
     "seats": 8
    },
    {
     "id": "banco-4",
     "label": "Estrutura coberta curta junto aos bancos",
-    "xM": -41.15,
-    "zM": -7.35,
-    "lengthM": 5.3,
+    "xM": -42.6,
+    "zM": -7.6,
+    "lengthM": 5.5,
     "depthM": 2.3,
+    "roofHeightM": 1.04,
     "description": "Segunda estrutura curta vista no LiDAR de 2020; a ficha cita só um banco de 8 lugares, então a função desta não foi confirmada."
    }
   ],
@@ -1412,8 +1427,8 @@
     "sourceIds": [
      "geosampa-mds-2020"
     ],
-    "method": "Medido na planta com cor e altura da nuvem LiDAR MDS 2020: quatro coberturas no lado oeste, a x ≈ −41 m (≈7 m além da linha lateral, junto à pista), duas de ~16 m e duas de ~5,3 m, profundidade ~2,3 m.",
-    "uncertaintyM": 0.5,
+    "method": "Medido na planta com cor e altura da nuvem LiDAR MDS 2020: quatro coberturas planas no lado oeste, entre x ≈ −41,4 e −43,7 m (≈9 m além da linha lateral, junto à pista), duas de ~16 m e duas de ~5,4 m, topo a 1,02–1,04 m do gramado (mediana de 133 a 490 pontos por cobertura).",
+    "uncertaintyM": 0.3,
     "note": "Qual estrutura curta é o banco de 8 lugares não foi determinado."
    }
   },
@@ -1425,8 +1440,7 @@
    "widthM": 6.5,
    "depthM": 7,
    "rotationDeg": 90,
-   "artwork": "owner-authorized-fan-rendition",
-   "artworkDecision": "ADR-021"
+   "artwork": "none"
   },
   "emblemEvidence": {
    "existence": {
@@ -1445,7 +1459,7 @@
     ],
     "method": "Medido na planta com cor e altura da nuvem LiDAR MDS 2020 (pixel de 0,2 m): lado leste, na linha do meio-campo, na faixa de grama entre a pista e o fosso, topo voltado para a arquibancada e ponta para o gramado; ~6,5 × 7 m.",
     "uncertaintyM": 0.6,
-    "note": "Arte: desenho próprio simplificado (ADR-021), não oficial; revisar direitos antes de qualquer publicação. Situação de 2020; a foto aérea de 2022 é compatível."
+    "note": "A arte do clube não é reproduzida: o produto mostra só um volume neutro (ADR-030). Situação de 2020; a foto aérea de 2022 é compatível."
    }
   },
   "hospitality": [
@@ -1579,8 +1593,7 @@
     "SÃO PAULO FUTEBOL CLUBE",
     "ESTÁDIO CÍCERO POMPEU DE TOLEDO"
    ],
-   "artwork": "owner-authorized-fan-rendition",
-   "artworkDecision": "ADR-021"
+   "artwork": "none"
   },
   "letteringEvidence": {
    "existence": {
@@ -1734,7 +1747,7 @@
    }
   },
   "infieldPaintTones": {
-   "grass": "#3f8a46",
+   "grass": "#4a863c",
    "white": "#efefec",
    "black": "#1b1c1f",
    "red": "#b0172b",

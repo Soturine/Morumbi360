@@ -51,6 +51,20 @@ describe('AnalysisClient (GAP-07)', () => {
     expect(client.pendingCount).toBe(0);
   });
 
+  it('dois lugares lado a lado (Comparar) não cancelam um ao outro; trocar o lugar de uma coluna cancela só a dela', async () => {
+    const { client, w } = setup();
+    const at = (id: string) => ({ positionId: id, posture: 'seated' as const, whenLocal: null });
+    const old = client.position(at('a0'), 'a');
+    const b = client.position(at('b'), 'b');
+    const a = client.position(at('a1'), 'a');
+    await expect(old).rejects.toThrow(CANCELLED);
+    await tick();
+    const jobs = w().jobs('position');
+    expect(jobs).toHaveLength(2);
+    for (const m of w().sent) if (m.type === 'position') w().emit({ type: 'position', job: m.job, result: fakeMetrics(m.positionId) });
+    await expect(Promise.all([a, b])).resolves.toEqual([{ positionId: 'a1' }, { positionId: 'b' }]);
+  });
+
   it('cancelamento durante a inicialização não envia o pedido obsoleto ao worker', async () => {
     const { client, w } = setup();
     const a = client.position({ positionId: 'a', posture: 'seated', whenLocal: null });

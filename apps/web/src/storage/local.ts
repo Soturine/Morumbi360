@@ -53,6 +53,8 @@ export function sanitizeSettings<T extends SettingsShape>(x: unknown, d: T): T {
     volume: typeof x.volume === 'number' && Number.isFinite(x.volume) && x.volume >= 0 && x.volume <= 1 ? x.volume : d.volume,
     highContrast: bool(x.highContrast, d.highContrast),
     ...(typeof x.historyEnabled === 'boolean' ? { historyEnabled: x.historyEnabled } : {}),
+    ...(x.theme === 'auto' || x.theme === 'light' || x.theme === 'dark' ? { theme: x.theme } : {}),
+    ...(x.lang === 'pt' || x.lang === 'en' ? { lang: x.lang } : {}),
   };
 }
 

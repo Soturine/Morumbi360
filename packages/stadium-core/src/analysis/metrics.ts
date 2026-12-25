@@ -5,7 +5,7 @@ import { type CameraPose, projectToNdc } from '../camera/pose.ts';
 import { DEG, type Vec3 } from '../math.ts';
 import { type Bvh, segmentHit } from './bvh.ts';
 
-export const METHODOLOGY_VERSION = 'm360-vis-1.0.0';
+export const METHODOLOGY_VERSION = 'm360-vis-2.0.0';
 
 export interface FieldDims {
   readonly lengthM: number; // eixo Z

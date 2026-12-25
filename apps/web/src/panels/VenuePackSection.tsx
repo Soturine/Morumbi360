@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { IMPORT_LIMITS } from '@m360/stadium-core';
 import { useVenue } from '../app/context.tsx';
+import { t, tx } from '../i18n/index.ts';
+import { PackEditor } from './PackEditor.tsx';
 
 /**
  * Importar e exportar venue packs (M12). O arquivo é lido só neste navegador, sem upload, e passa pelo mesmo
@@ -36,26 +38,26 @@ export function VenuePackSection() {
 
   return (
     <section aria-labelledby="venue-pack-h">
-      <h3 id="venue-pack-h">Venue pack</h3>
-      <p className="lead" style={{ fontSize: 13 }}>
-        Em uso: <strong>{venue.pack.name}</strong> v{venue.pack.packVersion}
-        {venue.origin === 'imported' ? <> — importado de <code>{venue.fileName}</code>, <strong>não verificado pelo projeto</strong>.</> : ' — dados do projeto.'}
+      <h3 id="venue-pack-h">{t('Dados do estádio (venue pack)')}</h3>
+      <p className="lead">
+        {venue.origin === 'imported'
+          ? tx('Em uso: {p}, importado de {f} e {v}.', { p: `${venue.pack.name} v${venue.pack.packVersion}`, f: <code>{venue.fileName}</code>, v: <strong>{t('não verificado pelo projeto')}</strong> })
+          : t('Em uso: {p}, dados do projeto.', { p: `${venue.pack.name} v${venue.pack.packVersion}` })}
       </p>
       <div className="row" style={{ marginBottom: 8 }}>
         <label className="btn small" aria-disabled={busy}>
-          {busy ? 'Lendo…' : 'Abrir venue pack (.json)'}
+          {busy ? t('Lendo…') : t('Abrir arquivo (.json)')}
           <input ref={input} type="file" accept=".json,application/json" className="sr-only" disabled={busy}
-            aria-label="Abrir venue pack de um arquivo JSON" onChange={(e) => void onFile(e.target.files?.[0])} />
+            aria-label={t('Abrir venue pack de um arquivo JSON')} onChange={(e) => void onFile(e.target.files?.[0])} />
         </label>
-        <button className="btn small ghost" onClick={exportPack}>Exportar pack atual</button>
-        {venue.origin === 'imported' && restoreBundled && <button className="btn small" onClick={restoreBundled}>Voltar aos dados do projeto</button>}
+        <button className="btn small ghost" onClick={exportPack}>{t('Exportar pack atual')}</button>
+        {venue.origin === 'imported' && restoreBundled && <button className="btn small" onClick={restoreBundled}>{t('Voltar aos dados do projeto')}</button>}
       </div>
-      {error && <div className="notice" role="alert" aria-label="Pack recusado"><strong>Pack recusado.</strong> {error}</div>}
-      <p className="lead" style={{ fontSize: 12 }}>
-        O arquivo é lido só neste navegador (nada é enviado) e passa pela mesma validação dos packs do projeto, com limite
-        de {IMPORT_LIMITS.bytes / 1024 / 1024} MB, {IMPORT_LIMITS.levelsPerLayout} níveis e {IMPORT_LIMITS.rowsPerLayout} fileiras por layout
-        e raio de até {IMPORT_LIMITS.maxRadiusM} m. Links só aceitam https. Um pack importado não traz o entorno do mapa e não gera links compartilháveis.
+      {error && <div className="notice" role="alert" aria-label={t('Pack recusado')}><strong>{t('Pack recusado.')}</strong> {error}</div>}
+      <p className="hint">
+        {t('O arquivo é lido só neste navegador e passa pela mesma validação dos dados do projeto: até {mb} MB, {l} níveis, {r} fileiras e raio de {m} m. Um pack importado não traz o entorno e não gera links.', { mb: IMPORT_LIMITS.bytes / 1024 / 1024, l: IMPORT_LIMITS.levelsPerLayout, r: IMPORT_LIMITS.rowsPerLayout, m: IMPORT_LIMITS.maxRadiusM })}
       </p>
+      <PackEditor />
     </section>
   );
 }

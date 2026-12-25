@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { VenueContext, buildBowlModel, distanceToCurve, evalCurve, tAtPolarAngle, validateVenuePack } from '../src/index.ts';
+import { ContextStreets, ContextSurface, mergeContext, buildBowlModel, distanceToCurve, evalCurve, tAtPolarAngle, validateVenuePack } from '../src/index.ts';
 import { clone, loadPack, loadRaw } from './helpers.ts';
 
 const errors = (x: unknown) => validateVenuePack(x).issues.filter((i) => i.level === 'error').map((i) => i.message);
@@ -61,13 +61,12 @@ describe('elementos complementares (features)', () => {
       expect(r.geometryEvidence.confidence).toBe('RECONSTRUCTED');
     }
   });
-  it('telões usam a dimensão documentada e não participam da oclusão', () => {
+  it('telões usam a dimensão documentada', () => {
     const boards = pack.features.filter((f) => f.kind === 'video-board');
     expect(boards).toHaveLength(2);
     for (const b of boards) {
       if (b.kind !== 'video-board') continue;
       expect([b.widthM, b.heightM]).toEqual([20.16, 7.68]);
-      expect(b.occludes).toBe(false);
       expect(b.existenceEvidence.confidence).toBe('DOCUMENTED');
       expect(b.geometryEvidence.confidence).toBe('RECONSTRUCTED'); // centro medido no LiDAR; altura estimada
       expect(Math.abs(b.centerXZ[0])).toBeGreaterThan(100);
@@ -78,20 +77,19 @@ describe('elementos complementares (features)', () => {
     expect(xs[0]).toBeLessThan(-80);
     expect(xs[1]).toBeGreaterThan(80);
   });
-  it('escudo e letreiro: arte só com decisão registrada (ADR)', () => {
-    const e = pack.features.find((f) => f.kind === 'emblem');
-    expect(e && e.kind === 'emblem' && e.artworkDecision).toBe('ADR-021');
-    const p = clone(loadRaw('morumbi')) as any;
-    delete p.features.find((f: any) => f.kind === 'emblem').artworkDecision;
-    expect(errors(p).some((m) => m.includes('decisão registrada'))).toBe(true);
+  it('marca do clube: nenhum pack do repositório traz arte (ADR-030); arte exige decisão registrada', () => {
+    for (const id of ['morumbi', 'synthetic-oval']) {
+      const p = clone(loadRaw(id)) as any;
+      for (const f of p.features ?? []) if ('artwork' in f) expect(f.artwork, `${id}/${f.id}`).toBe('none');
+    }
     const q = clone(loadRaw('morumbi')) as any;
     const em = q.features.find((f: any) => f.kind === 'emblem');
-    em.artwork = 'none';
-    delete em.artworkDecision;
+    em.artwork = 'owner-authorized-fan-rendition';
+    expect(errors(q).some((m) => m.includes('decisão registrada'))).toBe(true);
+    em.artworkDecision = 'ADR-XXX';
     expect(errors(q)).toEqual([]);
-    const r = clone(loadRaw('morumbi')) as any;
-    r.features.find((f: any) => f.kind === 'emblem').artwork = 'official-file';
-    expect(validateVenuePack(r).pack).toBeNull();
+    em.artwork = 'official-file';
+    expect(validateVenuePack(q).pack).toBeNull();
   });
   it('pintura de piso (LiDAR) não invade a área de jogo nem a pista', () => {
     const hl = pack.field.lengthM / 2, hw = pack.field.widthM / 2;
@@ -176,26 +174,46 @@ describe('elementos complementares (features)', () => {
   });
 });
 
-describe('entorno (contexto OSM)', () => {
-  const raw = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', '..', 'venues', 'morumbi', 'context.json'), 'utf8'));
-  it('valida no contrato e traz atribuição ODbL', () => {
-    const ctx = VenueContext.parse(raw);
-    expect(ctx.attribution).toMatch(/OpenStreetMap/);
-    expect(ctx.areas.some((a) => a.kind === 'pool')).toBe(true);
-    expect(ctx.areas.some((a) => a.kind === 'club')).toBe(true);
-    expect(ctx.roads.some((r) => r.name === 'Avenida Giovanni Gronchi')).toBe(true);
+describe('entorno: um arquivo por licença (ADR-031)', () => {
+  const file = (n: string) => JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', '..', 'venues', 'morumbi', n), 'utf8'));
+  const streets = ContextStreets.parse(file('context-osm.json'));
+  const surface = ContextSurface.parse(file('context-surface.json'));
+  it('arquivo do OSM: ODbL, atribuição e nenhuma edificação nem dado do LiDAR', () => {
+    expect(streets.license).toBe('ODbL-1.0');
+    expect(streets.attribution).toMatch(/OpenStreetMap/);
+    expect(streets.areas.some((a) => a.kind === 'pool')).toBe(true);
+    expect(streets.areas.some((a) => a.kind === 'club')).toBe(true);
+    expect(streets.roads.some((r) => r.name === 'Avenida Giovanni Gronchi')).toBe(true);
+    expect(streets.areas.filter((a) => a.kind === 'building' || a.source === 'lidar' || a.roofColor)).toEqual([]);
+    expect(JSON.stringify(streets)).not.toMatch(/geosampa|SMUL|terrain/i);
+  });
+  it('arquivo do LiDAR: CC BY-SA 4.0, atribuição e nenhum objeto do OSM', () => {
+    expect(surface.license).toBe('CC-BY-SA-4.0');
+    expect(surface.attribution).toMatch(/SMUL-PMSP-PRODAM/);
+    expect(surface.buildings.length).toBeGreaterThan(1400);
+    expect(surface.trees.length).toBeGreaterThan(2000);
+    expect(JSON.stringify(surface)).not.toMatch(/"osm"|way\/\d|relation\/\d/);
+    expect(ContextSurface.safeParse({ ...surface, buildings: [{ kind: 'building', osm: 'way/1', polygonXZ: [[0, 0], [1, 0], [1, 1]] }] }).success).toBe(false);
+  });
+  it('junção: edificações vêm todas de uma fonte só', () => {
+    const osmB = { kind: 'building' as const, osm: 'way/1', polygonXZ: [[0, 0], [1, 0], [1, 1]] as [number, number][] };
+    const withOsm = { ...streets, areas: [...streets.areas, osmB] };
+    const merged = mergeContext(withOsm, surface);
+    expect(merged.areas.filter((a) => a.kind === 'building')).toEqual(surface.buildings);
+    expect(merged.attributions).toEqual([streets.attribution, surface.attribution]);
+    // sem LiDAR, as do OSM continuam
+    expect(mergeContext(withOsm, null).areas.filter((a) => a.kind === 'building')).toEqual([osmB]);
+    expect(() => mergeContext(streets, { ...surface, venueId: 'outro' })).toThrow(/estádios diferentes/);
   });
   it('orientação: Av. Jules Rimet a leste (+X) e piscinas do clube ao sul (−Z)', () => {
-    const ctx = VenueContext.parse(raw);
-    const jr = ctx.roads.filter((r) => r.name === 'Avenida Jules Rimet').flatMap((r) => r.pathXZ);
+    const jr = streets.roads.filter((r) => r.name === 'Avenida Jules Rimet').flatMap((r) => r.pathXZ);
     const closest = jr.reduce((a, b) => (Math.hypot(...a) < Math.hypot(...b) ? a : b));
     expect(closest[0]).toBeGreaterThan(0);
-    const pools = ctx.areas.filter((a) => a.kind === 'pool').map((a) => a.polygonXZ[0]!);
+    const pools = streets.areas.filter((a) => a.kind === 'pool').map((a) => a.polygonXZ[0]!);
     expect(pools.every((p) => p[1] < 0)).toBe(true);
   });
   it('não duplica o estádio nem o gramado principal', () => {
-    const ctx = VenueContext.parse(raw);
-    const osm = new Set(ctx.areas.map((a) => a.osm));
+    const osm = new Set(streets.areas.map((a) => a.osm));
     for (const id of ['way/715674760', 'way/457901486', 'way/715674754']) expect(osm.has(id)).toBe(false);
   });
 });

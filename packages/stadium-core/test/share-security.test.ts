@@ -18,8 +18,8 @@ describe('revisão de segurança das entradas — links compartilháveis', () =>
     expect(!r2.ok && r2.error).toBe('Versão de link não suportada (2).');
   });
 
-  it('propriedade: decodeShare nunca lança, e avisos não carregam texto livre do link', () => {
-    fc.assert(fc.property(fc.string({ maxLength: 600 }), (s) => {
+  it('propriedade: decodeShare nunca lança, e avisos não carregam texto livre do link', async () => {
+    await fc.assert(fc.property(fc.string({ maxLength: 600 }), (s) => {
       const r = decodeShare(s, current);
       const msgs = r.ok ? r.warnings : [r.error];
       for (const m of msgs) {
@@ -30,9 +30,9 @@ describe('revisão de segurança das entradas — links compartilháveis', () =>
     }), { numRuns: 2000 });
   });
 
-  it('propriedade: campos forjados com chaves arbitrárias só produzem estado nos formatos esperados', () => {
+  it('propriedade: campos forjados com chaves arbitrárias só produzem estado nos formatos esperados', async () => {
     const field = fc.oneof(fc.string({ maxLength: 40 }), fc.constantFrom('constructor', '__proto__', 'toString', '1e9', 'NaN', '-1', '90', 'seated'));
-    fc.assert(fc.property(field, field, field, field, (pos, post, fov, t) => {
+    await fc.assert(fc.property(field, field, field, field, (pos, post, fov, t) => {
       const q = new URLSearchParams({ v: '1', venue: 'morumbi', pack: '0.6.0', layout: 'futebol', pos, post, fov, t });
       const r = decodeShare(`#${q}`, current);
       if (!r.ok) return;

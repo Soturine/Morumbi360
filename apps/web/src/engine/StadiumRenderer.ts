@@ -7,12 +7,15 @@ import { CameraController } from './controls.ts';
 import { pickRay, type PickResult } from './picking.ts';
 import { createFieldRoot, fieldToWorld, worldToField } from './frame.ts';
 import { buildPitch, buildTrack } from './build/pitch.ts';
-import { buildFacade, buildGround, buildTiers, sectorOutline } from './build/structure.ts';
-import { CrowdLayer, SeatLayer } from './build/seats.ts';
-import { buildContext, buildFeatures, type FeatureGroup } from './build/features.ts';
+import { buildApron, buildFacade, buildGround, buildTiers, sectorOutline } from './build/structure.ts';
+import { CrowdLayer, FAR_DETAIL_M, SeatLayer } from './build/seats.ts';
+import { buildContext, buildFeatures, contextLabels, type FeatureGroup } from './build/features.ts';
 import { terrainHeight, type Gate, type VenueContext } from '@m360/stadium-core';
 import { FlagLayer, MatchSim } from './build/match.ts';
 import { CloudDome } from './build/sky.ts';
+import { SkyEnvironment } from './build/environment.ts';
+import { LabelLayer } from './build/labels.ts';
+import { segmentHit } from '@m360/stadium-core';
 
 export type QualityLevel = 'baixa' | 'media' | 'alta';
 
@@ -28,6 +31,9 @@ const QUALITY: Record<QualityLevel, { dpr: number; shadows: number; seatStride: 
   alta: { dpr: 2, shadows: 4096, seatStride: 1, crowdMax: 60000 },
 };
 
+/** Abaixo de 10 quadros por segundo, jogadores e bandeiras param (ADR-042). */
+const SLOW_FRAME_MS = 100;
+
 /**
  * Adaptador de renderização. Não guarda estado de negócio: recebe comandos da UI
  * (seleção, pose, cenário) e emite eventos (pick, hover, falhas).
@@ -40,8 +46,10 @@ export class StadiumRenderer {
   readonly camera = new THREE.PerspectiveCamera(50, 1, 0.1, 3000);
   readonly controls: CameraController;
   private readonly sun = new THREE.DirectionalLight(0xffffff, 2.2);
-  private readonly hemi = new THREE.HemisphereLight(0xcfe3ff, 0x3a3a30, 0.9);
-  private readonly nightLight = new THREE.DirectionalLight(0xf4f7ff, 0);
+  private readonly floods: THREE.SpotLight[] = [];
+  private readonly sky: SkyEnvironment;
+  private labels: LabelLayer | null = null;
+  private showLabels = true;
   private readonly clouds = new CloudDome();
   private seats: SeatLayer | null = null;
   private crowd: CrowdLayer | null = null;
@@ -57,7 +65,12 @@ export class StadiumRenderer {
   private simTime = 0;
   private quality: QualityLevel = 'media';
   private animateSim = false;
-  private frameTimes: number[] = [];
+  /** Quadros lentos seguidos em que só a animação decorativa pediu desenho; `animPaused` a interrompe. */
+  private slowIdleFrames = 0;
+  private animPaused = false;
+  private shadowsDirty = true;
+  private simFrame = 0;
+  private farDetail = false;
   private disposed = false;
   onPick: (p: PickResult | null) => void = () => {};
   onHover: (p: PickResult | null) => void = () => {};
@@ -68,14 +81,15 @@ export class StadiumRenderer {
   constructor(readonly canvas: HTMLCanvasElement, private readonly venue: LoadedVenue, quality: QualityLevel) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
-    this.scene.background = new THREE.Color('#9cc3e6');
-    this.scene.fog = new THREE.Fog('#9cc3e6', 700, 2200);
+    this.scene.fog = new THREE.Fog('#c9dcea', 500, 2300);
+    this.sky = new SkyEnvironment(this.renderer, this.scene);
     this.controls = new CameraController(this.camera, canvas);
-    this.controls.onChange = () => this.invalidate();
-    this.scene.add(this.hemi, this.sun, this.sun.target, this.nightLight, this.nightLight.target, this.world, this.clouds.mesh);
+    this.controls.onChange = () => { this.needsRender = true; }; // só a câmera mudou: as sombras continuam valendo
+    this.renderer.shadowMap.autoUpdate = false;
+    this.scene.add(this.sky.mesh, this.sun, this.sun.target, this.world, this.clouds.mesh);
     this.marker = new THREE.Mesh(new THREE.ConeGeometry(1.2, 3, 16), new THREE.MeshBasicMaterial({ color: '#ffd23f', depthTest: false }));
     this.marker.rotation.x = Math.PI;
     this.marker.renderOrder = 20;
@@ -101,22 +115,32 @@ export class StadiumRenderer {
     this.world.add(this.features.group);
     this.match = new MatchSim(pack.field.lengthM, pack.field.widthM);
     this.world.add(this.match.group);
-    // bandeiras ilustrativas no nível superior atrás dos gols
+    // Bandeiras ilustrativas na última fileira do nível superior, atrás dos gols: ninguém senta atrás delas.
+    // Antes ficavam na fileira 8 e tapavam o campo de quem estava mais acima, sem entrar no cálculo de visão.
     const spots: { x: number; y: number; z: number; yaw: number; color: string }[] = [];
     const sup = [...model.levels].sort((a, b) => b.order - a.order)[0];
     if (sup) {
-      const colors = ['#c8102e', '#ffffff', '#111111'];
+      const colors = ['#c8102e', '#ffffff', '#1c1c1e'];
       [0, 0.5].forEach((t0, side) => {
-        for (let k = -2; k <= 2; k++) {
+        for (let k = -4; k <= 4; k++) {
           const t = (t0 + k * 0.012 + 1) % 1;
-          const row = Math.min(sup.profile.rows, 8);
-          const p = model.rowPoint(sup.id, row, t);
-          spots.push({ x: p[0], y: sup.profile.startHeightM + 8 * sup.profile.riserM + 2.5, z: p[1], yaw: side ? Math.PI : 0, color: colors[(k + 5) % 3]! });
+          const p = model.rowPoint(sup.id, sup.profile.rows, t);
+          spots.push({ x: p[0], y: sup.profile.startHeightM + (sup.profile.rows - 1) * sup.profile.riserM + 2.6, z: p[1], yaw: side ? Math.PI : 0, color: colors[(k + 6) % 3]! });
         }
       });
     }
     this.flags = new FlagLayer(spots);
     this.world.add(this.flags.group);
+    // refletores: uma luz por treliça do pack, apontada para o gramado (fotometria ilustrativa, sem dados reais)
+    for (const f of pack.features ?? []) {
+      if (f.kind !== 'light-rig') continue;
+      const mid = f.pathXZ[Math.floor(f.pathXZ.length / 2)]!;
+      const light = new THREE.SpotLight(0xf3f6ff, 0, 245, 1.12, 0.55, 0);
+      light.position.copy(fieldToWorld([mid[0], f.heightM, mid[1]]));
+      light.target.position.copy(fieldToWorld([-mid[0] * 0.12, 0, 0]));
+      this.floods.push(light);
+      this.scene.add(light, light.target);
+    }
   }
 
   /** Entorno (OSM) carregado sob demanda; não afeta métricas. */
@@ -126,10 +150,18 @@ export class StadiumRenderer {
       this.contextGroup.traverse((o) => { if (o instanceof THREE.Mesh || o instanceof THREE.Sprite) { o.geometry.dispose(); disposeMaterial(o.material); } });
       this.contextGroup = null;
     }
+    if (this.labels) {
+      this.world.remove(this.labels.group);
+      this.labels.dispose();
+      this.labels = null;
+    }
     const plain = this.scene.getObjectByName('ground-outside');
     if (ctx) {
       this.contextGroup = buildContext(ctx, gates);
+      if (ctx.terrain) this.contextGroup.add(buildApron(this.venue.model, (x, z) => terrainHeight(ctx.terrain!, x, z)));
       this.world.add(this.contextGroup);
+      this.labels = new LabelLayer(contextLabels(ctx, gates), (a, b) => segmentHit(this.venue.bvh, worldToField(a), worldToField(b), 0.01) !== null);
+      this.world.add(this.labels.group);
       // com relevo, a planície de fundo desce abaixo do ponto mais baixo da grade (vira só o horizonte)
       if (plain && ctx.terrain) plain.position.y = Math.min(...ctx.terrain.heightsDm) / 10 - 1.5;
       const ter = ctx.terrain;
@@ -138,11 +170,14 @@ export class StadiumRenderer {
       if (plain) plain.position.y = -0.1;
       this.controls.groundAt = null;
     }
+    this.precompileOtherLighting(); // os materiais do entorno chegam depois dos do estádio
     this.invalidate();
   }
 
   setQuality(q: QualityLevel) {
     this.quality = q;
+    this.animPaused = false; // com outra qualidade a máquina pode dar conta
+    this.slowIdleFrames = 0;
     const cfg = QUALITY[q];
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cfg.dpr));
     this.renderer.shadowMap.enabled = cfg.shadows > 0;
@@ -163,6 +198,7 @@ export class StadiumRenderer {
       this.seats.dispose();
     }
     this.seats = new SeatLayer(this.venue.seats, this.venue.model.levels.length, cfg.seatStride);
+    this.seats.setFar(this.farDetail);
     this.world.add(this.seats.group);
     this.scene.traverse((o) => { if (o instanceof THREE.Mesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) m.needsUpdate = true; });
     this.invalidate();
@@ -176,7 +212,8 @@ export class StadiumRenderer {
     this.invalidate();
   }
 
-  invalidate() { this.needsRender = true; }
+  /** Algo na cena mudou: redesenha o quadro e o mapa de sombras. */
+  invalidate() { this.needsRender = true; this.shadowsDirty = true; }
 
   /** Ilumina por posição solar calculada (data/hora local do venue). */
   setEnvironment(whenLocal: string) {
@@ -190,21 +227,36 @@ export class StadiumRenderer {
     const day = THREE.MathUtils.smoothstep(el, -4, 8);
     this.sun.position.copy(fieldToWorld([d[0] * 500, d[1] * 500, d[2] * 500]));
     this.sun.target.position.set(0, 0, 0);
-    this.sun.intensity = 2.6 * day;
+    this.sun.intensity = 4 * day * THREE.MathUtils.smoothstep(el, -1, 6);
     const warm = THREE.MathUtils.smoothstep(el, 0, 20);
-    this.sun.color.setRGB(1, 0.72 + 0.28 * warm, 0.5 + 0.5 * warm);
-    const sky = new THREE.Color('#0b1426').lerp(new THREE.Color(warm < 0.6 ? '#f0a46a' : '#9cc3e6'), day).lerp(new THREE.Color('#9cc3e6'), warm * day);
-    this.scene.background = sky;
-    (this.scene.fog as THREE.Fog).color.copy(sky);
-    this.hemi.intensity = 0.25 + 0.75 * day;
-    // iluminação de jogo noturna ilustrativa (disposição real dos refletores não modelada)
-    this.nightLight.intensity = 1.6 * (1 - day);
+    this.sun.color.setRGB(1, 0.72 + 0.25 * warm, 0.48 + 0.44 * warm);
+    const { horizon } = this.sky.update({ day, warm, sunDir: this.sun.position.clone().normalize() });
+    (this.scene.fog as THREE.Fog).color.copy(horizon);
+    this.scene.environmentIntensity = 0.95 + 0.9 * (1 - day);
+    // luz apagada sai da cena: com intensidade zero ela ainda custaria em cada pixel
+    for (const f of this.floods) { f.intensity = 2.1 * (1 - day); f.visible = day < 1; }
+    this.precompileOtherLighting();
     this.features?.setNight(day < 0.3);
     this.clouds.setDaylight(day);
-    this.nightLight.position.copy(fieldToWorld([0, 300, 60]));
-    this.renderer.toneMappingExposure = 0.9 + 0.25 * (1 - day);
+    this.renderer.toneMappingExposure = 1.02 + 0.4 * (1 - day);
     this.invalidate();
     return sp;
+  }
+
+  private precompile: ReturnType<typeof setTimeout> | undefined;
+  /**
+   * O número de luzes faz parte do shader. Compila em segundo plano a versão com sol e holofotes juntos (o anoitecer),
+   * para arrastar a barra de horário não travar a tela.
+   */
+  private precompileOtherLighting() {
+    clearTimeout(this.precompile);
+    this.precompile = setTimeout(() => {
+      if (this.disposed || !this.floods.length || this.renderer.getContext().isContextLost()) return;
+      const lights = this.floods, was = lights.map((l) => l.visible);
+      for (const l of lights) l.visible = true;
+      this.renderer.compile(this.scene, this.camera);
+      lights.forEach((l, i) => { l.visible = was[i]!; });
+    }, 2500);
   }
 
   /** Nuvens ilustrativas (sem clima real). */
@@ -213,9 +265,15 @@ export class StadiumRenderer {
     this.invalidate();
   }
 
+  setLabels(on: boolean) {
+    this.showLabels = on;
+    this.invalidate();
+  }
+
   setScenario(opts: { crowdDensity: number; standing: boolean; match: boolean; flags: boolean; hiddenLevels: Set<number>; excludeNear?: Vec3 | null }) {
     if (!this.crowd) {
       this.crowd = new CrowdLayer(this.venue.seats);
+      this.crowd.setFar(this.farDetail);
       this.world.add(this.crowd.group);
     }
     this.crowd.update(opts.crowdDensity, opts.standing, QUALITY[this.quality].crowdMax, opts.hiddenLevels, opts.excludeNear ? { x: opts.excludeNear[0], y: opts.excludeNear[1], z: opts.excludeNear[2], r: 0.75 } : null);
@@ -305,12 +363,17 @@ export class StadiumRenderer {
     cam.lookAt(fieldToWorld([pose.eye[0] + f[0]!, pose.eye[1] + f[1]!, pose.eye[2] + f[2]!]));
     const marker = this.marker.visible;
     this.marker.visible = false;
+    if (this.labels) this.labels.group.visible = false;
     const size = new THREE.Vector2();
     this.renderer.getSize(size);
     const dpr = this.renderer.getPixelRatio();
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(width, height, false);
+    this.seats?.setFar(false); // a vista é de dentro da arquibancada, mesmo com a câmera principal longe
+    this.crowd?.setFar(false);
     this.renderer.render(this.scene, cam);
+    this.seats?.setFar(this.farDetail);
+    this.crowd?.setFar(this.farDetail);
     const url = this.canvas.toDataURL('image/jpeg', 0.85);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(size.x, size.y, false);
@@ -340,29 +403,49 @@ export class StadiumRenderer {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(this.loop);
     const now = performance.now();
-    const dt = Math.min(0.1, (now - this.last) / 1000);
+    const gap = now - this.last;
+    const dt = Math.min(0.1, gap / 1000);
     this.last = now;
     const moving = this.controls.update(now, dt);
-    if (this.animateSim && !this.controls.reducedMotion) {
+    const animating = this.animateSim && !this.controls.reducedMotion && !this.animPaused;
+    if (animating && !moving && !this.needsRender) {
+      this.slowIdleFrames = gap > SLOW_FRAME_MS ? this.slowIdleFrames + 1 : 0;
+      if (this.slowIdleFrames >= 6) this.animPaused = true; // enfeite não pode travar o painel de quem tem máquina lenta
+    }
+    if (animating) {
       this.simTime += dt;
       this.match?.step(dt);
       this.flags?.step(this.simTime);
     }
-    if (!(moving || this.needsRender || (this.animateSim && !this.controls.reducedMotion))) return;
+    if (!(moving || this.needsRender || animating)) return;
     this.needsRender = false;
+    // o sol não anda entre quadros; com jogadores e bandeiras em movimento, 1 quadro em 4 basta para as sombras deles
+    if (this.shadowsDirty || (animating && ++this.simFrame % 4 === 0)) {
+      this.renderer.shadowMap.needsUpdate = true;
+      this.shadowsDirty = false;
+    }
+    const far = this.controls.mode === 'orbit' && !this.controls.inTransition && this.camera.position.length() > FAR_DETAIL_M;
+    if (far !== this.farDetail) {
+      this.farDetail = far;
+      this.seats?.setFar(far);
+      this.crowd?.setFar(far);
+    }
+    // plano próximo maior fora do assento: mais precisão de profundidade nas pinturas e placas vistas de longe
+    const near = this.controls.mode === 'seat' || this.controls.inTransition ? 0.1 : 2;
+    if (this.camera.near !== near) {
+      this.camera.near = near;
+      this.camera.updateProjectionMatrix();
+    }
+    this.labels?.update(this.camera, this.canvas.clientWidth, this.canvas.clientHeight, this.showLabels && this.controls.mode === 'orbit');
     const t0 = performance.now();
     this.renderer.render(this.scene, this.camera);
     const frameMs = performance.now() - t0;
-    this.frameTimes.push(dt * 1000);
-    if (this.frameTimes.length > 120) this.frameTimes.shift();
     this.onFrame({ drawCalls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles, frameMs });
   };
 
-  /** Intervalos recentes entre frames renderizados (ms) — base para benchmark B02. */
-  recentFrameIntervals(): number[] { return [...this.frameTimes]; }
-
   dispose() {
     this.disposed = true;
+    clearTimeout(this.precompile);
     cancelAnimationFrame(this.raf);
     this.canvas.removeEventListener('webglcontextlost', this.onLost);
     this.canvas.removeEventListener('webglcontextrestored', this.onRestored);
@@ -370,6 +453,8 @@ export class StadiumRenderer {
     this.canvas.removeEventListener('pointermove', this.onPointerMove);
     this.controls.dispose();
     this.clouds.dispose();
+    this.labels?.dispose();
+    this.sky.dispose();
     this.seats?.dispose();
     this.crowd?.dispose();
     this.match?.dispose();

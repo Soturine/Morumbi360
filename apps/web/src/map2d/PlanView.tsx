@@ -4,6 +4,8 @@ import {
 } from '@m360/stadium-core';
 import { useVenue } from '../app/context.tsx';
 import { useApp } from '../state/store.ts';
+import { confidenceLabel } from '../components/common.tsx';
+import { levelShort, t } from '../i18n/index.ts';
 
 const path = (pts: readonly Vec2[]) => 'M' + pts.map(([x, z]) => `${x.toFixed(2)},${(-z).toFixed(2)}`).join('L') + 'Z';
 const line = (pts: readonly Vec2[]) => 'M' + pts.map(([x, z]) => `${x.toFixed(2)},${(-z).toFixed(2)}`).join('L');
@@ -69,25 +71,25 @@ export function PlanView({ compact = false, onActivateSector }: { compact?: bool
   };
 
   return (
-    <div className="plan" style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)', gap: 6 }}>
-      <div className="row" role="group" aria-label="Nível exibido na planta">
+    <div className="plan" style={{ height: '100%', minHeight: 0, display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)', gap: 8 }}>
+      <div className="segmented" role="group" aria-label={t('Nível exibido na planta')}>
         {levels.map((l) => (
-          <button key={l.id} className="btn small" aria-pressed={activeLevel === l.id} onClick={() => { setLevelId(l.id); useApp.setState({ selectedLevelId: l.id }); }}>
-            {compact ? l.name.split(' ')[1] ?? l.name : l.name}
+          <button key={l.id} aria-pressed={activeLevel === l.id} onClick={() => { setLevelId(l.id); useApp.setState({ selectedLevelId: l.id }); }}>
+            {compact ? levelShort(l.name) : t(l.name)}
           </button>
         ))}
       </div>
-      <svg viewBox={vb} role="group" aria-label={`Planta do ${pack.name}. Norte do layout para cima.`} preserveAspectRatio="xMidYMid meet">
-        <path d={path(geom.outer)} fill="#24272e" stroke="#4b505b" strokeWidth={1} />
-        <path d={path(geom.inner)} fill="#1b1d22" stroke="#3a3f49" strokeWidth={0.6} />
+      <svg viewBox={vb} role="group" aria-label={t('Planta do {s}. Norte para cima.', { s: pack.name })} preserveAspectRatio="xMidYMid meet">
+        <path d={path(geom.outer)} className="pl-outer" strokeWidth={1} />
+        <path d={path(geom.inner)} className="pl-inner" strokeWidth={0.6} />
         {levels.filter((l) => l.id !== activeLevel).map((l) => (
-          <path key={l.id} d={path(geom.levels[l.id]!)} fill="none" stroke="#3a3f49" strokeDasharray="2 2" strokeWidth={0.5} />
+          <path key={l.id} d={path(geom.levels[l.id]!)} fill="none" className="pl-ghost" strokeDasharray="2 2" strokeWidth={0.5} />
         ))}
-        <path d={path(geom.levels[activeLevel]!)} fill="#3a1a1d" stroke="#5c2a2f" strokeWidth={0.6} />
+        <path d={path(geom.levels[activeLevel]!)} className="pl-level" strokeWidth={0.6} />
         {geom.trackO && geom.trackI && (
-          <path d={path(geom.trackO) + path(geom.trackI)} fill="#6e3027" fillRule="evenodd" opacity={0.85} />
+          <path d={path(geom.trackO) + path(geom.trackI)} className="pl-track" fillRule="evenodd" opacity={0.85} />
         )}
-        <rect x={-hw} y={-hl} width={hw * 2} height={hl * 2} fill="#2f7d32" stroke="#fff" strokeWidth={0.5} />
+        <rect x={-hw} y={-hl} width={hw * 2} height={hl * 2} className="pl-pitch" stroke="#fff" strokeWidth={0.5} />
         <line x1={-hw} y1={0} x2={hw} y2={0} stroke="#fff" strokeWidth={0.4} />
         <circle cx={0} cy={0} r={9.15} fill="none" stroke="#fff" strokeWidth={0.4} />
         {geom.sectors.filter(({ s, poly }) => poly && s.levelId === activeLevel).map(({ s, poly }) => {
@@ -96,16 +98,13 @@ export function PlanView({ compact = false, onActivateSector }: { compact?: bool
           return (
             <path
               key={s.id}
-              className="sector"
+              className={`sector${isSel ? ' sel' : isHover ? ' hov' : ''}`}
               d={path(poly!)}
-              fill={isSel ? '#ffd23f' : isHover ? '#ff7a59' : '#b3131f'}
-              fillOpacity={isSel ? 0.85 : 0.6}
-              stroke="#0d0e11"
-              strokeWidth={0.8}
+              strokeWidth={1.4}
               tabIndex={0}
               role="button"
               aria-pressed={isSel}
-              aria-label={`${s.name}${s.sponsorAlias ? ` (${s.sponsorAlias})` : ''}. Geometria ${s.geometryEvidence.confidence === 'ESTIMATED' ? 'estimada' : s.geometryEvidence.confidence.toLowerCase()}.`}
+              aria-label={`${s.name}${s.sponsorAlias ? ` (${s.sponsorAlias})` : ''}. ${t('Geometria: {c}.', { c: confidenceLabel(s.geometryEvidence.confidence).toLowerCase() })}`}
               onClick={() => { selectSector(s.id, s.levelId); onActivateSector?.(s.id); }}
               onKeyDown={(e) => onKey(e, s.id)}
               onMouseEnter={() => setHover(s.id)}
@@ -119,25 +118,25 @@ export function PlanView({ compact = false, onActivateSector }: { compact?: bool
         })}
         {!compact && frontages.map((f) => (
           <g key={f.key} className="gate-frontage">
-            <path d={line(f.line)} fill="none" stroke="#5aa9e6" strokeWidth={1.2} strokeDasharray="3 2" opacity={0.8}>
-              <title>{`${f.labels.join(', ')}: ${f.street}. Posição exata desconhecida; o portão fica em algum ponto deste trecho.`}</title>
+            <path d={line(f.line)} fill="none" className="pl-front" strokeWidth={1.2} strokeDasharray="3 2" opacity={0.8}>
+              <title>{t('{l}: {s}. Posição exata desconhecida; fica em algum ponto deste trecho.', { l: f.labels.join(', '), s: f.street })}</title>
             </path>
-            <text x={f.at[0]} y={-f.at[1] - 4} fontSize={6.5} textAnchor="middle" fill="#9fd0f5">{f.labels.map((l) => l.replace('Portão ', 'P')).join(' · ')} (trecho)</text>
+            <text x={f.at[0]} y={-f.at[1] - 4} fontSize={6.5} textAnchor="middle" className="pl-gate">{f.labels.map((l) => l.replace('Portão ', 'P')).join(', ')} {t('(trecho)')}</text>
           </g>
         ))}
         {!compact && pack.gates.filter((g) => g.positionXZ).map((g) => (
           <g key={g.id} transform={`translate(${g.positionXZ![0]},${-g.positionXZ![1]})`}>
-            <circle r={3} fill="#5aa9e6" stroke="#fff" strokeWidth={0.6} />
-            <text y={-5} fontSize={7} textAnchor="middle" fill="#e6edf5">{g.label.replace('Portão ', 'P')}</text>
+            <circle r={3} className="pl-dot" strokeWidth={0.6} />
+            <text y={-5} fontSize={7} textAnchor="middle" className="pl-gate">{g.label.replace('Portão ', 'P')}</text>
           </g>
         ))}
         {pos && (
           <g transform={`translate(${pos.floor[0]},${-pos.floor[2]})`} aria-hidden="true">
-            <circle r={compact ? 5 : 3.5} fill="#ffd23f" stroke="#000" strokeWidth={1} />
+            <circle r={compact ? 5 : 3.5} className="pl-you" strokeWidth={1} />
           </g>
         )}
         <g transform={`translate(${Math.min(...xs) + 4},${-Math.max(...zs) + 6})`} aria-hidden="true">
-          <text fontSize={compact ? 12 : 9} fill="#a3a9b3">▲ N (layout)</text>
+          <text fontSize={compact ? 12 : 9} className="pl-north">▲ N</text>
         </g>
       </svg>
     </div>

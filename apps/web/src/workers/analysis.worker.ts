@@ -1,13 +1,16 @@
 /// <reference lib="webworker" />
 import {
-  type BowlModel, type Bvh, type Vec3, buildBowlModel, buildBvh, buildTierMesh, distanceMetrics, enuUpToField,
-  eyeOf, headsInFront, inShadow, resolvePosition, rowCValue, SEATED, solarPosition, STANDING, sunDirectionEnu,
+  type BowlModel, type Bvh, type Vec3, buildBowlModel, buildBvh, buildOcclusionMeshes, distanceMetrics, enuUpToField,
+  eyeOf, headsInFront, inShadow, resolvePosition, rowCValue, SEATED, solarPosition, shiftProfile, STANDING, sunDirectionEnu,
   validateVenuePack, visibility, zonedToUtc, type VenuePack, makePosition,
 } from '@m360/stadium-core';
 import type { GridCell, PositionMetrics, WorkerRequest, WorkerResponse } from './protocol.ts';
 
 let model: BowlModel | null = null;
 let bvh: Bvh | null = null;
+/** Com as placas de dia de jogo; a mesma referência de `bvh` quando o pack não tem placas. */
+let matchBvh: Bvh | null = null;
+const shifted = new Map<string, { model: BowlModel; bvh: Bvh }[]>();
 let pack: VenuePack | null = null;
 // último job por tipo: um pedido novo só cancela loops do mesmo tipo (GAP-07)
 const latest = { position: 0, grid: 0, batch: 0 };
@@ -44,13 +47,17 @@ function computePosition(
   const eye = eyeOf(pos, posture);
   const pose = poseIn ? { eye, ...poseIn } : undefined;
   const vis = visibility(pack.field, bvh, eye, { withConvergence: !light, ...(light ? { nx: 17, nz: 26 } : {}), ...(pose && aspect ? { pose, aspect } : {}) });
-  const crowd = light ? vis : visibility(pack.field, bvh, eye, { nx: 24, nz: 36, dynamicSpheres: headsInFront(model, pos, STANDING) });
+  const coarse = { nx: 24, nz: 36 };
+  const matchday = light || matchBvh === bvh ? null : visibility(pack.field, matchBvh!, eye, coarse).physicalVisibility;
+  const crowd = light ? vis : visibility(pack.field, matchBvh!, eye, { ...coarse, dynamicSpheres: headsInFront(model, pos, STANDING) });
   const sun = sunDir(whenLocal);
   return {
     positionId: pos.id,
     posture: postureId,
     distances: distanceMetrics(pack.field, eye),
     visibility: vis,
+    visibilityRange: light ? null : rangeFor(positionId, pos.levelId, posture, vis.physicalVisibility),
+    visibilityMatchday: matchday,
     visibilityCrowdStanding: crowd.physicalVisibility,
     cValueM: rowCValue(model, pos.levelId, pos.row, pos.t, posture),
     shade: sun ? inShadow(bvh, eye, sun.dir) : null,
@@ -58,6 +65,26 @@ function computePosition(
     shadeTimeline: light ? null : timeline(eye, localToUtc(whenLocal)),
     computeMs: performance.now() - t0,
   };
+}
+
+/** Repete o cálculo com a arquibancada mais baixa e mais alta, na margem do nível de quem olha (malhas criadas no primeiro uso de cada nível). */
+function rangeFor(positionId: string, levelId: string, posture: typeof SEATED, nominal: number): PositionMetrics['visibilityRange'] {
+  let set = shifted.get(levelId);
+  if (!set) {
+    set = ([-1, 1] as const).flatMap((sign) => {
+      const p = shiftProfile(pack!, levelId, sign);
+      if (!p) return [];
+      const m = buildBowlModel(p);
+      return [{ model: m, bvh: buildBvh(buildOcclusionMeshes(m, 192).structure) }];
+    });
+    shifted.set(levelId, set);
+  }
+  if (!set.length) return null;
+  const v = set.flatMap((s) => {
+    const q = resolvePosition(s.model, positionId);
+    return q ? [visibility(pack!.field, s.bvh, eyeOf(q, posture), { nx: 24, nz: 36 }).physicalVisibility] : [];
+  });
+  return { lo: Math.min(nominal, ...v), hi: Math.max(nominal, ...v) };
 }
 
 function timeline(eye: Vec3, utc: Date | null): PositionMetrics['shadeTimeline'] {
@@ -77,7 +104,10 @@ self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
       if (!v.pack) throw new Error('pack inválido no worker');
       pack = v.pack;
       model = buildBowlModel(pack);
-      bvh = buildBvh(buildTierMesh(model, 256));
+      const occ = buildOcclusionMeshes(model, 256);
+      bvh = buildBvh(occ.structure);
+      matchBvh = occ.matchday === occ.structure ? bvh : buildBvh(occ.matchday);
+      shifted.clear();
       post({ type: 'ready', ms: performance.now() - t0 });
       return;
     }

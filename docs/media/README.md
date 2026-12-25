@@ -3,8 +3,9 @@
 Geradas pelo próprio app, sem edição. Para refazer:
 
 1. Gerar o build: `npm run build` em `apps/web`. O preview do Playwright serve o `dist`.
-2. Capturar em `apps/web`: `MEDIA_DIR=<pasta> npx playwright test e2e/media.spec.ts --project=desktop`.
-   - Saem 6 capturas (`01`–`06`, a última com o jogo noturno) e 36 quadros da órbita em `<pasta>/orbit/`.
+2. Capturar em `apps/web`: `MEDIA_DIR=<pasta> npx playwright test e2e/media.spec.ts `.
+   - Desktop: capturas `01`–`07` e 36 quadros da órbita em `<pasta>/orbit/`.
+   - Celular emulado (Pixel 7): capturas `08`–`10`.
 3. Montar o GIF com ffmpeg (520 px, 10 quadros por segundo, 64 cores, ~3,4 MB):
 
    ```sh
@@ -13,6 +14,6 @@ Geradas pelo próprio app, sem edição. Para refazer:
      docs/media/orbita.gif
    ```
 
-4. Copiar as capturas `01`–`06` para esta pasta.
+4. Copiar as capturas `01`–`10` para esta pasta.
 
-Direitos: o escudo e o letreiro só podem aparecer em uso privado (ADR-021). Mapa: © OpenStreetMap contributors (ODbL). Relevo, prédios e árvores: © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (GeoSampa).
+Direitos: o escudo e o letreiro do clube não aparecem (ADR-030). Mapa: © OpenStreetMap contributors (ODbL). Relevo, prédios e árvores: © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (GeoSampa).

@@ -19,7 +19,7 @@ async function tab(page: Page, name: string) {
 test('carrega sem erros, com aviso de projeto não oficial e canvas 3D', async ({ page }) => {
   const errors = await open(page);
   await expect(page.locator('canvas.gl')).toBeVisible();
-  if (!isMobile(page)) await expect(page.getByText('Projeto independente · não oficial')).toBeVisible();
+  if (!isMobile(page)) await expect(page.getByText('Projeto independente, não oficial')).toBeVisible();
   await page.waitForTimeout(1500);
   expect(errors).toEqual([]);
 });
@@ -65,6 +65,7 @@ test('ver de um setor: modo assento, métricas e saída com Esc', async ({ page 
   await expect(tl).toBeVisible();
   await expect(tl.locator('.tl-cell')).toHaveCount(11 + 3);
   await expect(tl.locator('.sr-only')).toHaveText(/\d\d:\d\d.*: (sol|sombra|noite)/);
+  await page.getByText('Como calculamos e qual a margem').click();
   await expect(page.getByText(/Incerteza: o perfil/)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(bar).toBeHidden();
@@ -80,13 +81,87 @@ test('link compartilhável abre a mesma posição; link inválido informa erro',
   await expect(page.getByRole('status').filter({ hasText: 'outro estádio' })).toBeVisible();
 });
 
-test('favorito persiste após recarregar (armazenamento local)', async ({ page }) => {
+test('link de comparação: os dois lugares têm imagem e números', async ({ page }) => {
+  const errors = await open(page, './#v=1&venue=morumbi&pack=0.8.0&layout=futebol-2024&pos=v.terreo.f6.t52000&cmp=v.superior.f17.t25000');
+  await tab(page, 'Comparar');
+  await expect(page.locator('.thumbs img')).toHaveCount(2, { timeout: 30000 });
+  const row = page.getByRole('row', { name: /^Campo visível/ });
+  await expect(row.locator('td.num').nth(0)).toHaveText(/%$/, { timeout: 30000 });
+  await expect(row.locator('td.num').nth(1)).toHaveText(/%$/, { timeout: 30000 });
+  expect(errors).toEqual([]);
+});
+
+test('idioma: segue o navegador, troca em Ajustes e continua após recarregar', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+  await tab(page, 'Ajustes');
+  await page.getByLabel('Idioma').selectOption('en');
+  await expect(page.getByRole('tab', { name: 'Explore' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.reload();
+  await expect(page.getByRole('tab', { name: 'Explore' })).toBeVisible();
+});
+
+test('em 320 px nada transborda e todas as abas cabem na tela', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile', 'só faz sentido no celular');
+  await page.setViewportSize({ width: 320, height: 640 });
+  await open(page);
+  for (const name of ['Explorar', 'Lugar', 'Comparar', 'Recomendar', 'Planejar', 'Fontes', 'Ajustes']) {
+    const b = (await page.getByRole('tab', { name }).boundingBox())!;
+    expect(b.x, name).toBeGreaterThanOrEqual(0);
+    expect(b.x + b.width, name).toBeLessThanOrEqual(320);
+    await tab(page, name);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBeLessThanOrEqual(320);
+    expect(await page.locator('.panel').first().evaluate((e) => e.scrollWidth - e.clientWidth), `painel ${name}`).toBeLessThanOrEqual(0);
+  }
+});
+
+test('atalho de teclado para o painel leva o foco e não vira link compartilhado', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Pular para o painel' });
+  await expect(skip).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('complementary', { name: 'Painel' })).toBeFocused();
+  await expect(page.getByText(/Link sem versão/)).toHaveCount(0);
+  expect(new URL(page.url()).hash).toBe('');
+});
+
+test('máquina lenta: a animação decorativa para e a câmera continua respondendo', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await open(page);
+  await page.waitForFunction(() => ((window as any).__m360?.renderer.renderer.info.render.triangles ?? 0) > 100_000, undefined, { timeout: 60_000 });
+  const frame = () => page.evaluate(() => (window as any).__m360.renderer.renderer.info.render.frame as number);
+  await page.evaluate(() => {
+    const r = (window as any).__m360.renderer;
+    r.setQuality('baixa'); // recomeça a contagem de quadros lentos
+    const draw = r.renderer.render.bind(r.renderer);
+    r.renderer.render = (...a: unknown[]) => { const t = performance.now(); draw(...a); while (performance.now() - t < 130); };
+  });
+  // cada quadro passa a custar 130 ms; sem a pausa, o contador nunca para de subir
+  await expect.poll(async () => { const a = await frame(); await page.waitForTimeout(700); return (await frame()) - a; }, { timeout: 30_000 }).toBe(0);
+  // mexer na câmera continua desenhando
+  const before = await frame();
+  await page.evaluate(() => { (window as any).__m360.renderer.controls.orbitGoal.theta += 0.3; });
+  await expect.poll(frame).toBeGreaterThan(before);
+});
+
+test('favorito persiste após recarregar e some de vez ao remover (armazenamento local)', async ({ page }) => {
   await open(page, './#v=1&venue=morumbi&pack=0.2.0&layout=futebol-2024&pos=v.intermediario.f5.t75000');
   await tab(page, 'Lugar');
   await page.getByRole('button', { name: /Favoritar/ }).click();
   await page.reload();
   await tab(page, 'Planejar');
-  await expect(page.getByText(/fileira 5/)).toBeVisible();
+  const remove = page.getByRole('button', { name: /^Remover .*fileira 5/ });
+  await expect(remove).toHaveCount(1);
+  const saved = () => page.evaluate(() => Object.values(localStorage).join(' ').includes('v.intermediario.f5.t75000'));
+  expect(await saved()).toBe(true);
+  await remove.click();
+  await expect(page.getByText(/Nenhum ainda/)).toBeVisible();
+  expect(await saved()).toBe(false);
+  await page.reload();
+  await tab(page, 'Planejar');
+  await expect(page.getByText(/Nenhum ainda/)).toBeVisible();
 });
 
 test('histórico opcional: desligado por padrão, guarda ao ligar, persiste e some ao desligar', async ({ page }) => {
@@ -204,7 +279,7 @@ test('venue pack importado: carrega só no navegador, recusa arquivo inválido, 
   // pack válido de outro estádio (o oval sintético do repositório)
   const synth = readFileSync(new URL('../../../venues/synthetic-oval/venue.json', import.meta.url));
   await file.setInputFiles({ name: 'oval.venue.json', mimeType: 'application/json', buffer: synth });
-  await expect(page.getByText('Pack importado · não verificado')).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText('Pack importado, não verificado')).toBeVisible({ timeout: 30000 });
   await expect(page.getByRole('alert', { name: 'Pack recusado' })).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => (window as unknown as { __m360: { venue: { pack: { id: string } } } }).__m360.venue.pack.id)).toBe('synthetic-oval');
 
@@ -216,8 +291,40 @@ test('venue pack importado: carrega só no navegador, recusa arquivo inválido, 
   // volta aos dados do projeto
   await tab(page, 'Ajustes');
   await page.getByRole('button', { name: 'Voltar aos dados do projeto' }).click();
-  await expect(page.getByText('Projeto independente · não oficial').first()).toBeAttached({ timeout: 30000 });
+  await expect(page.getByText('Projeto independente, não oficial').first()).toBeAttached({ timeout: 30000 });
   await expect.poll(() => page.evaluate(() => (window as unknown as { __m360: { venue: { pack: { id: string } } } }).__m360.venue.pack.id)).toBe('morumbi');
+  expect(errors).toEqual([]);
+});
+
+test('editor de medidas: rascunho, desfazer, aplicar ao 3D como não verificado e voltar (M12)', async ({ page }) => {
+  const errors = await open(page);
+  await page.waitForFunction(() => !!(window as unknown as { __m360?: unknown }).__m360);
+  const rows = () => page.evaluate(() => (window as unknown as { __m360: { venue: { model: { levelById(id: string): { profile: { rows: number } } } } } }).__m360.venue.model.levelById('superior').profile.rows);
+  const before = await rows();
+  await tab(page, 'Ajustes');
+  await page.getByText('Experimentar outras medidas').click();
+  const editor = page.locator('.pack-editor');
+  await editor.getByRole('group', { name: 'Nível', exact: true }).getByRole('button', { name: 'Superior' }).click();
+  const field = editor.getByLabel('Fileiras');
+  await expect(field).toHaveValue(String(before));
+  await field.fill('500');
+  await field.press('Enter');
+  await expect(editor.getByRole('alert')).toContainText('use um valor de 1 a 80');
+  await field.fill('20');
+  await field.press('Enter');
+  await editor.getByRole('button', { name: 'Desfazer' }).click();
+  await expect(field).toHaveValue(String(before));
+  await editor.getByRole('button', { name: 'Refazer' }).click();
+  await expect(field).toHaveValue('20');
+  expect(await rows()).toBe(before); // o 3D só muda ao aplicar
+  await editor.getByRole('button', { name: 'Aplicar ao 3D' }).click();
+  await expect(page.getByText('Pack importado, não verificado')).toBeVisible({ timeout: 30000 });
+  await expect.poll(rows).toBe(20);
+  // continua no editor, e o histórico sobrevive
+  await editor.getByRole('button', { name: 'Desfazer' }).click();
+  await expect(field).toHaveValue(String(before));
+  await page.getByRole('button', { name: 'Voltar aos dados do projeto' }).click();
+  await expect.poll(rows).toBe(before);
   expect(errors).toEqual([]);
 });
 
@@ -287,7 +394,7 @@ test('recomendação: ranking, orçamento inválido e preço informado pelo usu�
 test('canal oficial abre em nova aba com rel seguro e sem checkout interno', async ({ page }) => {
   await open(page);
   await tab(page, 'Planejar');
-  const link = page.getByRole('link', { name: 'Abrir ↗' }).first();
+  const link = page.getByRole('link', { name: /^Abrir .*↗$/ }).first();
   await expect(link).toHaveAttribute('href', 'https://www.spfcticket.net/');
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAttribute('rel', /noopener/);
@@ -308,7 +415,10 @@ test('Morumbi: grupos em setor sem inventário retornam só região', async ({ p
   await tab(page, 'Explorar');
   await page.locator('ul.list').getByRole('button', { name: /^Arquibancada Oeste/ }).click();
   await tab(page, 'Recomendar');
-  await expect(page.getByText(/só é possível sugerir a região/)).toBeVisible();
+  await expect(page.getByText(/^Arquibancada Oeste: .*só é possível sugerir a região/)).toBeVisible();
+  // nada que pareça lugar marcado, preço ou disponibilidade
+  await expect(page.getByText(/^(Juntos|Dividido):/)).toHaveCount(0);
+  await expect(page.getByText(/total fictício|inventário fictício/)).toHaveCount(0);
 });
 
 test('clique no 3D escolhe uma posição na arquibancada (picking pela BVH do core)', async ({ page }) => {

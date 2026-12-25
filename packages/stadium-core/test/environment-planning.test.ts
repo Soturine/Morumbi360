@@ -95,8 +95,8 @@ describe('recomendação', () => {
     expect(r.message).toMatch(/pesos/);
     expect(r.ranked.map((x) => x.candidate.id)).toEqual(['y', 'z']);
   });
-  it('monotonicidade: melhorar um critério nunca piora o score', () => {
-    fc.assert(fc.property(fc.array(fc.double({ min: 0, max: 1, noNaN: true }), { minLength: 3, maxLength: 8 }), fc.nat({ max: 7 }), (vis, k) => {
+  it('monotonicidade: melhorar um critério nunca piora o score', async () => {
+    await fc.assert(fc.property(fc.array(fc.double({ min: 0, max: 1, noNaN: true }), { minLength: 3, maxLength: 8 }), fc.nat({ max: 7 }), (vis, k) => {
       const i = k % vis.length;
       const base = vis.map((v, j) => cand(`p${j}`, { visibility: v }));
       const s0 = recommend(base, { weights: { visibility: 1 } }).ranked.find((x) => x.candidate.id === `p${i}`)!.score!;
@@ -120,8 +120,8 @@ describe('grupos contíguos', () => {
     expect(r2.options[0]!.segments[0]!.seatIds).toEqual(['A-2', 'A-3', 'A-4']);
     expect(r2.options[0]!.totalMinor).toBe(15000);
   });
-  it('confere com busca exaustiva em segmentos aleatórios', () => {
-    fc.assert(fc.property(fc.array(fc.stringMatching(/^[ox]{1,10}$/), { minLength: 1, maxLength: 5 }), fc.integer({ min: 1, max: 6 }), (rows, size) => {
+  it('confere com busca exaustiva em segmentos aleatórios', async () => {
+    await fc.assert(fc.property(fc.array(fc.stringMatching(/^[ox]{1,10}$/), { minLength: 1, maxLength: 5 }), fc.integer({ min: 1, max: 6 }), (rows, size) => {
       const segs = rows.map((s, i) => seg(`S${i}`, i + 1, s));
       const exists = rows.some((s) => s.includes('o'.repeat(size)));
       const r = findGroupSeats(segs, { size });

@@ -34,8 +34,8 @@ describe('revisão de segurança das entradas — armazenamento local', () => {
     expect(isUserPrice(price('a', PRICE_MAX_MINOR + 1))).toBe(false);
   });
 
-  it('propriedade: todo valor que parseBrlToMinor aceita passa na validação de leitura', () => {
-    fc.assert(fc.property(fc.integer({ min: 0, max: 999_999 }), fc.integer({ min: 0, max: 99 }), (reais, cent) => {
+  it('propriedade: todo valor que parseBrlToMinor aceita passa na validação de leitura', async () => {
+    await fc.assert(fc.property(fc.integer({ min: 0, max: 999_999 }), fc.integer({ min: 0, max: 99 }), (reais, cent) => {
       const s = `${reais.toLocaleString('pt-BR')},${String(cent).padStart(2, '0')}`;
       const v = parseBrlToMinor(s);
       expect(v).not.toBeNull();
@@ -65,8 +65,8 @@ describe('revisão de segurança das entradas — armazenamento local', () => {
     expect(isHistoryEntry({ ...e(0), positionId: 'x'.repeat(65) })).toBe(false);
   });
 
-  it('propriedade: readList nunca lança e só devolve entradas válidas, para qualquer JSON guardado', () => {
-    fc.assert(fc.property(fc.jsonValue(), (v) => {
+  it('propriedade: readList nunca lança e só devolve entradas válidas, para qualquer JSON guardado', async () => {
+    await fc.assert(fc.property(fc.jsonValue(), (v) => {
       g.localStorage!.setItem('m360:v1:prices', JSON.stringify(v));
       const out = readList('prices', isUserPrice, 200);
       expect(out.every(isUserPrice)).toBe(true);

@@ -29,7 +29,7 @@ export function buildPitch(lengthM: number, widthM: number, anisotropy: number):
     for (let k = -Math.ceil(L / 2 / stripeM); k <= Math.ceil(L / 2 / stripeM) + PITCH_STRIPES; k++) {
       const z0 = -lengthM / 2 + k * stripeM;
       if (z0 > L / 2) break;
-      c.fillStyle = ((k % 2) + 2) % 2 ? '#2c7a31' : '#3b9640';
+      c.fillStyle = ((k % 2) + 2) % 2 ? '#3f7a35' : '#4d8c40';
       c.fillRect(0, Z(z0 + stripeM), canvas.width, stripeM * pxPerM + 1);
     }
     // ruído fino de grama (determinístico)
@@ -86,6 +86,7 @@ export function buildPitch(lengthM: number, widthM: number, anisotropy: number):
   g.add(mesh);
   // Traves (7,32 × 2,44 m, Regra 1)
   const postMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+  const netMats = netMaterials();
   for (const s of [1, -1]) {
     const goal = new THREE.Group();
     const r = 0.06;
@@ -101,13 +102,33 @@ export function buildPitch(lengthM: number, widthM: number, anisotropy: number):
     bar.position.set(0, 2.44, 0);
     bar.castShadow = true;
     goal.add(bar);
-    const net = new THREE.Mesh(new THREE.BoxGeometry(7.32, 2.44, 2), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false }));
+    // rede: malha de fios em textura com recorte alfa (a caixa translúcida parecia vidro)
+    const net = new THREE.Mesh(new THREE.BoxGeometry(7.32, 2.44, 2), netMats);
     net.position.set(0, 1.22, s * 1);
     goal.add(net);
     goal.position.z = s * (lengthM / 2);
     g.add(goal);
   }
   return g;
+}
+
+/** Um material por face da caixa (±x, ±y, ±z), com malha de ~20 cm em cada uma. */
+function netMaterials(): THREE.Material[] {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const x = c.getContext('2d');
+  if (x) {
+    x.strokeStyle = '#ffffff';
+    x.lineWidth = 7;
+    x.strokeRect(0, 0, 64, 64);
+  }
+  return ([[2, 2.44], [2, 2.44], [7.32, 2], [7.32, 2], [7.32, 2.44], [7.32, 2.44]] as const).map(([w, h]) => {
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(Math.round(w / 0.2), Math.round(h / 0.2));
+    t.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshStandardMaterial({ map: t, transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide, roughness: 1 });
+  });
 }
 
 /** Faixa entre gramado e arquibancada: pista (contorno OSM) e piso. Estado atual da pista não verificado. */
@@ -126,7 +147,7 @@ export function buildTrack(inner: FourierCurve, outer: FourierCurve): THREE.Mesh
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setIndex(idx);
   geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x8a3b2e, roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xa04f3c, roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
   m.receiveShadow = true;
   m.name = 'track';
   return m;

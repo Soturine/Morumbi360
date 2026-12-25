@@ -76,11 +76,39 @@ test('mídia do README', async ({ page }) => {
   await page.getByRole('button', { name: 'Jogo à tarde (16:00)' }).click();
   await page.waitForTimeout(1500);
 
-  // 7. quadros da órbita para o GIF (só o canvas)
+  // 7. comparação de dois lugares, aberta por link
+  const cmp = await page.context().newPage();
+  await cmp.goto('./#v=1&venue=morumbi&pack=0.8.0&layout=futebol-2024&pos=v.terreo.f4.t25000&cmp=v.superior.f17.t25000');
+  await cmp.locator('.thumbs img').nth(1).waitFor({ timeout: 60000 });
+  await cmp.waitForTimeout(3000);
+  await cmp.screenshot({ path: `${dir}/07-comparar.png` });
+  await cmp.close();
+
+  // 8. quadros da órbita para o GIF (só o canvas)
   const N = 36;
   for (let i = 0; i < N; i++) {
     await orbitTo(page, Math.PI / 2 - 0.25 + (2 * Math.PI * i) / N, 0.95, 360, true);
     await page.waitForTimeout(350);
     await page.locator('canvas.gl').screenshot({ path: `${dir}/orbit/${String(i).padStart(3, '0')}.png` });
   }
+});
+
+test('mídia do README: celular', async ({ page }) => {
+  const dir = process.env.MEDIA_DIR;
+  test.skip(!dir, 'defina MEDIA_DIR para gerar as imagens');
+  test.skip((page.viewportSize()?.width ?? 1000) >= 880, 'só celular');
+  await page.goto('./#v=1&venue=morumbi&pack=0.8.0&layout=futebol-2024&pos=v.superior.f12.t25000');
+  await page.waitForFunction(() => !!(window as unknown as { __m360?: unknown }).__m360);
+  await page.waitForTimeout(4000);
+  await page.screenshot({ path: `${dir}/08-celular-lugar.png` });
+  await page.getByRole('button', { name: 'Ver desta posição' }).click();
+  await page.waitForTimeout(3500);
+  await page.screenshot({ path: `${dir}/09-celular-visao.png` });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.getByRole('button', { name: 'Sair da visão' }).click();
+  const handle = page.getByRole('button', { name: 'Expandir painel' });
+  if (await handle.isVisible().catch(() => false)) await handle.click();
+  await page.getByRole('tab', { name: 'Explorar' }).click();
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: `${dir}/10-celular-escuro.png` });
 });

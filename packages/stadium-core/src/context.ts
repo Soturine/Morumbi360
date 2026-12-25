@@ -3,9 +3,13 @@ import { Evidence } from './contracts.ts';
 
 /**
  * Entorno do estádio (ruas, áreas, edificações) em frame do campo, para orientação visual.
- * Não participa de métricas de visibilidade. Fonte típica: OpenStreetMap (ODbL, atribuição obrigatória).
+ * Não participa de métricas de visibilidade.
+ *
+ * Os dados ficam em DOIS arquivos, um por licença (ADR-031): `ContextStreets` (OpenStreetMap, ODbL) e
+ * `ContextSurface` (relevo, edificações e árvores do LiDAR, CC BY-SA). Cada tipo de dado vem inteiro de uma fonte só.
+ * `mergeContext` junta os dois apenas em memória, para desenhar a cena.
  */
-export const CONTEXT_SCHEMA_VERSION = '1.0.0' as const;
+export const CONTEXT_SCHEMA_VERSION = '2.0.0' as const;
 const XZ = z.tuple([z.number().finite(), z.number().finite()]);
 
 export const ContextRoad = z.object({
@@ -62,9 +66,11 @@ export function terrainHeight(t: ContextTerrain, x: number, z: number): number {
   return (h(ix, iz) * (1 - ax) + h(ix + 1, iz) * ax) * (1 - az) + (h(ix, iz + 1) * (1 - ax) + h(ix + 1, iz + 1) * ax) * az;
 }
 
-export const VenueContext = z.object({
+/** Arquivo 1 (ex.: `context-osm.json`): ruas, áreas e rótulos. */
+export const ContextStreets = z.object({
   schemaVersion: z.literal(CONTEXT_SCHEMA_VERSION),
   venueId: z.string(),
+  license: z.string().min(1),
   attribution: z.string().min(1),
   osmBaseTimestamp: z.string().optional(),
   radiusM: z.number().positive(),
@@ -72,14 +78,50 @@ export const VenueContext = z.object({
   roads: z.array(ContextRoad),
   areas: z.array(ContextArea),
   labels: z.array(ContextLabel),
-  terrain: ContextTerrain.optional(),
-  trees: z.array(ContextTree).optional(),
-  /** Evidência das edificações e árvores quando vêm do LiDAR (o `evidence` geral cobre ruas e áreas OSM). */
-  surfaceEvidence: Evidence.optional(),
-  /** Atribuição das edificações e árvores do LiDAR. */
-  surfaceAttribution: z.string().optional(),
 });
-export type VenueContext = z.infer<typeof VenueContext>;
+export type ContextStreets = z.infer<typeof ContextStreets>;
+
+/** Arquivo 2 (ex.: `context-surface.json`): relevo, edificações e árvores medidos no LiDAR. */
+export const ContextSurface = z.object({
+  schemaVersion: z.literal(CONTEXT_SCHEMA_VERSION),
+  venueId: z.string(),
+  license: z.string().min(1),
+  attribution: z.string().min(1),
+  evidence: Evidence,
+  buildings: z.array(ContextArea.refine((a) => a.kind === 'building' && a.osm === undefined, 'só edificações que não vêm do OSM')),
+  trees: z.array(ContextTree),
+  terrain: ContextTerrain.optional(),
+});
+export type ContextSurface = z.infer<typeof ContextSurface>;
+
+/** Entorno pronto para desenhar (só em memória; nunca é gravado como um arquivo único). */
+export interface VenueContext {
+  readonly venueId: string;
+  readonly attributions: readonly string[];
+  readonly roads: readonly ContextRoad[];
+  readonly areas: readonly ContextArea[];
+  readonly labels: readonly z.infer<typeof ContextLabel>[];
+  readonly terrain?: ContextTerrain;
+  readonly trees?: readonly ContextTree[];
+}
+
+/**
+ * Junta os dois arquivos em memória. Se o arquivo de superfície traz edificações, elas substituem TODAS as do OSM:
+ * misturar as duas fontes no mesmo tipo de dado sairia do caso previsto na diretriz "Collective Database" da OSMF.
+ */
+export function mergeContext(streets: ContextStreets, surface: ContextSurface | null): VenueContext {
+  if (surface && surface.venueId !== streets.venueId) throw new Error(`entorno de estádios diferentes: ${streets.venueId} e ${surface.venueId}`);
+  const areas = surface?.buildings.length ? [...streets.areas.filter((a) => a.kind !== 'building'), ...surface.buildings] : streets.areas;
+  return {
+    venueId: streets.venueId,
+    attributions: [streets.attribution, ...(surface ? [surface.attribution] : [])],
+    roads: streets.roads,
+    areas,
+    labels: streets.labels,
+    ...(surface?.terrain ? { terrain: surface.terrain } : {}),
+    ...(surface?.trees.length ? { trees: surface.trees } : {}),
+  };
+}
 export type ContextTree = z.infer<typeof ContextTree>;
 export type ContextRoad = z.infer<typeof ContextRoad>;
 export type ContextArea = z.infer<typeof ContextArea>;
