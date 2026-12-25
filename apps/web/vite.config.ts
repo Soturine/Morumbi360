@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -14,8 +15,12 @@ function productionHardening(): Plugin {
     },
     generateBundle(_, bundle) {
       const files = Object.keys(bundle).filter((f) => !f.endsWith('.map'));
-      const version = createHash('sha256').update(files.sort().join('|')).digest('hex').slice(0, 12);
-      const assets = ['./', ...files.map((f) => `./${f}`), './manifest.webmanifest', './icon.svg'];
+      // os arquivos do bundle têm hash no nome; os de public/ não, então o conteúdo deles também conta na versão
+      const fixed = ['manifest.webmanifest', 'icon.svg'];
+      const hash = createHash('sha256').update(files.sort().join('|'));
+      for (const f of fixed) hash.update(readFileSync(new URL(`./public/${f}`, import.meta.url)));
+      const version = hash.digest('hex').slice(0, 12);
+      const assets = ['./', ...[...files, ...fixed].map((f) => `./${f}`)];
       const sw = `// Gerado no build. Versão ${version}.
 const CACHE = 'm360-${version}';
 const ASSETS = ${JSON.stringify(assets)};
