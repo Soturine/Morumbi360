@@ -30,20 +30,31 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/media/06-jogo-noturno.png" alt="Jogo noturno"><br><b>🌙 Jogo noturno</b>: refletores, telões, anel de LED e placas acesos.</td>
-    <td width="50%"><img src="docs/media/02-visao-do-lugar.png" alt="Visão do lugar"><br><b>👀 Visão do lugar</b>: a vista na altura dos olhos, com as métricas da posição.</td>
+    <td width="50%"><img src="docs/media/06-jogo-noturno.png" alt="Estádio à noite com refletores, telões e anel de LED acesos"><br><b>🌙 Jogo noturno</b>: refletores, telões, anel de LED e placas acesos.</td>
+    <td width="50%"><img src="docs/media/02-visao-do-lugar.png" alt="Campo visto da Arquibancada Oeste, fileira 17, com as métricas do lugar ao lado"><br><b>👀 Visão do lugar</b>: a vista na altura dos olhos, com as métricas da posição.</td>
   </tr>
   <tr>
-    <td><img src="docs/media/03-mapa-de-sombra.png" alt="Mapa de sombra"><br><b>☀️ Sol e sombra</b>: mapa de calor por assento para a data e a hora do jogo.</td>
-    <td><img src="docs/media/04-recomendacao.png" alt="Recomendação"><br><b>🎯 Recomendação</b>: você escolhe os critérios, e o app explica cada sugestão.</td>
+    <td><img src="docs/media/03-mapa-de-sombra.png" alt="Arquibancadas coloridas por sol e sombra às 16h"><br><b>☀️ Sol e sombra</b>: mapa de calor por assento para a data e a hora do jogo.</td>
+    <td><img src="docs/media/04-recomendacao.png" alt="Critérios com pesos e a lista de setores recomendados"><br><b>🎯 Recomendação</b>: você escolhe os critérios, e o app explica cada sugestão.</td>
   </tr>
   <tr>
-    <td><img src="docs/media/01-visao-geral.png" alt="Visão geral"><br><b>🗺️ Visão geral</b>: estádio, entorno e lista de setores.</td>
-    <td><img src="docs/media/05-planta-2d.png" alt="Planta 2D"><br><b>📐 Planta 2D</b>: sincronizada com o 3D; funciona até sem WebGL.</td>
+    <td><img src="docs/media/01-visao-geral.png" alt="Estádio em 3D visto de cima, com o bairro em volta e a lista de setores"><br><b>🗺️ Visão geral</b>: estádio, entorno e lista de setores.</td>
+    <td><img src="docs/media/05-planta-2d.png" alt="Planta 2D dos setores do nível superior"><br><b>📐 Planta 2D</b>: sincronizada com o 3D; funciona até sem WebGL.</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/media/07-comparar.png" alt="Dois lugares lado a lado: vista, campo visível, faixa de incerteza e distâncias" width="100%"><br><b>⚖️ Comparar</b>: dois lugares com a vista e os números lado a lado, num link que dá para mandar.</td>
   </tr>
 </table>
 
-<sub>Capturas em desktop (1440×900). O conteúdo das telas é ilustrativo, sem anúncios reais. O escudo e o letreiro do clube não são reproduzidos. Mapa e ruas: © OpenStreetMap contributors (ODbL). Relevo, prédios e árvores: © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (GeoSampa).</sub>
+<table>
+  <tr>
+    <td width="33%"><img src="docs/media/08-celular-lugar.png" alt="Celular: painel do lugar com o corte do estádio e a linha de visão"><br><b>📱 Lugar</b></td>
+    <td width="33%"><img src="docs/media/09-celular-visao.png" alt="Celular: vista do campo a partir da Arquibancada Oeste"><br><b>📱 Vista do lugar</b></td>
+    <td width="33%"><img src="docs/media/10-celular-escuro.png" alt="Celular no tema escuro, com um setor aberto na lista"><br><b>📱 Tema escuro</b></td>
+  </tr>
+</table>
+
+<sub>Capturas do app em desktop (1440×900) e em celular emulado (Pixel 7). O conteúdo das telas é ilustrativo, sem anúncios reais. O escudo e o letreiro do clube não são reproduzidos. Mapa e ruas: © OpenStreetMap contributors (ODbL). Relevo, prédios e árvores: © Produzido por SMUL-PMSP-PRODAM - CC-BY-SA (GeoSampa).</sub>
 
 ---
 

@@ -2,7 +2,7 @@
  * Benchmarks de navegador (B02, B03, B04, B06, B07), conforme docs/quality/benchmark-protocol.md.
  * Mede o build de produção (`apps/web/dist`) e grava amostras brutas em docs/quality/benchmarks/browser-<data>-<sha>-<gpu>.json.
  *
- * Uso: npm run build -w @m360/web && node tools/benchmarks/run-browser.ts --gpu discrete|integrated|software [--only B02,B04] [--allow-dirty]
+ * Uso: npm run build -w @m360/web && node tools/benchmarks/run-browser.ts --gpu discrete|integrated|software [--only B02,B04] [--allow-dirty] [--allow-busy]
  *
  * O limite de quadros do navegador fica desligado: mede-se o custo do quadro, não o monitor. O nome da GPU gravado é o que
  * o próprio WebGL informa; SwiftShader (CPU) nunca passa por GPU. Rode um por vez, com a máquina ociosa e na tomada.
@@ -29,6 +29,18 @@ if (!existsSync(join(web, 'dist', 'index.html'))) throw new Error('falta o build
 const sh = (c: string) => execSync(c, { cwd: root, encoding: 'utf8' }).trim();
 const dirty = sh('git status --porcelain -- . ":(exclude)docs" ":(exclude)*.md"') !== ''; // documentação não muda o que é medido
 if (dirty && !process.argv.includes('--allow-dirty')) throw new Error('árvore com alterações: faça commit antes de medir (ou use --allow-dirty para um ensaio, que não é gravado)');
+
+/** Uso total da CPU (%) durante `ms`, sem contar este script, que só espera. */
+const cpuLoad = async (ms = 3000) => {
+  const read = () => os.cpus().reduce((s, c) => { const t = Object.values(c.times).reduce((a, b) => a + b, 0); return { idle: s.idle + c.times.idle, total: s.total + t }; }, { idle: 0, total: 0 });
+  const a = read();
+  await new Promise((r) => setTimeout(r, ms));
+  const b = read();
+  return Math.round(100 * (1 - (b.idle - a.idle) / (b.total - a.total)));
+};
+// a GPU integrada divide memória e energia com a CPU: outro programa pesado distorce a medida
+const loadBefore = await cpuLoad();
+if (loadBefore > 25 && !process.argv.includes('--allow-busy')) throw new Error(`CPU em ${loadBefore}% por outros programas: feche-os antes de medir (ou use --allow-busy; a carga fica registrada)`);
 
 const { chromium } = createRequire(join(web, 'package.json'))('@playwright/test') as typeof import('@playwright/test');
 const PORT = 4195; // 4190 é bloqueada pelos navegadores (lista "bad ports")
@@ -192,10 +204,11 @@ try {
   }
 
   await closeSoon(browser);
+  const loadAfter = await cpuLoad();
   const sha = sh('git rev-parse --short HEAD'), day = new Date().toISOString().slice(0, 10);
   const out = {
     protocol: 'docs/quality/benchmark-protocol.md', commit: sha, dirty, date: new Date().toISOString(), venueVersion: JSON.parse(readFileSync(join(root, 'venues', 'morumbi', 'venue.json'), 'utf8')).packVersion,
-    environment: { gpuRequested: gpu, gpuReported: device, software: /swiftshader|llvmpipe|basic render/i.test(device), cpu: os.cpus()[0]!.model, ramGB: Math.round(os.totalmem() / 2 ** 30), os: `${os.type()} ${os.release()}`, browser: `Chromium ${version} headless`, viewport, dpr: 1 },
+    environment: { gpuRequested: gpu, gpuReported: device, software: /swiftshader|llvmpipe|basic render/i.test(device), cpu: os.cpus()[0]!.model, ramGB: Math.round(os.totalmem() / 2 ** 30), os: `${os.type()} ${os.release()}`, browser: `Chromium ${version} headless`, viewport, dpr: 1, cpuLoadByOthersPct: { before: loadBefore, after: loadAfter } },
     limitations: ['Chromium headless, sem o compositor do monitor', 'Janelas de 3 a 6 s por cenário, menores que os 30 s do protocolo', 'Sem medição de temperatura nem de consumo', 'Não vale para celulares'],
     notRun: { B01: 'instâncias sintéticas: o estádio real (B02) já exercita ~90 mil', B08: 'BLOCKED: precisa de celular físico', B09: 'coberto por E2E (perda de contexto WebGL)' },
     results,

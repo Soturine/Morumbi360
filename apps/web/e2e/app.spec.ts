@@ -116,13 +116,22 @@ test('em 320 px nada transborda e todas as abas cabem na tela', async ({ page },
   }
 });
 
-test('favorito persiste após recarregar (armazenamento local)', async ({ page }) => {
+test('favorito persiste após recarregar e some de vez ao remover (armazenamento local)', async ({ page }) => {
   await open(page, './#v=1&venue=morumbi&pack=0.2.0&layout=futebol-2024&pos=v.intermediario.f5.t75000');
   await tab(page, 'Lugar');
   await page.getByRole('button', { name: /Favoritar/ }).click();
   await page.reload();
   await tab(page, 'Planejar');
-  await expect(page.getByText(/fileira 5/)).toBeVisible();
+  const remove = page.getByRole('button', { name: /^Remover .*fileira 5/ });
+  await expect(remove).toHaveCount(1);
+  const saved = () => page.evaluate(() => Object.values(localStorage).join(' ').includes('v.intermediario.f5.t75000'));
+  expect(await saved()).toBe(true);
+  await remove.click();
+  await expect(page.getByText(/Nenhum ainda/)).toBeVisible();
+  expect(await saved()).toBe(false);
+  await page.reload();
+  await tab(page, 'Planejar');
+  await expect(page.getByText(/Nenhum ainda/)).toBeVisible();
 });
 
 test('histórico opcional: desligado por padrão, guarda ao ligar, persiste e some ao desligar', async ({ page }) => {
@@ -376,7 +385,10 @@ test('Morumbi: grupos em setor sem inventário retornam só região', async ({ p
   await tab(page, 'Explorar');
   await page.locator('ul.list').getByRole('button', { name: /^Arquibancada Oeste/ }).click();
   await tab(page, 'Recomendar');
-  await expect(page.getByText(/só é possível sugerir a região/)).toBeVisible();
+  await expect(page.getByText(/^Arquibancada Oeste: .*só é possível sugerir a região/)).toBeVisible();
+  // nada que pareça lugar marcado, preço ou disponibilidade
+  await expect(page.getByText(/^(Juntos|Dividido):/)).toHaveCount(0);
+  await expect(page.getByText(/total fictício|inventário fictício/)).toHaveCount(0);
 });
 
 test('clique no 3D escolhe uma posição na arquibancada (picking pela BVH do core)', async ({ page }) => {

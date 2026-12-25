@@ -12,6 +12,10 @@
 
 <img src="docs/media/orbita.gif" alt="360° orbit around the Morumbi stadium, with surroundings measured from LiDAR" width="100%">
 
+<img src="docs/media/02-visao-do-lugar.png" alt="The pitch seen from the west upper tier, row 17, with the seat's metrics alongside" width="49%"> <img src="docs/media/07-comparar.png" alt="Two seats side by side: view, visible pitch, uncertainty band and distances" width="49%">
+
+<sub>Left: the view from a seat. Right: comparing two seats. Screenshots show the Portuguese interface.</sub>
+
 </div>
 
 Morumbi360 is an independent, unofficial web app. It runs entirely in the browser: no account, no backend, no tracking. The interface is available in Portuguese and English.
