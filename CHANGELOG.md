@@ -8,6 +8,7 @@ Formato baseado em Keep a Changelog. Versões são candidatas internas; nada foi
 - Comparar: com dois lugares, a coluna A ficava em "…" para sempre, porque um cálculo cancelava o outro. Ao abrir um link de comparação, as miniaturas também não eram desenhadas.
 - Visão do lugar: bancos de reservas, telões, mastros, postes e anel de LED passaram a contar no gramado visível e na sombra (ADR-033). Antes o app dizia 100% atrás de um banco.
 - Bandeiras decorativas tapavam o gramado em lugares atrás dos gols.
+- Abertura do app cerca de 3,5× mais rápida: a geração dos assentos caiu de ~1,8 s para ~0,2 s, com a mesma saída byte a byte.
 - Nomes de ruas não cobrem mais o estádio nem saem cortados na borda.
 
 ### Adicionado

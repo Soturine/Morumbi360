@@ -13,16 +13,27 @@ export function harmonicCount(c: FourierCurve): number {
   return (c.coeffs.length - 1) / 2;
 }
 
+/** cos e sen de cada harmônico k ≥ 0 no parâmetro t; para −k o cosseno é igual e o seno troca de sinal. */
+let COS = new Float64Array(32), SIN = new Float64Array(32);
+function harmonics(K: number, t: number) {
+  if (COS.length <= K) { COS = new Float64Array(2 * K + 2); SIN = new Float64Array(2 * K + 2); }
+  for (let k = 0; k <= K; k++) {
+    const a = 2 * Math.PI * k * t;
+    COS[k] = Math.cos(a);
+    SIN[k] = Math.sin(a);
+  }
+}
+
 export function evalCurve(c: FourierCurve, t: number): Vec2 {
   const K = harmonicCount(c);
+  harmonics(K, t);
   let x = 0;
   let z = 0;
   for (let i = 0; i < c.coeffs.length; i++) {
     const k = i - K;
     const [re, im] = c.coeffs[i]!;
-    const a = 2 * Math.PI * k * t;
-    const ca = Math.cos(a);
-    const sa = Math.sin(a);
+    const ca = COS[Math.abs(k)]!;
+    const sa = k < 0 ? -SIN[-k]! : SIN[k]!;
     x += re * ca - im * sa;
     z += re * sa + im * ca;
   }
@@ -31,6 +42,7 @@ export function evalCurve(c: FourierCurve, t: number): Vec2 {
 
 export function evalDerivative(c: FourierCurve, t: number): Vec2 {
   const K = harmonicCount(c);
+  harmonics(K, t);
   let x = 0;
   let z = 0;
   for (let i = 0; i < c.coeffs.length; i++) {
@@ -38,9 +50,8 @@ export function evalDerivative(c: FourierCurve, t: number): Vec2 {
     if (k === 0) continue;
     const [re, im] = c.coeffs[i]!;
     const w = 2 * Math.PI * k;
-    const a = w * t;
-    const ca = Math.cos(a);
-    const sa = Math.sin(a);
+    const ca = COS[Math.abs(k)]!;
+    const sa = k < 0 ? -SIN[-k]! : SIN[k]!;
     // d/dt (re + i im) e^{iwt} = i w (re + i im) e^{iwt}
     x += w * (-re * sa - im * ca);
     z += w * (re * ca - im * sa);

@@ -44,6 +44,40 @@ export interface Posture {
 export const SEATED: Posture = { kind: 'seated', eyeHeightM: 1.2 };
 export const STANDING: Posture = { kind: 'standing', eyeHeightM: 1.6 };
 
+const CELL_M = 4;
+const CELL_CLEARANCE_M = 1;
+
+/**
+ * Atalho exato para `insideOuter`: divide a área em células e guarda as que ficam inteiras dentro (com ao menos
+ * CELL_CLEARANCE_M de folga até o contorno) ou inteiras fora. Perto do contorno devolve null e vale a conta completa.
+ */
+function classifyCells(poly: readonly Vec2[]): (p: Vec2) => boolean | null {
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (const [x, z] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  const nx = Math.ceil((x1 - x0) / CELL_M), nz = Math.ceil((z1 - z0) / CELL_M);
+  // distância mínima do centro da célula às arestas para a célula inteira ter folga
+  const clear2 = (CELL_M * Math.SQRT1_2 + CELL_CLEARANCE_M) ** 2;
+  const cells = new Uint8Array(nx * nz); // 0 = perto do contorno, 1 = dentro, 2 = fora
+  for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+    const cx = x0 + (i + 0.5) * CELL_M, cz = z0 + (j + 0.5) * CELL_M;
+    let near = false;
+    for (let k = 0, q = poly[poly.length - 1]!; k < poly.length && !near; q = poly[k++]!) {
+      const a = poly[k]!, ex = q[0] - a[0], ez = q[1] - a[1];
+      const l2 = ex * ex + ez * ez;
+      const u = l2 > 0 ? Math.min(1, Math.max(0, ((cx - a[0]) * ex + (cz - a[1]) * ez) / l2)) : 0;
+      const dx = a[0] + u * ex - cx, dz = a[1] + u * ez - cz;
+      near = dx * dx + dz * dz <= clear2;
+    }
+    cells[i * nz + j] = near ? 0 : pointInPolygon([cx, cz], poly) ? 1 : 2;
+  }
+  return ([x, z]) => {
+    const i = Math.floor((x - x0) / CELL_M), j = Math.floor((z - z0) / CELL_M);
+    if (i < 0 || j < 0 || i >= nx || j >= nz) return null;
+    const c = cells[i * nz + j];
+    return c === 0 ? null : c === 1;
+  };
+}
+
 /**
  * Modelo derivado e determinístico de um layout. Não contém objetos de renderização.
  */
@@ -104,7 +138,12 @@ export function buildBowlModel(pack: VenuePack, layoutId?: string): BowlModel {
     return [p[0] + n[0] * g.offsetM, p[1] + n[1] * g.offsetM];
   };
 
+  let grid: ReturnType<typeof classifyCells> | null = null;
   const insideOuter = (p: Vec2, marginM = 0): boolean => {
+    if (marginM <= CELL_CLEARANCE_M) {
+      const known = (grid ??= classifyCells(outerPolygon))(p);
+      if (known !== null) return known;
+    }
     if (!pointInPolygon(p, outerPolygon)) return false;
     if (marginM <= 0) return true;
     let best = Infinity;
@@ -314,11 +353,12 @@ export function generateVisualSeats(model: BowlModel, opts: { aisleEveryM?: numb
         const inAisle = s % aisleEvery > aisleEvery - aisleWidth;
         if (!inAisle) {
           const t = tAtArc(ref.arc, s * scale);
-          const p = model.rowPoint(level.id, row, t);
+          // o mesmo que model.rowPoint, mas aproveitando a normal (são dezenas de milhares de lugares)
+          const c = evalCurve(ref.curve, t), n = outwardNormal(ref.curve, t);
+          const p: Vec2 = [c[0] + n[0] * g.offsetM, c[1] + n[1] * g.offsetM];
           if (model.insideOuter(p, 0.5)) {
             const angle = fieldAngleDeg(p);
             const sector = model.sectorAt(level.id, row, angle);
-            const n = outwardNormal(ref.curve, t);
             pos.push(p[0], g.floorM, p[1]);
             yaw.push(Math.atan2(-n[0], -n[1]));
             lvl.push(li);
